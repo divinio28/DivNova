@@ -60,11 +60,20 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+      - name: Device tests on Android 14
+        uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
         with:
           api-level: 34
           arch: x86_64
           target: google_apis
+          working-directory: android
+          script: ./gradlew connectedDebugAndroidTest
+      - name: Device tests on Android 8, the oldest supported
+        uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        with:
+          api-level: 26
+          arch: x86_64
+          target: default
           working-directory: android
           script: ./gradlew connectedDebugAndroidTest
       - if: github.event_name == 'workflow_dispatch' && inputs.keep_debug_apk

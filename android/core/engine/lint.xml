@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- The generated code only uses java.lang.ref.Cleaner after checking that it exists, and falls
+         back to the one of JNA. CI runs the engine on Android 8 to prove it. -->
+    <issue id="NewApi">
+        <ignore path="**/ffi/divcore_bridge.kt" />
+    </issue>
+</lint>
