@@ -1,6 +1,6 @@
 # Interface Kotlin ↔ Rust
 
-Version : `apiVersion()` = 1. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
+Version : `apiVersion()` = 2. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
 
 | Fonction | Rôle |
 |---|---|
@@ -12,6 +12,8 @@ Version : `apiVersion()` = 1. Elle augmente à chaque changement incompatible. L
 | `Course.summary(chapitre?, max)` | Phrases centrales |
 | `Course.definitions()`, `concepts(max)`, `concept(i)` | Définitions, notions, fiche |
 | `Course.ask(question, max)` | Passages, couverture des mots, mots absents |
+| `Course.lesson(chapitre, graine)` | Leçon par étapes |
+| `Course.practice(demande)` | Exercices choisis, et nombre disponible |
 | `Course.regions(source)` | Rectangles à surligner (fractions de page) |
 
 - **Les appels bloquent.** Passer par `CourseEngine`, qui les exécute hors du fil de l'interface.

@@ -15,14 +15,16 @@
 | `text-engine` | Normalisation, découpage en mots et phrases, TF-IDF, cosinus, TextRank |
 | `divcore` | Modèle de document, provenance, connaissances, recherche, point d'extension des modèles |
 | `document-parser` | Fichier → document : caractères positionnés, lignes, colonnes, blocs |
+| `exercise-engine` | Exercices tirés du document et vérificateur indépendant |
+| `lesson-engine` | Leçons progressives |
 | `android-bridge` | Conversion de types pour Kotlin, sans logique |
 
-Un crate est ajouté quand il a du contenu : `exercise-engine` et `math-engine` viendront avec leurs phases.
+Un crate est ajouté quand il a du contenu : `math-engine` viendra avec sa phase.
 
 ## Règles qui ne se négocient pas
 
 1. **Un texte unique par page.** Blocs, phrases, termes et mentions sont des plages de ce texte. Rien n'est recopié, donc rien ne peut diverger.
-2. **Trois origines séparées par les types** : `Extracted` (écrit dans le cours, à cet endroit), `Inferred` (déduit, avec la méthode et les passages), `Generated` (écrit par DivCore à partir de passages ; réservé aux exercices, pas encore émis). Une déduction sans preuve ne peut pas être construite.
+2. **Trois origines séparées par les types** : `Extracted` (écrit dans le cours, à cet endroit), `Inferred` (déduit, avec la méthode et les passages), `Generated` (réservé à un texte que DivCore écrirait lui-même ; pas utilisé, car les exercices masquent un mot d'une phrase exacte). Une déduction sans preuve ne peut pas être construite.
 3. **Vérification systématique.** À la fin de chaque analyse, `KnowledgeBase::verify` relit chaque extrait à l'endroit annoncé. En cas d'écart, le résultat est retenu et une erreur est renvoyée.
 4. **Aucune confiance inventée.** Une règle n'a pas de probabilité : `confidence` vaut `None`.
 5. **Résultats reproductibles** : même document, même analyse.
@@ -30,6 +32,19 @@ Un crate est ajouté quand il a du contenu : `exercise-engine` et `math-engine` 
 ## Lecture d'un PDF
 
 Caractères → lignes de base strictes → exposants rattachés au caractère voisin → segments → gouttières de colonnes → lignes → blocs. Les seuils dépendent de la taille des caractères. Une page illisible ne bloque pas les autres et porte un `PageIssue`, que l'application affiche.
+
+## Plan d'un document
+
+Les indices, du plus sûr au moins sûr : signets du PDF, série numérotée (« PROBLEME 1 », « 2.1 »), taille des caractères, ligne isolée en capitales. Tous les membres d'une série ont le même niveau, même tapés dans une autre taille. Un numéro manquant est signalé, jamais inventé.
+
+## Exercices : pourquoi la réponse est certaine
+
+1. La question est une phrase exacte du document dont un terme est masqué. Seules servent les définitions et les relations établies ; une phrase générale peut accepter plusieurs réponses.
+2. La phrase doit se comprendre seule : pas de « il », « cette », « ci-dessous », ni d'affirmation présentée comme fausse.
+3. Une mauvaise réponse est une autre notion du cours. Elle est écartée si le cours la relie à la bonne, les cite ensemble, ou leur donne une définition proche.
+4. `Auditor`, écrit séparément du générateur, reconstruit chaque phrase, vérifie la réponse et élimine tout ce qui ne concorde pas.
+
+S'il reste trop peu, l'application propose moins d'exercices, ou aucun.
 
 ## Accueillir la suite
 

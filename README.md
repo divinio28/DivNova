@@ -14,6 +14,8 @@ Application Android éducative, libre et hors ligne. Elle transforme vos propres
 - Conserve les pages et les positions. Repère les titres, listes, colonnes, tableaux et formules.
 - Extrait les définitions, les notions et leurs relations, avec la phrase qui les justifie.
 - Propose un résumé fait de phrases du cours et une fiche par notion.
+- Construit des leçons par étapes : notions dans l'ordre, définition décomposée, exemples, vérification.
+- Crée des QCM, vrai ou faux, textes à compléter et associations dont la réponse est dans le cours, page à l'appui.
 - Retrouve les passages qui répondent à des mots, et dit quels mots sont absents du cours.
 
 DivCore repose sur des règles et des statistiques. **Ce n'est pas un modèle de langage** : il ne rédige pas et ne reformule pas.

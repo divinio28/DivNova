@@ -25,6 +25,8 @@ const COURSES: &[(&str, &[u8], usize)] = &[
         include_bytes!("../../document-parser/tests/fixtures/cours_bureautique.pdf"),
         3,
     ),
+    ("digestion", include_bytes!("../../document-parser/tests/fixtures/digestion_fr.txt"), 20),
+    ("markets", include_bytes!("../../document-parser/tests/fixtures/markets_en.txt"), 20),
 ];
 
 fn read(bytes: &[u8]) -> (Document, KnowledgeBase) {
