@@ -3,6 +3,7 @@ package org.divnova.core.data
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.room.Room
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -105,7 +106,13 @@ class CourseRepository(
         String(head, 0, count, Charsets.ISO_8859_1).contains("%PDF-")
     }
 
-    private companion object {
-        const val MAX_BYTES = 64L * 1024 * 1024
+    companion object {
+        /** Repository backed by the database of the app. Create it once. */
+        fun create(context: Context, engine: CourseEngine): CourseRepository {
+            val database = Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db").build()
+            return CourseRepository(context, database.courses(), engine)
+        }
+
+        private const val MAX_BYTES = 64L * 1024 * 1024
     }
 }

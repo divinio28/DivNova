@@ -52,7 +52,7 @@ jobs:
           cargo install cargo-ndk --version 4.1.2 --locked
       - run: scripts/generate-bindings.sh
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION" scripts/build-android-libs.sh
-      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --stacktrace
+      - run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --continue
         working-directory: android
       - name: Sizes measured on the APKs really built
         run: ls -l android/app/build/outputs/apk/*/*.apk | tee -a "$GITHUB_STEP_SUMMARY"

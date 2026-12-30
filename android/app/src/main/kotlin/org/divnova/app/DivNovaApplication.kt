@@ -1,8 +1,6 @@
 package org.divnova.app
 
 import android.app.Application
-import androidx.room.Room
-import org.divnova.core.data.CourseDatabase
 import org.divnova.core.data.CourseRepository
 import org.divnova.core.data.SettingsStore
 import org.divnova.core.engine.CourseEngine
@@ -11,10 +9,7 @@ import org.divnova.core.engine.CourseEngine
 class AppContainer(application: Application) {
     val engine = CourseEngine()
     val settings = SettingsStore(application)
-    val courses by lazy {
-        val database = Room.databaseBuilder(application, CourseDatabase::class.java, "divnova.db").build()
-        CourseRepository(application, database.courses(), engine)
-    }
+    val courses by lazy { CourseRepository.create(application, engine) }
 }
 
 class DivNovaApplication : Application() {
