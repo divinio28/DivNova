@@ -67,7 +67,7 @@ jobs:
           arch: x86_64
           target: google_apis
           working-directory: android
-          script: ./gradlew connectedDebugAndroidTest
+          script: ../scripts/device-check.sh /tmp/screens/android-14
       - name: Device tests on Android 8, the oldest supported
         uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
         with:
@@ -75,10 +75,16 @@ jobs:
           arch: x86_64
           target: default
           working-directory: android
-          script: ./gradlew connectedDebugAndroidTest
+          script: ../scripts/device-check.sh /tmp/screens/android-8
       - if: github.event_name == 'workflow_dispatch' && inputs.keep_debug_apk
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: divnova-debug
           path: android/app/build/outputs/apk/debug/*universal*.apk
+          retention-days: 7
+      - if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: /tmp/screens
           retention-days: 7
