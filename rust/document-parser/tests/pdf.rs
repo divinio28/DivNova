@@ -163,3 +163,67 @@ fn passwords() {
     let open = parse_bytes(include_bytes!("fixtures/owner_locked.pdf")).unwrap();
     assert_eq!(open.pages()[0].text, parse_bytes(LATEX).unwrap().pages()[0].text);
 }
+
+fn plan(bytes: &[u8]) -> Vec<String> {
+    let kb = Engine::default().analyze(&parse_bytes(bytes).unwrap(), None).unwrap();
+    assert!(kb.sections().iter().all(|s| s.missing_before.is_empty()));
+    kb.sections()
+        .iter()
+        .map(|s| {
+            format!(
+                "{} {} p{}",
+                s.level,
+                s.title.as_ref().map_or("-", |t| t.0.as_str()),
+                s.page
+            )
+        })
+        .collect()
+}
+
+/// Titles typed in three different ways, some of them at the top of a page.
+#[test]
+fn plan_of_an_exam_booklet() {
+    let expected: Vec<String> = (1..=3)
+        .flat_map(|s| {
+            let mut part = vec![format!("1 SUJET {s} p{s}")];
+            part.extend((1..=5).map(|n| format!("2 PROBLEME {n} p{s}")));
+            part.push(format!("2 FACTURE p{s}"));
+            part
+        })
+        .collect();
+    assert_eq!(plan(include_bytes!("fixtures/sujets_examen.pdf")), expected);
+}
+
+/// Chapter titles on two lines, bookmarks, and a printed table of contents to ignore.
+#[test]
+fn plan_of_a_book() {
+    assert_eq!(
+        plan(include_bytes!("fixtures/cours_histoire.pdf")),
+        [
+            "1 Chapitre 1 Les paysages p2",
+            "2 1.1 Le relief p2",
+            "2 1.2 Le climat p2",
+            "1 Chapitre 2 Les cours d’eau p3",
+            "2 2.1 Vocabulaire p3",
+            "2 2.2 Les crues p3",
+        ]
+    );
+}
+
+/// The statement written on the same line as its title is kept as text.
+#[test]
+fn statements_next_to_a_title_are_not_lost() {
+    let kb = Engine::default()
+        .analyze(
+            &parse_bytes(include_bytes!("fixtures/sujets_examen.pdf")).unwrap(),
+            None,
+        )
+        .unwrap();
+    let section = kb
+        .sections()
+        .iter()
+        .position(|s| s.title.as_ref().is_some_and(|t| t.0 == "PROBLEME 4"))
+        .unwrap();
+    let first = kb.sentences().iter().find(|s| s.section == section).unwrap();
+    assert_eq!(first.text, "Une école compte 420 élèves.");
+}

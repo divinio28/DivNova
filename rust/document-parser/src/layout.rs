@@ -4,7 +4,9 @@
 //! vertical gutter crossed by nothing) → lines → blocks. All thresholds are
 //! relative to the character size, so they do not depend on the page format.
 
-use crate::structure::{heading_level, is_formula, is_list_item};
+use crate::structure::{is_contents_entry, is_formula, is_list_item, statement_start, title_form, TitleForm};
+use crate::titles::{self, Bookmark};
+use divcore::outline::{numbered_title, Series};
 use divcore::{BBox, Block, BlockKind, Line, Page, PageIssue, Span};
 use std::collections::HashMap;
 use text_engine::fold;
@@ -52,19 +54,19 @@ struct Segment {
 
 /// One line after column separation. `cells` > 1 means wide gaps remain in it.
 #[derive(Debug, Clone)]
-struct Row {
-    text: String,
-    starts: Vec<f64>,
+pub(crate) struct Row {
+    pub(crate) text: String,
+    pub(crate) starts: Vec<f64>,
     x0: f64,
     x1: f64,
-    y: f64,
-    size: f64,
-    column: usize,
+    pub(crate) y: f64,
+    pub(crate) size: f64,
+    pub(crate) column: usize,
 }
 
 /// Builds all pages; document-wide statistics (body size, repeated headers) need
 /// them together.
-pub fn build_pages(raw: Vec<RawPage>) -> Vec<Page> {
+pub fn build_pages(raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
     let mut rows: Vec<Vec<Row>> = Vec::with_capacity(raw.len());
     let mut multi = Vec::with_capacity(raw.len());
     for page in &raw {
@@ -79,20 +81,36 @@ pub fn build_pages(raw: Vec<RawPage>) -> Vec<Page> {
     }
     let body = body_size(&rows);
     let furniture = furniture(&rows, &raw);
-    let sizes = heading_sizes(&rows, body);
+    // A footer read between two columns would cut a sentence: it goes last.
+    let mut content: Vec<Vec<Row>> = Vec::with_capacity(raw.len());
+    let mut kept: Vec<Vec<bool>> = Vec::with_capacity(raw.len());
+    for ((page, rows), flags) in raw.iter().zip(rows).zip(furniture) {
+        let split = |(row, flag): (Row, bool)| match statement(&row).filter(|_| !flag) {
+            Some((title, text)) => vec![(title, false), (text, false)],
+            None => vec![(row, flag)],
+        };
+        let (mut rows, footer): (Vec<_>, Vec<_>) = rows
+            .into_iter()
+            .zip(flags)
+            .flat_map(split)
+            .partition(|(r, f)| !*f || r.y < page.height / 2.0);
+        rows.extend(footer);
+        let (rows, flags): (Vec<Row>, Vec<bool>) = rows.into_iter().unzip();
+        content.push(rows);
+        kept.push(flags.into_iter().map(|f| !f).collect());
+    }
+    let tables: Vec<Vec<bool>> = content.iter().map(|rows| table_rows(rows)).collect();
+    let prose: Vec<Vec<bool>> = kept
+        .iter()
+        .zip(&tables)
+        .map(|(k, t)| k.iter().zip(t).map(|(k, t)| *k && !*t).collect())
+        .collect();
+    let levels = titles::find(&content, &prose, body, bookmarks);
     let mut pages: Vec<Page> = raw
         .iter()
-        .zip(rows)
         .enumerate()
-        .map(|(i, (page, rows))| {
-            // A footer read between two columns would cut a sentence: it goes last.
-            let (mut rows, footer): (Vec<_>, Vec<_>) = rows
-                .into_iter()
-                .zip(&furniture[i])
-                .partition(|(r, f)| !**f || r.y < page.height / 2.0);
-            rows.extend(footer);
-            let (rows, flags): (Vec<Row>, Vec<&bool>) = rows.into_iter().unzip();
-            let mut built = blocks(&rows, page, body, &sizes, |r| *flags[r]);
+        .map(|(i, page)| {
+            let mut built = blocks(&content[i], page, body, &levels[i], &tables[i], &kept[i]);
             issues(&mut built, page, multi[i]);
             built
         })
@@ -101,8 +119,35 @@ pub fn build_pages(raw: Vec<RawPage>) -> Vec<Page> {
     pages
 }
 
+/// Cuts "PROBLEME 3 : Un marchand achète…" into its title and its text.
+fn statement(row: &Row) -> Option<(Row, Row)> {
+    if row.starts.len() > 1 {
+        return None;
+    }
+    let at = statement_start(&row.text, &numbered_title(&row.text)?)?;
+    let title = row.text[..at]
+        .trim_end_matches(|c: char| c.is_whitespace() || ":-–—.".contains(c))
+        .to_string();
+    let share = title.chars().count() as f64 / row.text.chars().count() as f64;
+    let middle = row.x0 + share * (row.x1 - row.x0);
+    let text = row.text[at..].to_string();
+    Some((
+        Row {
+            text: title,
+            x1: middle,
+            ..row.clone()
+        },
+        Row {
+            text,
+            x0: middle,
+            starts: vec![middle],
+            ..row.clone()
+        },
+    ))
+}
+
 /// Renumbers heading levels so that a document never jumps from 1 to 3.
-fn close_level_gaps(pages: &mut [Page]) {
+pub(crate) fn close_level_gaps(pages: &mut [Page]) {
     let mut used = std::collections::BTreeSet::new();
     for block in pages.iter().flat_map(|p| &p.blocks) {
         if let BlockKind::Heading { level } = block.kind {
@@ -373,33 +418,15 @@ fn body_size(rows: &[Vec<Row>]) -> f64 {
         .map_or(10.0, |(size, _)| size as f64 / 2.0)
 }
 
-fn is_title_size(r: &Row, body: f64) -> bool {
-    r.size > body * 1.12
-        && r.starts.len() == 1
-        && r.text.chars().count() <= 150
-        && r.text.chars().any(char::is_alphabetic)
-}
-
-/// Title sizes, largest first: their rank gives the level.
-fn heading_sizes(rows: &[Vec<Row>], body: f64) -> Vec<i64> {
-    let mut sizes: Vec<i64> = rows
-        .iter()
-        .flatten()
-        .filter(|r| is_title_size(r, body))
-        .map(|r| r.size.round() as i64)
-        .collect();
-    sizes.sort_unstable_by(|a, b| b.cmp(a));
-    sizes.dedup();
-    sizes
-}
-
 /// Lines repeated at the top or bottom of several pages, and lone page numbers.
 fn furniture(rows: &[Vec<Row>], raw: &[RawPage]) -> Vec<Vec<bool>> {
     let edge = |r: &Row, p: &RawPage| r.y < 0.12 * p.height || r.y > 0.86 * p.height;
     let key = |r: &Row| {
+        // "Page 3" repeats from page to page; "PROBLEME 3" does not, it counts.
+        let counts = matches!(title_form(&r.text), Some(TitleForm::Numbered(t)) if matches!(t.series, Series::Word(_)));
         let digits_out: String = fold(&r.text)
             .chars()
-            .map(|c| if c.is_ascii_digit() { '#' } else { c })
+            .map(|c| if c.is_ascii_digit() && !counts { '#' } else { c })
             .collect();
         (digits_out, (r.y / 6.0).round() as i64)
     };
@@ -426,9 +453,8 @@ fn furniture(rows: &[Vec<Row>], raw: &[RawPage]) -> Vec<Vec<bool>> {
         .collect()
 }
 
-fn blocks(rows: &[Row], raw: &RawPage, body: f64, title_sizes: &[i64], furniture: impl Fn(usize) -> bool) -> Page {
+fn blocks(rows: &[Row], raw: &RawPage, body: f64, levels: &[Option<u8>], table: &[bool], kept: &[bool]) -> Page {
     let mut page = Page::default();
-    let table = table_rows(rows);
     // Usual distance between lines of the same paragraph on this page.
     let spacing = median(
         rows.windows(2)
@@ -450,22 +476,16 @@ fn blocks(rows: &[Row], raw: &RawPage, body: f64, title_sizes: &[i64], furniture
         } else {
             r.text.replace('\t', " ")
         };
-        let title = is_title_size(r, body).then(|| {
-            let rank = title_sizes
-                .iter()
-                .position(|s| *s == r.size.round() as i64)
-                .unwrap_or(0);
-            (rank + 1).min(6) as u8
-        });
-        let numbered = heading_level(&text).map(|l| (title_sizes.len() as u8 + l).min(6));
-        let kind = if furniture(i) {
+        let kind = if !kept[i] {
             BlockKind::Furniture
         } else if table[i] {
             BlockKind::TableCandidate
+        } else if is_contents_entry(&text) || (levels[i].is_some() && titles::is_contents_title(&text)) {
+            BlockKind::ContentsEntry
+        } else if let Some(level) = levels[i] {
+            BlockKind::Heading { level }
         } else if is_formula(&text) {
             BlockKind::FormulaCandidate
-        } else if let Some(level) = title.or(numbered) {
-            BlockKind::Heading { level }
         } else if is_list_item(&text) {
             BlockKind::ListItem
         } else {
@@ -482,7 +502,12 @@ fn blocks(rows: &[Row], raw: &RawPage, body: f64, title_sizes: &[i64], furniture
                 before.text.ends_with(['.', '!', '?', ':']) && before.x1 < right[&before.column] - 4.0 * r.size;
             let indented = r.x0 > left[&r.column] + 0.8 * r.size && before.x0 < left[&r.column] + 0.4 * r.size;
             match (last, kind) {
-                (BlockKind::Heading { level: a }, BlockKind::Heading { level: b }) => a == b && near && title.is_some(),
+                (BlockKind::Heading { level: a }, BlockKind::Heading { level: b }) => {
+                    // A long title goes on; two titles of a series do not merge.
+                    a == b
+                        && ((near && same_size) || titles::announces(&before.text))
+                        && !matches!(title_form(&text), Some(TitleForm::Numbered(_)))
+                }
                 (BlockKind::TableCandidate, BlockKind::TableCandidate) => before.column == r.column,
                 (BlockKind::Paragraph, BlockKind::Paragraph) => (near && same_size && !short_end && !indented) || flows,
                 (BlockKind::ListItem, BlockKind::Paragraph) => near && same_size && r.x0 > before.x0 + 1.0,
@@ -581,7 +606,7 @@ mod tests {
         write(&mut p, 55.0, 102.0, 7.0, "2");
         write(&mut p, 58.5, 100.0, 10.0, "O x");
         write(&mut p, 73.5, 96.0, 7.0, "2");
-        assert_eq!(build_pages(vec![p])[0].text, "H₂O x²");
+        assert_eq!(build_pages(vec![p], &[])[0].text, "H₂O x²");
     }
 
     #[test]
@@ -610,7 +635,7 @@ mod tests {
                 &format!("droite ligne {i} du texte"),
             );
         }
-        let page = &build_pages(vec![p])[0];
+        let page = &build_pages(vec![p], &[])[0];
         assert!(page.issues.contains(&PageIssue::MultiColumn));
         let at = |s: &str| page.text.find(s).unwrap();
         assert!(at("introduction") < at("gauche ligne 0"));
@@ -632,7 +657,7 @@ mod tests {
             write(&mut p, 50.0, 100.0 + 14.0 * i as f64, 10.0, a);
             write(&mut p, 300.0, 100.0 + 14.0 * i as f64, 10.0, b);
         }
-        let page = &build_pages(vec![p])[0];
+        let page = &build_pages(vec![p], &[])[0];
         assert_eq!(page.text, "Organe\tFonction\nCoeur\tPompe\nRein\tFiltre\nFoie\tStocke");
         assert_eq!(page.blocks.len(), 1);
         assert_eq!(page.blocks[0].kind, BlockKind::TableCandidate);
@@ -649,7 +674,7 @@ mod tests {
                 p
             })
             .collect();
-        for page in build_pages(pages) {
+        for page in build_pages(pages, &[]) {
             let kinds: Vec<BlockKind> = page.blocks.iter().map(|b| b.kind).collect();
             assert_eq!(
                 kinds,
@@ -661,7 +686,7 @@ mod tests {
     #[test]
     fn scans_and_blank_pages_are_reported() {
         let scan = RawPage { images: 1, ..sheet() };
-        let pages = build_pages(vec![scan, sheet()]);
+        let pages = build_pages(vec![scan, sheet()], &[]);
         assert!(pages[0].issues.contains(&PageIssue::LikelyScanned));
         assert_eq!(pages[1].issues, [PageIssue::NoText]);
     }

@@ -147,6 +147,7 @@ fn segment(document: &Document) -> (Vec<Section>, Vec<Sentence>) {
                             title: Some((title, source)),
                             level,
                             page: number,
+                            missing_before: Vec::new(),
                         });
                     }
                 }
@@ -156,6 +157,7 @@ fn segment(document: &Document) -> (Vec<Section>, Vec<Sentence>) {
                             title: None,
                             level: 0,
                             page: number,
+                            missing_before: Vec::new(),
                         });
                     }
                     let Some(text) = document.raw(source) else { continue };
@@ -173,9 +175,20 @@ fn segment(document: &Document) -> (Vec<Section>, Vec<Sentence>) {
                         });
                     }
                 }
-                BlockKind::FormulaCandidate | BlockKind::TableCandidate | BlockKind::Furniture => {}
+                BlockKind::FormulaCandidate
+                | BlockKind::TableCandidate
+                | BlockKind::ContentsEntry
+                | BlockKind::Furniture => {}
             }
         }
+    }
+    let plan: Vec<(u8, Option<&str>)> = sections
+        .iter()
+        .map(|s| (s.level, s.title.as_ref().map(|t| t.0.as_str())))
+        .collect();
+    let missing = crate::outline::missing_numbers(&plan);
+    for (section, missing) in sections.iter_mut().zip(missing) {
+        section.missing_before = missing;
     }
     (sections, sentences)
 }

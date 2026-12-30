@@ -1,6 +1,8 @@
 //! Plain text.
 
-use crate::structure::{heading_level, is_formula, is_list_item};
+use crate::layout::close_level_gaps;
+use crate::structure::{is_contents_entry, is_formula, is_list_item, statement_start, title_form, TitleForm};
+use divcore::outline::Series;
 use divcore::{Block, BlockKind, DivError, Document, Format, Line, Page, Span};
 
 pub(crate) fn parse(bytes: &[u8]) -> Result<Document, DivError> {
@@ -10,10 +12,11 @@ pub(crate) fn parse(bytes: &[u8]) -> Result<Document, DivError> {
     let text = decode(bytes)?.replace("\r\n", "\n").replace('\r', "\n");
     // A form feed is the only page mark plain text has.
     let paginated = text.trim_matches('\u{c}').contains('\u{c}');
-    let pages: Vec<Page> = text.split('\u{c}').map(page).collect();
+    let mut pages: Vec<Page> = text.split('\u{c}').map(page).collect();
     if pages.len() > crate::MAX_PAGES {
         return Err(DivError::Malformed("too many pages".into()));
     }
+    close_level_gaps(&mut pages);
     Document::new(Format::Text, paginated, pages)
 }
 
@@ -65,7 +68,9 @@ fn page(text: &str) -> Page {
     let mut blocks: Vec<Block> = Vec::new();
     let mut open: Option<Block> = None;
     let mut offset = 0;
-    for raw in text.split_inclusive('\n') {
+    let all: Vec<&str> = text.split_inclusive('\n').collect();
+    let raw_lines = &all;
+    for (i, raw) in all.iter().enumerate() {
         let line = raw.trim();
         let start = offset + (raw.len() - raw.trim_start().len());
         offset += raw.len();
@@ -82,7 +87,23 @@ fn page(text: &str) -> Page {
                 BlockKind::Heading { level: markdown as u8 },
                 Span::new(span.end - title.len(), span.end),
             )
-        } else if let Some(level) = heading_level(line) {
+        } else if is_contents_entry(line) {
+            (BlockKind::ContentsEntry, span)
+        } else if let Some((level, end)) = title(line, alone(raw_lines, i)) {
+            // The level is a depth for now; gaps are closed once all pages are read.
+            if end < line.len() {
+                blocks.extend(open.take());
+                let title = line[..end].trim_end();
+                blocks.push(Block {
+                    kind: BlockKind::Heading { level },
+                    span: Span::new(start, start + title.len()),
+                });
+                open = Some(Block {
+                    kind: BlockKind::Paragraph,
+                    span: Span::new(start + end, span.end),
+                });
+                continue;
+            }
             (BlockKind::Heading { level }, span)
         } else if is_formula(line) {
             (BlockKind::FormulaCandidate, span)
@@ -109,6 +130,24 @@ fn page(text: &str) -> Page {
         lines,
         blocks,
         issues: Vec::new(),
+    }
+}
+
+fn alone(lines: &[&str], i: usize) -> bool {
+    let blank = |l: Option<&&str>| l.is_none_or(|l| l.trim().is_empty());
+    blank(i.checked_sub(1).and_then(|i| lines.get(i))) && blank(lines.get(i + 1))
+}
+
+/// Depth of a title and where it ends in the line. Titles written with `#` count
+/// from 1, so the depths of the others start after them.
+fn title(line: &str, alone: bool) -> Option<(u8, usize)> {
+    match title_form(line)? {
+        TitleForm::Numbered(t) => {
+            let ambiguous = matches!(t.series, Series::Digit | Series::Letter | Series::Roman);
+            let end = statement_start(line, &t).unwrap_or(line.len());
+            (alone || !ambiguous).then_some((t.series.depth(), end))
+        }
+        TitleForm::Capitals => alone.then_some((42, line.len())),
     }
 }
 

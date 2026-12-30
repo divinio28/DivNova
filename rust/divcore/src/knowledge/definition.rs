@@ -233,6 +233,66 @@ fn valid(term: &[Token], language: Language) -> bool {
         && last.folded.chars().count() > 1
 }
 
+/// A definition cut in two: what kind of thing the term is, and what sets it apart.
+/// "le processus" + "par lequel les plantes…". Both are exact ranges of the sentence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Decomposition {
+    /// Kind of thing, with its determiner.
+    pub category: Span,
+    /// What distinguishes it.
+    pub detail: Span,
+}
+
+/// Decomposes the definition of `term` (range given by [`find`]). `None` when the
+/// sentence is not built as "X est un … qui …": nothing is guessed.
+pub fn decompose(sentence: &str, term: Span) -> Option<Decomposition> {
+    const OPENERS: &[&str] = &[
+        "qui",
+        "que",
+        "qu'",
+        "dont",
+        "ou",
+        "par",
+        "pendant",
+        "situe",
+        "situee",
+        "situes",
+        "situees",
+        "forme",
+        "formee",
+        "divise",
+        "divisee",
+        "entaille",
+        "entaillee",
+        "aux",
+        "en",
+        "where",
+        "that",
+        "which",
+        "who",
+        "made",
+        "with",
+        "by",
+        "caused",
+        "located",
+    ];
+    let tokens = tokenize(sentence);
+    let cue = tokens.iter().position(|t| t.span.start >= term.end)?;
+    let determiners = [FR_DET, EN_DET].concat();
+    if !is(tokens.get(cue), &["est", "sont", "is", "are"]) || !is(tokens.get(cue + 1), &determiners) {
+        return None;
+    }
+    let opener = (cue + 3..tokens.len()).find(|i| is(tokens.get(*i), OPENERS))?;
+    let last = tokens.iter().rposition(|t| t.kind != TokenKind::Symbol)?;
+    if opener > cue + 6 || last < opener + 2 || tokens[cue + 1..opener].iter().any(|t| t.kind == TokenKind::Symbol) {
+        return None;
+    }
+    Some(Decomposition {
+        category: Span::new(tokens[cue + 1].span.start, tokens[opener - 1].span.end),
+        detail: Span::new(tokens[opener].span.start, tokens[last].span.end),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -259,6 +319,26 @@ mod tests {
         assert_eq!(fr("Ce phénomène est appelé la mitose."), Some("mitose"));
         assert_eq!(fr("Osmose : passage de l'eau à travers une membrane."), Some("Osmose"));
         assert_eq!(fr("L'ADN désigne l'acide désoxyribonucléique."), Some("ADN"));
+    }
+
+    #[test]
+    fn decomposition_quotes_the_sentence() {
+        let cut = |s: &'static str, l| {
+            let d = decompose(s, find(s, l).unwrap())?;
+            Some((d.category.slice(s).unwrap(), d.detail.slice(s).unwrap()))
+        };
+        assert_eq!(
+            cut(
+                "Un fleuve est un cours d'eau qui se jette dans la mer.",
+                Language::French
+            ),
+            Some(("un cours d'eau", "qui se jette dans la mer"))
+        );
+        assert_eq!(cut("L'érosion est l'usure du relief.", Language::French), None);
+        assert_eq!(
+            cut("Friction is a force that opposes motion.", Language::English),
+            Some(("a force", "that opposes motion"))
+        );
     }
 
     #[test]

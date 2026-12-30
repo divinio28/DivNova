@@ -1,34 +1,54 @@
 //! Clues about the role of a line, shared by all formats.
 
-use text_engine::fold;
+use divcore::outline::{numbered_title, NumberedTitle};
 
-const HEADING_WORDS: &[&str] = &[
-    "chapitre", "partie", "lecon", "section", "module", "unite", "chapter", "part", "lesson", "unit", "annexe",
-    "appendix",
-];
+/// How a line announces itself as a title.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum TitleForm {
+    /// Starts with a number of a known series.
+    Numbered(NumberedTitle),
+    /// Written in capitals.
+    Capitals,
+}
 
-/// Level of a heading recognisable from its text alone: "Chapitre 2 : …" is 1,
-/// "2.1 …" is 2. A lone "1." is ambiguous with a list item and is not accepted.
-pub(crate) fn heading_level(line: &str) -> Option<u8> {
+/// Longest title, in characters.
+pub(crate) const MAX_TITLE: usize = 120;
+
+/// Form of a possible title, from its text alone.
+pub(crate) fn title_form(line: &str) -> Option<TitleForm> {
     let line = line.trim();
-    if line.chars().count() > 120 || line.ends_with(['.', ';', ',']) {
+    if is_contents_entry(line) {
         return None;
     }
-    let mut words = line.split_whitespace();
-    let first = words.next()?;
-    let second = words.next();
-    if HEADING_WORDS.contains(&fold(first).as_str()) {
-        let number = second.unwrap_or("").trim_end_matches([':', '.', '-', '–']);
-        let roman = !number.is_empty() && number.chars().all(|c| "IVXLC".contains(c));
-        return (roman || number.parse::<u16>().is_ok()).then_some(1);
+    let short = line.chars().count() <= MAX_TITLE && !line.ends_with(['.', ';', ',']);
+    if let Some(title) = numbered_title(line) {
+        // "PROBLEME 3 : Un marchand achète…" is a title followed by its text.
+        if short || statement_start(line, &title).is_some() {
+            return Some(TitleForm::Numbered(title));
+        }
+        return None;
     }
-    let parts: Vec<&str> = first.trim_end_matches('.').split('.').collect();
-    let numbered = parts.len() >= 2
-        && parts
-            .iter()
-            .all(|p| !p.is_empty() && p.len() < 3 && p.bytes().all(|b| b.is_ascii_digit()));
-    let titled = second.is_some_and(|w| w.starts_with(|c: char| c.is_uppercase()));
-    (numbered && titled).then_some(parts.len().min(6) as u8)
+    let letters = line.chars().filter(|c| c.is_alphabetic()).count();
+    let capitals = letters >= 4 && !line.chars().any(char::is_lowercase) && line.chars().count() <= 80;
+    let symbols = line
+        .chars()
+        .filter(|c| c.is_ascii_digit() || "=+×÷%/_".contains(*c))
+        .count();
+    (short && capitals && symbols * 3 < letters && !is_formula(line)).then_some(TitleForm::Capitals)
+}
+
+/// Byte where the statement starts when a task title and its text share a line.
+pub(crate) fn statement_start(line: &str, title: &NumberedTitle) -> Option<usize> {
+    let rest = line.get(title.rest..)?;
+    let prose = rest.split_whitespace().count() >= 5 && rest.chars().any(char::is_lowercase);
+    (title.series.is_task() && prose).then_some(title.rest)
+}
+
+/// Whether a line belongs to a printed table of contents.
+pub(crate) fn is_contents_entry(line: &str) -> bool {
+    let squeezed: String = line.chars().filter(|c| !c.is_whitespace()).collect();
+    let leaders = squeezed.contains("....") || squeezed.contains("……") || squeezed.contains("····");
+    leaders && squeezed.ends_with(|c: char| c.is_ascii_digit())
 }
 
 /// Whether a line opens a list item.
@@ -67,13 +87,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn headings() {
-        assert_eq!(heading_level("Chapitre 1 : L'énergie"), Some(1));
-        assert_eq!(heading_level("Chapter IV"), Some(1));
-        assert_eq!(heading_level("2.1 La membrane"), Some(2));
-        assert_eq!(heading_level("2.1 m de long"), None);
-        assert_eq!(heading_level("Partie du corps humain"), None);
-        assert_eq!(heading_level("1. Respirer"), None);
+    fn title_forms() {
+        let numbered = |l| matches!(title_form(l), Some(TitleForm::Numbered(_)));
+        assert!(numbered("Chapitre 1 : L'énergie") && numbered("PROBLEME 3") && numbered("2.1 La membrane"));
+        assert!(numbered("PROBLEME 3 : Un marchand achète 12 caisses de savon."));
+        assert!(!numbered(
+            "Chapitre 1 : L'énergie est une grandeur que l'on mesure en joules."
+        ));
+        assert_eq!(title_form("FACTURE"), Some(TitleForm::Capitals));
+        assert_eq!(title_form("12 X 5 = 60"), None);
+        assert_eq!(title_form("Chapitre 1 ............ 5"), None);
+        assert!(is_contents_entry("La cellule . . . . . . . 12") && !is_contents_entry("Il attend... puis part"));
     }
 
     #[test]

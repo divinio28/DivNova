@@ -34,6 +34,8 @@ pub struct Section {
     pub level: u8,
     /// First page of the section.
     pub page: u32,
+    /// Numbers of the same series that should stand before this title and were not found.
+    pub missing_before: Vec<u32>,
 }
 
 /// Sentence of the document.
@@ -189,6 +191,15 @@ impl KnowledgeBase {
         &self.sections
     }
 
+    /// Sections covered by a title: itself and everything below it.
+    pub fn section_range(&self, section: usize) -> std::ops::Range<usize> {
+        let Some(first) = self.sections.get(section) else {
+            return 0..0;
+        };
+        let below = |s: &&Section| first.title.is_some() && s.level > first.level;
+        section..section + 1 + self.sections[section + 1..].iter().take_while(below).count()
+    }
+
     /// Sentences in reading order.
     pub fn sentences(&self) -> &[Sentence] {
         &self.sentences
@@ -232,6 +243,21 @@ impl KnowledgeBase {
         }
         picked.sort_unstable();
         picked
+    }
+
+    /// Stems of the meaningful words of a sentence, in order.
+    pub fn stems(&self, sentence: usize) -> &[String] {
+        &self.stems[sentence]
+    }
+
+    /// How central a sentence is, for ranking only.
+    pub fn importance(&self, sentence: usize) -> f64 {
+        self.importance[sentence]
+    }
+
+    /// Weighted vector of a list of stems, comparable with [`text_engine::cosine`].
+    pub fn vector(&self, stems: &[String]) -> text_engine::SparseVector {
+        self.index.transform(stems)
     }
 
     /// Study sheet of a concept.

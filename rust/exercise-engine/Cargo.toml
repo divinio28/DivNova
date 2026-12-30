@@ -1,0 +1,17 @@
+[package]
+name = "exercise-engine"
+description = "Exercises whose answer is guaranteed by the document"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+divcore.workspace = true
+text-engine.workspace = true
+
+[dev-dependencies]
+document-parser.workspace = true
+
+[lints]
+workspace = true

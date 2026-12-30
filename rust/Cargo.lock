@@ -40,6 +40,8 @@ version = "0.1.0"
 dependencies = [
  "divcore",
  "document-parser",
+ "exercise-engine",
+ "lesson-engine",
  "uniffi",
 ]
 
@@ -413,6 +415,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "exercise-engine"
+version = "0.1.0"
+dependencies = [
+ "divcore",
+ "document-parser",
+ "text-engine",
+]
+
+[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -529,6 +540,16 @@ dependencies = [
  "cfg-if",
  "tokio",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "lesson-engine"
+version = "0.1.0"
+dependencies = [
+ "divcore",
+ "document-parser",
+ "exercise-engine",
+ "text-engine",
 ]
 
 [[package]]

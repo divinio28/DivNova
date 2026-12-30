@@ -7,6 +7,7 @@ pub mod layout;
 mod pdf;
 mod structure;
 mod text;
+pub mod titles;
 
 use divcore::{DivError, Document};
 use std::path::Path;

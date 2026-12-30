@@ -92,6 +92,90 @@ fn is_verb_after_pronoun(tokens: &[Token], i: usize) -> bool {
     tokens[i - 1].folded == "l'" && word.ends_with("ent") && !word.ends_with("ment") && !NOUNS.contains(&word)
 }
 
+// Words that hold no notion of their own, and adjectives placed before the noun.
+const HOLLOW: &[&str] = &[
+    "ensemble",
+    "endroit",
+    "niveau",
+    "type",
+    "sorte",
+    "cas",
+    "fait",
+    "nombre",
+    "partie",
+    "forme",
+    "facon",
+    "maniere",
+    "fois",
+    "chose",
+    "exemple",
+    "moyen",
+    "moment",
+    "debut",
+    "fin",
+    "suite",
+    "reste",
+    "plupart",
+    "meme",
+    "autre",
+    "autres",
+    "forte",
+    "fort",
+    "fortes",
+    "forts",
+    "grand",
+    "grande",
+    "grands",
+    "grandes",
+    "petit",
+    "petite",
+    "petits",
+    "petites",
+    "nouveau",
+    "nouvelle",
+    "nouveaux",
+    "nouvelles",
+    "bon",
+    "bonne",
+    "premier",
+    "premiere",
+    "dernier",
+    "derniere",
+    "principal",
+    "principale",
+    "principaux",
+    "principales",
+    "certain",
+    "certaine",
+    "certains",
+    "certaines",
+    "different",
+    "differents",
+    "differentes",
+    "kind",
+    "way",
+    "number",
+    "part",
+    "set",
+    "place",
+    "thing",
+    "example",
+    "end",
+    "rest",
+    "same",
+    "first",
+    "last",
+    "new",
+    "large",
+    "small",
+    "great",
+    "main",
+    "certain",
+    "different",
+    "opposite",
+    "total",
+];
+
 #[derive(Default)]
 struct Count {
     total: usize,
@@ -111,6 +195,9 @@ pub(crate) fn extract(
     let mut counts: HashMap<Vec<String>, Count> = HashMap::new();
     for a in analyzed {
         for i in 0..a.tokens.len() {
+            if HOLLOW.contains(&a.tokens[i].folded.as_str()) {
+                continue;
+            }
             let determined =
                 i > 0 && det.contains(&a.tokens[i - 1].folded.as_str()) && !is_verb_after_pronoun(&a.tokens, i);
             for (key, _) in groups(a, i, MAX_WORDS, language) {

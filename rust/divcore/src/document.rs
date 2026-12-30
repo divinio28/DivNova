@@ -55,6 +55,8 @@ pub enum BlockKind {
     FormulaCandidate,
     /// Rows of aligned cells separated by tabs. Cell detection is approximate.
     TableCandidate,
+    /// Line of a printed table of contents ("Chapitre 1 ........ 5"): not a title, not prose.
+    ContentsEntry,
     /// Running header, footer or page number: ignored by the analysis.
     Furniture,
 }

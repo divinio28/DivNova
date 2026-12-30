@@ -1,6 +1,7 @@
 //! PDF: collects positioned characters; [`crate::layout`] does the rest.
 
 use crate::layout::{build_pages, Glyph, RawPage};
+use crate::titles::Bookmark;
 use divcore::{DivError, Document, Format};
 use pdf_extract::{output_doc_page, MediaBox, OutputDev, OutputError, Transform};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -54,7 +55,26 @@ fn read(bytes: &[u8]) -> Result<Document, DivError> {
             catch_unwind(AssertUnwindSafe(|| pdf.get_page_images(id).map_or(0, |i| i.len()))).unwrap_or(0) as u32;
         pages.push(page);
     }
-    Document::new(Format::Pdf, true, build_pages(pages))
+    let bookmarks = bookmarks(&pdf);
+    Document::new(Format::Pdf, true, build_pages(pages, &bookmarks))
+}
+
+/// Bookmarks of the file, or nothing when it has none or they are damaged.
+fn bookmarks(pdf: &pdf_extract::Document) -> Vec<Bookmark> {
+    let Ok(Ok(toc)) = catch_unwind(AssertUnwindSafe(|| pdf.get_toc())) else {
+        return Vec::new();
+    };
+    toc.toc
+        .into_iter()
+        .take(crate::MAX_PAGES)
+        .filter_map(|e| {
+            Some(Bookmark {
+                level: e.level.clamp(1, 6) as u8,
+                title: e.title,
+                page: e.page.checked_sub(1)?,
+            })
+        })
+        .collect()
 }
 
 #[derive(Default)]

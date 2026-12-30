@@ -18,6 +18,7 @@ pub mod engine;
 pub mod error;
 pub mod knowledge;
 pub mod model;
+pub mod outline;
 pub mod provenance;
 
 pub use document::{BBox, Block, BlockKind, Document, Format, Line, Page, PageIssue};
