@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +60,7 @@ fun LibraryScreen(
         if (uri != null) viewModel.import(uri)
     }
     var toDelete by remember { mutableStateOf<CourseEntity?>(null) }
+    var toRename by remember { mutableStateOf<CourseEntity?>(null) }
     val running = importState == ImportState.Running
 
     LaunchedEffect(importState) {
@@ -112,6 +115,7 @@ fun LibraryScreen(
                         course = course,
                         onOpen = { onOpenCourse(course.id) },
                         onResume = course.lastChapter?.let { { onResume(course.id, it) } },
+                        onRename = { toRename = course },
                         onDelete = { toDelete = course },
                     )
                 }
@@ -127,6 +131,13 @@ fun LibraryScreen(
             confirmButton = {
                 TextButton(onClick = viewModel::acknowledgeImport) { Text(stringResource(R.string.close)) }
             },
+        )
+    }
+    toRename?.let { course ->
+        RenameDialog(
+            title = course.title,
+            onRename = { viewModel.rename(course.id, it); toRename = null },
+            onDismiss = { toRename = null },
         )
     }
     toDelete?.let { course ->
@@ -145,7 +156,36 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun CourseCard(course: CourseEntity, onOpen: () -> Unit, onResume: (() -> Unit)?, onDelete: () -> Unit) {
+private fun RenameDialog(title: String, onRename: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf(title) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.library_rename_title)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.library_rename_label)) },
+                singleLine = true,
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onRename(text) }, enabled = text.isNotBlank()) {
+                Text(stringResource(R.string.library_rename_confirm))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun CourseCard(
+    course: CourseEntity,
+    onOpen: () -> Unit,
+    onResume: (() -> Unit)?,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Row(Modifier.padding(Spacing.medium), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -167,6 +207,7 @@ private fun CourseCard(course: CourseEntity, onOpen: () -> Unit, onResume: (() -
                     }
                 }
             }
+            IconAction(R.drawable.ic_edit, stringResource(R.string.library_rename, course.title), onRename)
             IconAction(R.drawable.ic_delete, stringResource(R.string.library_delete, course.title), onDelete)
         }
     }

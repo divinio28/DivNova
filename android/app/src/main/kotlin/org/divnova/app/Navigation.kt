@@ -1,6 +1,7 @@
 package org.divnova.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -10,11 +11,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import org.divnova.core.engine.ffi.ExerciseKind
 import org.divnova.core.engine.ffi.Source
 import org.divnova.feature.course.ConceptScreen
 import org.divnova.feature.course.CourseScreen
 import org.divnova.feature.course.CourseViewModel
 import org.divnova.feature.course.LessonScreen
+import org.divnova.feature.course.PracticeChoice
+import org.divnova.feature.course.PracticeScreen
 import org.divnova.feature.course.ReaderScreen
 import org.divnova.feature.library.LibraryScreen
 import org.divnova.feature.library.LibraryViewModel
@@ -27,6 +31,19 @@ private fun conceptRoute(id: String, index: Int) = "course/$id/concept/$index"
 
 private fun readerRoute(id: String, source: Source? = null) =
     "course/$id/reader" + source?.let { "?page=${it.page}&start=${it.start}&end=${it.end}" }.orEmpty()
+
+private fun practiceRoute(id: String, choice: PracticeChoice) =
+    "course/$id/practice?chapter=${choice.chapter ?: -1}&concept=${choice.concept ?: -1}&count=${choice.count}" +
+        "&mistakes=${choice.mistakesFirst}&kinds=${choice.kinds.joinToString(",") { it.name }}"
+
+private fun NavBackStackEntry.practiceChoice() = PracticeChoice(
+    chapter = int("chapter").takeIf { it >= 0 },
+    concept = int("concept").takeIf { it >= 0 },
+    kinds = arguments?.getString("kinds").orEmpty().split(',')
+        .mapNotNullTo(mutableSetOf()) { name -> ExerciseKind.entries.firstOrNull { it.name == name } },
+    count = int("count"),
+    mistakesFirst = arguments?.getBoolean("mistakes") ?: false,
+)
 
 private fun NavBackStackEntry.courseId() = requireNotNull(arguments?.getString("id"))
 
@@ -70,6 +87,7 @@ fun DivNovaNavigation(container: AppContainer) {
                 onBack = back,
                 onOpenLesson = { navigation.navigate(lessonRoute(id, it)) },
                 onOpenConcept = { navigation.navigate(conceptRoute(id, it)) },
+                onPractise = { navigation.navigate(practiceRoute(id, it)) },
                 onOpenDocument = { navigation.navigate(readerRoute(id)) },
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
@@ -91,8 +109,24 @@ fun DivNovaNavigation(container: AppContainer) {
                 index = entry.int("index"),
                 onBack = back,
                 onOpenConcept = { navigation.navigate(conceptRoute(id, it)) },
+                onPractise = {
+                    navigation.navigate(practiceRoute(id, PracticeChoice(concept = entry.int("index"))))
+                },
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
+        }
+        composable(
+            "course/{id}/practice?chapter={chapter}&concept={concept}&count={count}&mistakes={mistakes}&kinds={kinds}",
+            listOf(courseArgument) + listOf("chapter" to -1, "concept" to -1, "count" to 10).map { (name, value) ->
+                navArgument(name) { type = NavType.IntType; defaultValue = value }
+            } + listOf(
+                navArgument("mistakes") { type = NavType.BoolType; defaultValue = false },
+                navArgument("kinds") { type = NavType.StringType; defaultValue = "" },
+            ),
+        ) { entry ->
+            val id = entry.courseId()
+            val choice = remember(entry) { entry.practiceChoice() }
+            PracticeScreen(courseModel(entry), choice, back) { navigation.navigate(readerRoute(id, it)) }
         }
         composable(
             "course/{id}/reader?page={page}&start={start}&end={end}",

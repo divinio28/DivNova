@@ -52,6 +52,10 @@ class LibraryViewModel(private val repository: CourseRepository) : ViewModel() {
         _importState.value = ImportState.Idle
     }
 
+    fun rename(id: String, title: String) {
+        viewModelScope.launch { repository.rename(id, title) }
+    }
+
     fun delete(id: String) {
         viewModelScope.launch { repository.delete(id) }
     }

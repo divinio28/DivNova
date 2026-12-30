@@ -7,13 +7,17 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
@@ -24,14 +28,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.divnova.core.design.R
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The path of a learner, with a real PDF: import, plan, lesson, quoted page, notions, question,
- * library, deletion. Only the file picker of Android is replaced.
+ * The path of a learner, with real PDF files: import, plan, lesson, quoted page, exercises, notions,
+ * question, renaming, deletion. Only the file picker of Android is replaced.
  */
 @RunWith(AndroidJUnit4::class)
 class CourseFlowTest {
@@ -83,69 +89,127 @@ class CourseFlowTest {
         waitFor(empty)
     }
 
-    @Test
-    fun aLearnerImportsAndStudiesACourse() {
-        val pdf = File(compose.activity.cacheDir, "cours.pdf")
-        instrumentation.context.assets.open("cours_latex.pdf").use { input ->
-            pdf.outputStream().use { input.copyTo(it) }
-        }
+    private fun import(asset: String) {
+        val pdf = File(compose.activity.cacheDir, asset)
+        instrumentation.context.assets.open(asset).use { input -> pdf.outputStream().use { input.copyTo(it) } }
         intending(hasAction(Intent.ACTION_OPEN_DOCUMENT))
             .respondWith(ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(pdf))))
-
         skipOnboarding()
-        capture("02-library-empty")
-
-        // Import, then the plan of the course opens by itself.
         tap(hasText(text(R.string.library_import)))
-        val chapter = hasText("2 La photosynthèse")
+    }
+
+    /** Brings an element of a long screen into view. */
+    private fun reveal(matcher: SemanticsMatcher) {
+        waitFor(hasScrollToNodeAction())
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(matcher)
+    }
+
+    private fun shown(matcher: SemanticsMatcher) = compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+
+    /** Picks the first option, checks it, and returns once the correction is there. */
+    private fun answerFirstOption() {
+        reveal(hasTestTag("option-0"))
+        tap(hasTestTag("option-0"))
+        val check = hasText(text(R.string.exercise_check))
+        reveal(check)
+        tap(check)
+        waitFor(hasText(text(R.string.exercise_proof)))
+    }
+
+    @Test
+    fun aLearnerUnderstandsAndPractises() {
+        import("cours_histoire.pdf")
+
+        // Plan: chapters on two lines, sub-chapters, no printed table of contents.
+        val chapter = hasText("1.1 Le relief")
         waitFor(chapter)
+        assertTrue(shown(hasText("Chapitre 1", substring = true)))
+        assertFalse(shown(hasText("Table des matières")))
         capture("03-plan")
 
-        // Lesson.
+        // Understand: the notions, then one of them with its question.
         tap(chapter)
-        waitFor(hasText(text(R.string.lesson_key_points)))
-        capture("04-lesson")
+        waitFor(hasText(text(R.string.lesson_overview)))
+        capture("04-lesson-overview")
         tap(hasText(text(R.string.lesson_next)))
-        waitFor(hasText(text(R.string.lesson_new_term)))
-        capture("05-lesson-term")
-
-        // The quoted page, as an image then as text.
-        tap(hasText(text(R.string.source_page, 1)))
-        waitFor(hasContentDescription(text(R.string.reader_page_image, 1)))
-        capture("06-reader-page")
-        tap(hasContentDescription(text(R.string.reader_show_text)))
-        waitFor(hasText("La photosynthèse est le processus", substring = true))
-        capture("07-reader-text")
-        back()
-        back()
-
-        // Notions.
-        tap(hasText(text(R.string.course_tab_concepts)))
-        tap(hasText("photosynthèse"))
         waitFor(hasText(text(R.string.concept_definitions)))
-        capture("08-notion")
+        capture("05-lesson-notion")
+        answerFirstOption()
+        capture("06-lesson-correction")
+        val page = hasText(text(R.string.source_page, 2))
+        reveal(page)
+        tap(page)
+        waitFor(hasContentDescription(text(R.string.reader_page_image, 2)))
+        capture("07-reader-page")
+        tap(hasContentDescription(text(R.string.reader_show_text)))
+        waitFor(hasText("Le relief est", substring = true))
+        back()
         back()
 
-        // Question.
+        // Practise: five multiple-choice questions, then the result.
+        tap(hasText(text(R.string.course_tab_practice)))
+        tap(hasText(text(R.string.kind_choice), substring = true))
+        tap(hasText("5"))
+        capture("08-practice-setup")
+        reveal(hasTestTag("practice-start"))
+        tap(hasTestTag("practice-start"))
+        for (i in 1..5) {
+            waitFor(hasText(text(R.string.practice_position, i, 5)))
+            answerFirstOption()
+            if (i == 1) capture("09-practice-correction")
+            tap(hasText(text(if (i == 5) R.string.practice_results else R.string.lesson_next)))
+        }
+        val review = hasText(text(R.string.practice_review))
+        val perfect = hasText(text(R.string.practice_all_right))
+        compose.waitUntil(15_000) { shown(review) || shown(perfect) }
+        capture("10-practice-result")
+        val missed = shown(review)
+        back()
+        if (missed) {
+            // The mistakes were kept and are offered again.
+            waitFor(hasScrollToNodeAction())
+            waitFor(hasText(text(R.string.practice_kinds)))
+            reveal(hasText(text(R.string.practice_mistakes)))
+        }
+
+        // Notions and questions.
+        tap(hasText(text(R.string.course_tab_concepts)))
+        tap(hasText("relief"))
+        waitFor(hasText(text(R.string.concept_definitions)))
+        back()
         tap(hasText(text(R.string.course_tab_ask)))
         waitFor(hasSetTextAction())
-        compose.onNode(hasSetTextAction()).performTextInput("chlorophylle")
+        compose.onNode(hasSetTextAction()).performTextInput("érosion")
         tap(hasText(text(R.string.ask_action)))
         waitFor(hasText(text(R.string.ask_full)))
-        capture("09-question")
         back()
 
-        // Library: the course is kept, can be resumed, then deleted.
-        waitFor(hasText(text(R.string.library_resume)))
-        capture("10-library")
-        tap(hasText(text(R.string.library_resume)))
-        waitFor(hasText(text(R.string.lesson_key_points)))
-        back()
-        back()
+        // Library: readable title, renaming, resuming, deletion.
         val title = runBlocking { courses.courses.first().single().title }
-        tap(hasContentDescription(text(R.string.library_delete, title)))
+        tap(hasContentDescription(text(R.string.library_rename, title)))
+        waitFor(hasSetTextAction())
+        compose.onNode(hasSetTextAction()).performTextReplacement("Ma géographie")
+        tap(hasText(text(R.string.library_rename_confirm)))
+        waitFor(hasText("Ma géographie"))
+        capture("11-library")
+        tap(hasText(text(R.string.library_resume)))
+        waitFor(hasText(text(R.string.lesson_overview)))
+        back()
+        back()
+        tap(hasContentDescription(text(R.string.library_delete, "Ma géographie")))
         tap(hasText(text(R.string.library_delete_confirm)))
         waitFor(hasText(text(R.string.library_empty_title)))
+    }
+
+    @Test
+    fun aSetOfProblemsHasItsPlanAndNoDoubtfulQuestion() {
+        import("sujets_examen.pdf")
+        waitFor(hasText("SUJET 1"))
+        for (n in 1..5) assertTrue("PROBLEME $n", shown(hasText("PROBLEME $n")))
+        capture("12-exam-plan")
+        tap(hasText(text(R.string.course_tab_practice)))
+        waitFor(hasText(text(R.string.practice_none_title)))
+        capture("13-exam-practice")
     }
 
     @Test
@@ -156,7 +220,7 @@ class CourseFlowTest {
         skipOnboarding()
         tap(hasText(text(R.string.library_import)))
         waitFor(hasText(text(R.string.error_malformed)))
-        capture("11-broken-file")
+        capture("14-broken-file")
         tap(hasText(text(R.string.close)))
         waitFor(hasText(text(R.string.library_empty_title)))
     }
@@ -168,7 +232,7 @@ class CourseFlowTest {
         tap(hasText(text(R.string.theme_dark)))
         waitFor(hasText(text(R.string.settings_language)))
         compose.onNode(hasText(text(R.string.settings_theme))).assertIsDisplayed()
-        capture("12-settings-dark")
+        capture("15-settings-dark")
         compose.onAllNodes(hasText(text(R.string.choice_system))).onFirst().performClick()
         back()
         waitFor(hasText(text(R.string.library_empty_title)))

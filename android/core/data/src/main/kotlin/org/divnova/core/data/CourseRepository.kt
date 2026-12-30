@@ -14,13 +14,30 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.divnova.core.engine.CourseEngine
+import org.divnova.core.engine.Verdict
+import org.divnova.core.engine.cleanTitle
 import org.divnova.core.engine.ffi.CoreException
 import org.divnova.core.engine.ffi.Course
+import org.divnova.core.engine.ffi.ExerciseItem
+import org.divnova.core.engine.titleFromFileName
+
+/** What past answers say about a learner, for one course. */
+data class History(val weakNotions: List<String> = emptyList(), val seen: List<String> = emptyList())
+
+/** A notion is weak while the last answer about it was wrong. */
+internal fun historyOf(answers: List<AnswerEntity>): History {
+    val last = LinkedHashMap<String, Boolean>()
+    for (answer in answers) {
+        answer.notions.lines().filter { it.isNotEmpty() }.forEach { last[it] = answer.correct }
+    }
+    return History(last.filterValues { !it }.keys.toList(), answers.map { it.exerciseId }.distinct())
+}
 
 /** Courses stored on this phone. Nothing here uses the network. */
 class CourseRepository(
     private val context: Context,
     private val dao: CourseDao,
+    private val answers: AnswerDao,
     val engine: CourseEngine,
 ) {
     private val folder = File(context.filesDir, "courses")
@@ -70,8 +87,28 @@ class CourseRepository(
 
     suspend fun saveChapter(id: String, chapter: Int) = dao.saveChapter(id, chapter)
 
+    /** Renames a course. An empty title is ignored. */
+    suspend fun rename(id: String, title: String) {
+        cleanTitle(title)?.let { dao.rename(id, it) }
+    }
+
+    suspend fun recordAnswer(courseId: String, exercise: ExerciseItem, verdict: Verdict) {
+        answers.insert(
+            AnswerEntity(
+                courseId = courseId,
+                exerciseId = exercise.id,
+                notions = exercise.notions.joinToString("\n"),
+                correct = verdict.correct,
+                answeredAt = System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    suspend fun history(courseId: String): History = historyOf(answers.of(courseId))
+
     suspend fun delete(id: String) {
         dao.delete(id)
+        answers.deleteOf(id)
         lock.withLock { if (opened?.first == id) opened = null }
         withContext(Dispatchers.IO) { file(id).delete() }
     }
@@ -97,7 +134,7 @@ class CourseRepository(
 
     private fun displayName(uri: Uri): String? =
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst()) cursor.getString(0)?.substringBeforeLast('.')?.trim()?.ifEmpty { null } else null
+            if (cursor.moveToFirst()) cursor.getString(0)?.let(::titleFromFileName) else null
         }
 
     private fun isPdf(file: File): Boolean = file.inputStream().use { input ->
@@ -109,8 +146,10 @@ class CourseRepository(
     companion object {
         /** Repository backed by the database of the app. Create it once. */
         fun create(context: Context, engine: CourseEngine): CourseRepository {
-            val database = Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db").build()
-            return CourseRepository(context, database.courses(), engine)
+            val database = Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db")
+                .addMigrations(ADD_ANSWERS)
+                .build()
+            return CourseRepository(context, database.courses(), database.answers(), engine)
         }
 
         private const val MAX_BYTES = 64L * 1024 * 1024

@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
@@ -23,13 +25,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.divnova.core.design.DivTopBar
 import org.divnova.core.design.Message
 import org.divnova.core.design.R
 import org.divnova.core.design.SectionTitle
 import org.divnova.core.design.Spacing
-import org.divnova.core.engine.LessonStep
+import org.divnova.core.engine.ffi.ConceptItem
+import org.divnova.core.engine.ffi.LessonStep
+import org.divnova.core.engine.ffi.NotionLesson
 import org.divnova.core.engine.ffi.Source
 
 /** A chapter, one step at a time. */
@@ -81,14 +87,33 @@ fun LessonScreen(viewModel: CourseViewModel, chapter: Int, onBack: () -> Unit, o
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        StepHeader(step)
                     }
                     when (step) {
-                        is LessonStep.KeyPoints -> items(step.quotes) { QuoteItem(it, ready.paginated, onOpenSource) }
-                        is LessonStep.NewTerm -> item {
-                            QuoteItem(step.definition.sentence, ready.paginated, onOpenSource, title = step.definition.term)
+                        is LessonStep.Overview -> overview(step.notions)
+                        is LessonStep.Notion -> notion(step.lesson, viewModel.answers, ready.paginated, onOpenSource)
+                        is LessonStep.Reading -> {
+                            item {
+                                SectionTitle(
+                                    stringResource(R.string.lesson_reading, step.part.toInt(), step.parts.toInt()),
+                                )
+                            }
+                            items(step.quotes) { QuoteItem(it, ready.paginated, onOpenSource) }
                         }
-                        is LessonStep.Reading -> items(step.quotes) { QuoteItem(it, ready.paginated, onOpenSource) }
+                        is LessonStep.Recap -> {
+                            if (step.quotes.isNotEmpty()) {
+                                item {
+                                    SectionTitle(stringResource(R.string.lesson_key_points))
+                                    Note(R.string.lesson_key_points_note)
+                                }
+                                items(step.quotes) { QuoteItem(it, ready.paginated, onOpenSource) }
+                            }
+                            if (step.questions.isNotEmpty()) {
+                                item { SectionTitle(stringResource(R.string.lesson_final_check)) }
+                                items(step.questions, key = { it.id }) {
+                                    ExerciseCard(it, viewModel.answers, ready.paginated, onOpenSource, canRetry = true)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -97,17 +122,88 @@ fun LessonScreen(viewModel: CourseViewModel, chapter: Int, onBack: () -> Unit, o
 }
 
 @Composable
-private fun StepHeader(step: LessonStep) {
-    when (step) {
-        is LessonStep.KeyPoints -> {
-            SectionTitle(stringResource(R.string.lesson_key_points))
-            Text(
-                stringResource(R.string.lesson_key_points_note),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        is LessonStep.NewTerm -> SectionTitle(stringResource(R.string.lesson_new_term))
-        is LessonStep.Reading -> SectionTitle(stringResource(R.string.lesson_reading, step.part, step.parts))
+private fun Note(text: Int) {
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private fun LazyListScope.overview(notions: List<ConceptItem>) {
+    item {
+        SectionTitle(stringResource(R.string.lesson_overview))
+        Note(R.string.lesson_overview_note)
     }
+    itemsIndexed(notions) { i, notion ->
+        Text("${i + 1}. ${notion.label}", style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** One notion: what to know first, what it is, what the course adds, then a question. */
+private fun LazyListScope.notion(
+    lesson: NotionLesson,
+    book: AnswerBook,
+    paginated: Boolean,
+    onSource: (Source) -> Unit,
+) {
+    item {
+        Text(
+            lesson.concept.label.replaceFirstChar { it.uppercase() },
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall,
+        )
+    }
+    if (lesson.needs.isNotEmpty()) {
+        item { SectionTitle(stringResource(R.string.notion_needs)) }
+        items(lesson.needs) { QuoteItem(it.definition, paginated, onSource, title = it.label) }
+    }
+    lesson.definition?.let { definition ->
+        item {
+            SectionTitle(stringResource(R.string.concept_definitions))
+            QuoteItem(definition, paginated, onSource)
+        }
+    }
+    lesson.parts?.let { parts ->
+        item {
+            SectionTitle(stringResource(R.string.notion_decomposed))
+            Part(R.string.notion_category, parts.category)
+            Part(R.string.notion_detail, parts.detail)
+        }
+    }
+    if (lesson.facts.isNotEmpty()) {
+        item { SectionTitle(stringResource(R.string.notion_facts)) }
+        items(lesson.facts) { QuoteItem(it, paginated, onSource) }
+    }
+    if (lesson.links.isNotEmpty()) {
+        item {
+            SectionTitle(stringResource(R.string.concept_links))
+            Note(R.string.notion_links_note)
+            lesson.links.forEach { Text("• ${describe(it)}", style = MaterialTheme.typography.bodyLarge) }
+        }
+    }
+    if (lesson.examples.isNotEmpty()) {
+        item { SectionTitle(stringResource(R.string.concept_examples)) }
+        items(lesson.examples) { QuoteItem(it, paginated, onSource) }
+    }
+    item(key = "check-${lesson.concept.index}") {
+        SectionTitle(stringResource(R.string.notion_check))
+        val check = lesson.check
+        if (check == null) {
+            Note(R.string.notion_no_check)
+        } else {
+            ExerciseCard(check, book, paginated, onSource, canRetry = true)
+        }
+    }
+}
+
+@Composable
+private fun Part(label: Int, text: String) {
+    Text(
+        stringResource(label),
+        modifier = Modifier.padding(top = Spacing.small),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(text, style = MaterialTheme.typography.bodyLarge)
 }

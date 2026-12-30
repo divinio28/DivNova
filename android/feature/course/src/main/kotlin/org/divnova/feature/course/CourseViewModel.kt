@@ -4,19 +4,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.divnova.core.data.CourseRepository
-import org.divnova.core.engine.LessonStep
+import org.divnova.core.data.History
+import org.divnova.core.engine.ffi.LessonStep
 import org.divnova.core.engine.ffi.Answer
 import org.divnova.core.engine.ffi.Chapter
 import org.divnova.core.engine.ffi.ConceptDetail
 import org.divnova.core.engine.ffi.ConceptItem
 import org.divnova.core.engine.ffi.CoreException
 import org.divnova.core.engine.ffi.Course
-import org.divnova.core.engine.lesson
+import org.divnova.core.engine.ffi.ExerciseItem
+import org.divnova.core.engine.ffi.ExerciseKind
+import org.divnova.core.engine.ffi.PracticeRequest
 
 /** Result of a read on a course. */
 sealed interface Load<out T> {
@@ -34,7 +38,21 @@ data class CourseOverview(
 
 data class Lesson(val title: String?, val paginated: Boolean, val steps: List<LessonStep>)
 
-data class ConceptSheet(val paginated: Boolean, val detail: ConceptDetail)
+data class ConceptSheet(val paginated: Boolean, val detail: ConceptDetail, val exercises: Int)
+
+/** Wishes of the learner. Kept in the address of the screen, so it survives a restart. */
+data class PracticeChoice(
+    val chapter: Int? = null,
+    val concept: Int? = null,
+    val kinds: Set<ExerciseKind> = emptySet(),
+    val count: Int = 10,
+    val mistakesFirst: Boolean = false,
+)
+
+/** What the course can offer for a chapter. */
+data class PracticeOffer(val available: Map<ExerciseKind, Int>, val weakNotions: List<String>)
+
+data class Practice(val paginated: Boolean, val exercises: List<ExerciseItem>)
 
 data class ReaderSource(val file: File, val isPdf: Boolean, val course: Course, val pageCount: Int)
 
@@ -56,24 +74,79 @@ class CourseViewModel(private val repository: CourseRepository, private val cour
     private val _answer = MutableStateFlow<Answer?>(null)
     val answer: StateFlow<Answer?> = _answer.asStateFlow()
 
-    fun loadOverview() = load(_overview) { course ->
+    private val _offer = MutableStateFlow<Load<PracticeOffer>>(Load.Pending)
+    val offer: StateFlow<Load<PracticeOffer>> = _offer.asStateFlow()
+
+    private val _practice = MutableStateFlow<Load<Practice>>(Load.Pending)
+    val practice: StateFlow<Load<Practice>> = _practice.asStateFlow()
+
+    /** Answers given on this screen; each graded one is kept for the next choice of exercises. */
+    val answers = AnswerBook { exercise, verdict ->
+        viewModelScope.launch { repository.recordAnswer(courseId, exercise, verdict) }
+    }
+
+    private var offerJob: Job? = null
+
+    fun loadOffer(chapter: Int?) {
+        // Only the last chosen chapter matters.
+        offerJob?.cancel()
+        _offer.value = Load.Pending
+        offerJob = load(_offer) { course ->
+            val weak = repository.history(courseId).weakNotions
+            val available = repository.engine.read(course) {
+                ExerciseKind.entries.associateWith { kind ->
+                    practice(request(PracticeChoice(chapter = chapter, kinds = setOf(kind), count = 0))).available.toInt()
+                }
+            }
+            PracticeOffer(available, weak)
+        }
+    }
+
+    fun loadPractice(choice: PracticeChoice): Unit = start(_practice) { course ->
+        val history = repository.history(courseId)
+        repository.engine.read(course) {
+            Practice(info().paginated, practice(request(choice, history, System.currentTimeMillis())).exercises)
+        }
+    }
+
+    /** Starts again with some exercises only. */
+    fun repeat(exercises: List<ExerciseItem>) {
+        val current = (_practice.value as? Load.Ready)?.value ?: return
+        exercises.forEach(answers::retry)
+        _practice.value = Load.Ready(current.copy(exercises = exercises))
+    }
+
+    private fun request(choice: PracticeChoice, history: History = History(), seed: Long = 1) = PracticeRequest(
+        chapter = choice.chapter?.toUInt(),
+        concept = choice.concept?.toUInt(),
+        kinds = choice.kinds.toList(),
+        count = choice.count.toUInt(),
+        weakNotions = if (choice.mistakesFirst) history.weakNotions else emptyList(),
+        seen = history.seen,
+        seed = seed.toULong(),
+    )
+
+    fun loadOverview(): Unit = start(_overview) { course ->
         repository.markOpened(courseId)
         val title = repository.find(courseId)?.title.orEmpty()
         repository.engine.read(course) { CourseOverview(title, info().paginated, chapters(), concepts(MAX_CONCEPTS)) }
     }
 
-    fun loadLesson(chapter: Int) = load(_lesson) { course ->
+    fun loadLesson(chapter: Int): Unit = start(_lesson) { course ->
         repository.saveChapter(courseId, chapter)
         repository.engine.read(course) {
-            Lesson(chapters().getOrNull(chapter)?.title, info().paginated, lesson(chapter.toUInt()))
+            Lesson(chapters().getOrNull(chapter)?.title, info().paginated, lesson(chapter.toUInt(), System.currentTimeMillis().toULong()))
         }
     }
 
-    fun loadConcept(index: Int) = load(_concept) { course ->
-        repository.engine.read(course) { concept(index.toUInt())?.let { ConceptSheet(info().paginated, it) } }
+    fun loadConcept(index: Int): Unit = start(_concept) { course ->
+        repository.engine.read(course) { concept(index.toUInt())?.let {
+                val offer = practice(request(PracticeChoice(concept = index, count = 0)))
+                ConceptSheet(info().paginated, it, offer.available.toInt())
+            } }
     }
 
-    fun loadReader() = load(_reader) { course ->
+    fun loadReader(): Unit = start(_reader) { course ->
         val entity = repository.find(courseId)
         entity?.let { ReaderSource(repository.file(courseId), it.isPdf, course, it.pageCount) }
     }
@@ -92,11 +165,15 @@ class CourseViewModel(private val repository: CourseRepository, private val cour
         }
     }
 
+    private fun <T : Any> start(target: MutableStateFlow<Load<T>>, read: suspend (Course) -> T?) {
+        load(target, read)
+    }
+
     /** Loads once; a screen that comes back keeps what it had. */
-    private fun <T : Any> load(target: MutableStateFlow<Load<T>>, read: suspend (Course) -> T?) {
-        if (target.value is Load.Ready) return
+    private fun <T : Any> load(target: MutableStateFlow<Load<T>>, read: suspend (Course) -> T?): Job? {
+        if (target.value is Load.Ready) return null
         target.value = Load.Pending
-        viewModelScope.launch {
+        return viewModelScope.launch {
             target.value = try {
                 read(repository.open(courseId))?.let { Load.Ready(it) } ?: Load.Failed
             } catch (cancelled: CancellationException) {

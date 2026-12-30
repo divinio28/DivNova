@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ fun ConceptScreen(
     index: Int,
     onBack: () -> Unit,
     onOpenConcept: (Int) -> Unit,
+    onPractise: () -> Unit,
     onOpenSource: (Source) -> Unit,
 ) {
     LaunchedEffect(viewModel, index) { viewModel.loadConcept(index) }
@@ -63,6 +65,9 @@ fun ConceptScreen(
                     }
                     items(detail.links) { QuoteItem(it.evidence, sheet.paginated, onOpenSource, title = describe(it)) }
                 }
+                if (sheet.exercises > 0) {
+                    item { Button(onClick = onPractise) { Text(stringResource(R.string.concept_practise)) } }
+                }
                 if (detail.related.isNotEmpty()) {
                     item {
                         SectionTitle(stringResource(R.string.concept_related))
@@ -85,7 +90,7 @@ private fun LazyListScope.quotes(title: Int, quotes: List<Quote>, paginated: Boo
 }
 
 @Composable
-private fun describe(link: Link): String {
+internal fun describe(link: Link): String {
     val pattern = when (link.kind) {
         LinkKind.IS_A -> R.string.link_is_a
         LinkKind.CONTAINS -> R.string.link_contains
