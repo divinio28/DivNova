@@ -10,6 +10,7 @@
 //! Changes that break Kotlin code must increase [`api_version`].
 
 use divcore::{self as core, Document, Engine, KnowledgeBase, SourceRef, Span};
+use exercise_engine::{self as exercises, Body, Exercise};
 use std::sync::Arc;
 
 uniffi::setup_scaffolding!();
@@ -17,7 +18,7 @@ uniffi::setup_scaffolding!();
 /// Version of this interface.
 #[uniffi::export]
 pub fn api_version() -> u32 {
-    1
+    2
 }
 
 /// Version of the engine.
@@ -118,6 +119,7 @@ pub enum BlockType {
     ListItem,
     FormulaCandidate,
     TableCandidate,
+    ContentsEntry,
     Furniture,
 }
 
@@ -186,6 +188,10 @@ pub struct Chapter {
     pub page: u32,
     /// Number of sentences directly under this title.
     pub sentence_count: u32,
+    /// Number of sentences under this title and the ones below it.
+    pub total_sentences: u32,
+    /// Numbers of the series that were expected before this title and not found.
+    pub missing_before: Vec<u32>,
 }
 
 /// Concept in a list.
@@ -238,6 +244,147 @@ pub struct ConceptDetail {
     pub examples: Vec<Quote>,
     pub links: Vec<Link>,
     pub related: Vec<ConceptItem>,
+}
+
+/// Kind of exercise, see `exercise_engine::Kind`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+#[allow(missing_docs)]
+pub enum ExerciseKind {
+    Choice,
+    TrueFalse,
+    FillBlanks,
+    Matching,
+}
+
+/// Sentence with a gap, and the full sentence that proves the answer.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+#[allow(missing_docs)]
+pub struct Clue {
+    pub before: String,
+    pub after: String,
+    pub full: Quote,
+}
+
+/// Possible answer, with what the course says of it to explain a mistake.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+#[allow(missing_docs)]
+pub struct AnswerTerm {
+    pub label: String,
+    pub definition: Option<Quote>,
+}
+
+/// Content of an exercise, see `exercise_engine::Body`.
+#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
+#[allow(missing_docs)]
+pub enum ExerciseContent {
+    Choice {
+        clue: Clue,
+        options: Vec<AnswerTerm>,
+        correct: u32,
+    },
+    TrueFalse {
+        clue: Clue,
+        proposed: AnswerTerm,
+        answer: AnswerTerm,
+        truth: bool,
+    },
+    FillBlanks {
+        clues: Vec<Clue>,
+        bank: Vec<String>,
+        answers: Vec<u32>,
+    },
+    Matching {
+        terms: Vec<AnswerTerm>,
+        clues: Vec<Clue>,
+        answers: Vec<u32>,
+    },
+}
+
+/// Exercise whose answer is in the course.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ExerciseItem {
+    /// Stable identifier.
+    pub id: String,
+    /// Notions practised.
+    pub notions: Vec<String>,
+    /// From 1 to 3.
+    pub difficulty: u8,
+    /// Content.
+    pub content: ExerciseContent,
+}
+
+/// What the learner wants to practise, see `exercise_engine::Request`.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+#[allow(missing_docs)]
+pub struct PracticeRequest {
+    pub chapter: Option<u32>,
+    pub concept: Option<u32>,
+    pub kinds: Vec<ExerciseKind>,
+    pub count: u32,
+    pub weak_notions: Vec<String>,
+    pub seen: Vec<String>,
+    pub seed: u64,
+}
+
+/// Exercises, and how many the course supports for this request.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+#[allow(missing_docs)]
+pub struct PracticeSet {
+    pub exercises: Vec<ExerciseItem>,
+    pub available: u32,
+}
+
+/// Definition in two exact parts.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+#[allow(missing_docs)]
+pub struct DefinitionParts {
+    pub category: String,
+    pub detail: String,
+}
+
+/// Notion to know before another one.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+#[allow(missing_docs)]
+pub struct NeededNotion {
+    pub label: String,
+    pub definition: Quote,
+}
+
+/// One notion explained, see `lesson_engine::Notion`.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+#[allow(missing_docs)]
+pub struct NotionLesson {
+    pub concept: ConceptItem,
+    pub definition: Option<Quote>,
+    pub parts: Option<DefinitionParts>,
+    pub needs: Vec<NeededNotion>,
+    pub facts: Vec<Quote>,
+    pub examples: Vec<Quote>,
+    pub links: Vec<Link>,
+    pub check: Option<ExerciseItem>,
+}
+
+/// Step of a lesson, see `lesson_engine::Step`.
+// UniFFI needs plain records, and these values are only copied to Kotlin.
+#[allow(clippy::large_enum_variant)]
+#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
+#[allow(missing_docs)]
+pub enum LessonStep {
+    Overview {
+        notions: Vec<ConceptItem>,
+    },
+    Notion {
+        lesson: NotionLesson,
+    },
+    Reading {
+        quotes: Vec<Quote>,
+        part: u32,
+        parts: u32,
+    },
+    Recap {
+        quotes: Vec<Quote>,
+        questions: Vec<ExerciseItem>,
+    },
 }
 
 /// How many words of a question the course contains, see `divcore::Coverage`.
@@ -330,6 +477,7 @@ impl Course {
                 core::BlockKind::ListItem => BlockType::ListItem,
                 core::BlockKind::FormulaCandidate => BlockType::FormulaCandidate,
                 core::BlockKind::TableCandidate => BlockType::TableCandidate,
+                core::BlockKind::ContentsEntry => BlockType::ContentsEntry,
                 core::BlockKind::Furniture => BlockType::Furniture,
             },
             text: b.span.slice(&page.text).unwrap_or_default().to_string(),
@@ -345,17 +493,19 @@ impl Course {
     pub fn chapters(&self) -> Vec<Chapter> {
         let mut counts = vec![0u32; self.knowledge.sections().len()];
         self.knowledge.sentences().iter().for_each(|s| counts[s.section] += 1);
+        let total = |i: usize| self.knowledge.section_range(i).map(|s| counts[s]).sum();
         self.knowledge
             .sections()
             .iter()
-            .zip(counts)
             .enumerate()
-            .map(|(i, (s, sentence_count))| Chapter {
+            .map(|(i, s)| Chapter {
                 index: i as u32,
                 title: s.title.as_ref().map(|t| t.0.clone()),
                 level: s.level,
                 page: s.page,
-                sentence_count,
+                sentence_count: counts[i],
+                total_sentences: total(i),
+                missing_before: s.missing_before.clone(),
             })
             .collect()
     }
@@ -408,6 +558,56 @@ impl Course {
             links: sheet.relations.into_iter().map(|r| self.link(r)).collect(),
             related: sheet.related.into_iter().map(|(c, _)| self.item(c)).collect(),
         })
+    }
+
+    /// Lesson about a chapter and what is under it. The seed changes the questions.
+    pub fn lesson(&self, chapter: u32, seed: u64) -> Vec<LessonStep> {
+        use lesson_engine::Step;
+        lesson_engine::lesson(&self.document, &self.knowledge, chapter as usize, seed)
+            .into_iter()
+            .map(|step| match step {
+                Step::Overview(c) => LessonStep::Overview {
+                    notions: c.into_iter().map(|c| self.item(c)).collect(),
+                },
+                Step::Notion(n) => LessonStep::Notion {
+                    lesson: self.notion(*n),
+                },
+                Step::Reading { sentences, part, parts } => LessonStep::Reading {
+                    quotes: self.quotes(sentences),
+                    part: part as u32,
+                    parts: parts as u32,
+                },
+                Step::Recap { sentences, questions } => LessonStep::Recap {
+                    quotes: self.quotes(sentences),
+                    questions: questions.into_iter().map(|e| self.exercise(e)).collect(),
+                },
+            })
+            .collect()
+    }
+
+    /// Exercises for one learner. Fewer than asked, or none, when the course does
+    /// not guarantee more answers.
+    pub fn practice(&self, request: PracticeRequest) -> PracticeSet {
+        let kind = |k: &ExerciseKind| match k {
+            ExerciseKind::Choice => exercises::Kind::Choice,
+            ExerciseKind::TrueFalse => exercises::Kind::TrueFalse,
+            ExerciseKind::FillBlanks => exercises::Kind::FillBlanks,
+            ExerciseKind::Matching => exercises::Kind::Matching,
+        };
+        let request = exercises::Request {
+            section: request.chapter.map(|c| c as usize),
+            concept: request.concept.map(|c| c as usize),
+            kinds: request.kinds.iter().map(kind).collect(),
+            count: request.count as usize,
+            weak: request.weak_notions,
+            seen: request.seen,
+            seed: request.seed,
+        };
+        let selection = exercises::select(&self.document, &self.knowledge, &request);
+        PracticeSet {
+            exercises: selection.exercises.into_iter().map(|e| self.exercise(e)).collect(),
+            available: selection.available as u32,
+        }
     }
 
     /// Passages of the course that share words with a question.
@@ -467,6 +667,82 @@ pub struct TermDefinition {
 }
 
 impl Course {
+    fn exercise(&self, e: Exercise) -> ExerciseItem {
+        let clue = |m: exercises::Masked| Clue {
+            full: self.quote(m.sentence),
+            before: m.before,
+            after: m.after,
+        };
+        let term = |t: exercises::Term| AnswerTerm {
+            label: t.label,
+            definition: t.definition.map(|d| self.quote(d)),
+        };
+        let indexes = |v: Vec<usize>| v.into_iter().map(|i| i as u32).collect();
+        ExerciseItem {
+            notions: e
+                .concepts
+                .iter()
+                .map(|c| self.knowledge.concepts()[*c].label.clone())
+                .collect(),
+            id: e.id,
+            difficulty: e.difficulty,
+            content: match e.body {
+                Body::Choice {
+                    clue: c,
+                    options,
+                    correct,
+                } => ExerciseContent::Choice {
+                    clue: clue(c),
+                    options: options.into_iter().map(term).collect(),
+                    correct: correct as u32,
+                },
+                Body::TrueFalse {
+                    clue: c,
+                    proposed,
+                    answer,
+                } => ExerciseContent::TrueFalse {
+                    clue: clue(c),
+                    truth: proposed.concept == answer.concept,
+                    proposed: term(proposed),
+                    answer: term(answer),
+                },
+                Body::FillBlanks { clues, bank, answers } => ExerciseContent::FillBlanks {
+                    clues: clues.into_iter().map(clue).collect(),
+                    bank,
+                    answers: indexes(answers),
+                },
+                Body::Matching { terms, clues, answers } => ExerciseContent::Matching {
+                    terms: terms.into_iter().map(term).collect(),
+                    clues: clues.into_iter().map(clue).collect(),
+                    answers: indexes(answers),
+                },
+            },
+        }
+    }
+
+    fn notion(&self, n: lesson_engine::Notion) -> NotionLesson {
+        NotionLesson {
+            concept: self.item(n.concept),
+            definition: n.definition.map(|s| self.quote(s)),
+            parts: n.parts.map(|p| DefinitionParts {
+                category: p.category,
+                detail: p.detail,
+            }),
+            needs: n
+                .needs
+                .into_iter()
+                .map(|(c, s)| NeededNotion {
+                    label: self.knowledge.concepts()[c].label.clone(),
+                    definition: self.quote(s),
+                })
+                .collect(),
+            facts: self.quotes(n.facts),
+            examples: self.quotes(n.examples),
+            links: n.links.into_iter().map(|l| self.link(l)).collect(),
+            check: n.check.map(|e| self.exercise(e)),
+        }
+    }
+
     fn source(&self, s: SourceRef) -> Source {
         let text = self.document.page(s.page).map_or("", |p| p.text.as_str());
         Source {
