@@ -8,3 +8,9 @@ local.properties
 /android/core/engine/src/main/kotlin/org/divnova/core/engine/ffi/
 /android/core/engine/src/main/jniLibs/
 /.tools/
+
+# Poids de modèles : stockés à distance, jamais dans Git
+models/checkpoints/
+models/exports/
+*.pt
+*.safetensors
