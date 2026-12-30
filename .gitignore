@@ -1,0 +1,10 @@
+/rust/target/
+**/build/
+.gradle/
+local.properties
+*.keystore
+*.jks
+.idea/
+/android/core/engine/src/main/kotlin/org/divnova/core/engine/ffi/
+/android/core/engine/src/main/jniLibs/
+/.tools/

@@ -1,0 +1,111 @@
+package org.divnova.core.data
+
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.divnova.core.engine.CourseEngine
+import org.divnova.core.engine.ffi.CoreException
+import org.divnova.core.engine.ffi.Course
+
+/** Courses stored on this phone. Nothing here uses the network. */
+class CourseRepository(
+    private val context: Context,
+    private val dao: CourseDao,
+    val engine: CourseEngine,
+) {
+    private val folder = File(context.filesDir, "courses")
+    private val lock = Mutex()
+    private var opened: Pair<String, Course>? = null
+
+    val courses: Flow<List<CourseEntity>> = dao.observeAll()
+
+    suspend fun find(id: String): CourseEntity? = dao.find(id)
+
+    fun file(id: String): File = File(folder, id)
+
+    /**
+     * Copies the chosen document into private storage, analyses it and adds it to
+     * the library. A document that cannot be analysed is not kept.
+     */
+    suspend fun import(uri: Uri): CourseEntity {
+        val id = UUID.randomUUID().toString()
+        val target = file(id)
+        try {
+            withContext(Dispatchers.IO) { copy(uri, target) }
+            val course = engine.open(target)
+            val info = course.info()
+            val entity = CourseEntity(
+                id = id,
+                title = withContext(Dispatchers.IO) { displayName(uri) } ?: id.take(8),
+                isPdf = withContext(Dispatchers.IO) { isPdf(target) },
+                pageCount = info.pageCount.toInt(),
+                paginated = info.paginated,
+                importedAt = System.currentTimeMillis(),
+            )
+            dao.insert(entity)
+            lock.withLock { opened = id to course }
+            return entity
+        } catch (failure: Throwable) {
+            withContext(NonCancellable + Dispatchers.IO) { target.delete() }
+            throw failure
+        }
+    }
+
+    /** Analysed course. The last one stays in memory, so moving between screens is immediate. */
+    suspend fun open(id: String): Course = lock.withLock {
+        opened?.takeIf { it.first == id }?.second ?: engine.open(file(id)).also { opened = id to it }
+    }
+
+    suspend fun markOpened(id: String) = dao.markOpened(id, System.currentTimeMillis())
+
+    suspend fun saveChapter(id: String, chapter: Int) = dao.saveChapter(id, chapter)
+
+    suspend fun delete(id: String) {
+        dao.delete(id)
+        lock.withLock { if (opened?.first == id) opened = null }
+        withContext(Dispatchers.IO) { file(id).delete() }
+    }
+
+    private fun copy(uri: Uri, target: File) {
+        folder.mkdirs()
+        val input = context.contentResolver.openInputStream(uri) ?: throw IOException("no content")
+        input.use { source ->
+            target.outputStream().use { sink ->
+                val buffer = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    val count = source.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    // Stop early instead of filling the phone.
+                    if (total > MAX_BYTES) throw CoreException.TooLarge(MAX_BYTES.toULong())
+                    sink.write(buffer, 0, count)
+                }
+            }
+        }
+    }
+
+    private fun displayName(uri: Uri): String? =
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0)?.substringBeforeLast('.')?.trim()?.ifEmpty { null } else null
+        }
+
+    private fun isPdf(file: File): Boolean = file.inputStream().use { input ->
+        val head = ByteArray(1024)
+        val count = input.read(head).coerceAtLeast(0)
+        String(head, 0, count, Charsets.ISO_8859_1).contains("%PDF-")
+    }
+
+    private companion object {
+        const val MAX_BYTES = 64L * 1024 * 1024
+    }
+}

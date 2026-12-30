@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">DivNova</string>
+    <color name="nova_night">#12275A</color>
+    <style name="Theme.DivNova" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

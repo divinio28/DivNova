@@ -1,0 +1,108 @@
+package org.divnova.app
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import org.divnova.core.engine.ffi.Source
+import org.divnova.feature.course.ConceptScreen
+import org.divnova.feature.course.CourseScreen
+import org.divnova.feature.course.CourseViewModel
+import org.divnova.feature.course.LessonScreen
+import org.divnova.feature.course.ReaderScreen
+import org.divnova.feature.library.LibraryScreen
+import org.divnova.feature.library.LibraryViewModel
+import org.divnova.feature.settings.SettingsScreen
+import org.divnova.feature.settings.SettingsViewModel
+
+private fun lessonRoute(id: String, chapter: Int) = "course/$id/lesson/$chapter"
+
+private fun conceptRoute(id: String, index: Int) = "course/$id/concept/$index"
+
+private fun readerRoute(id: String, source: Source? = null) =
+    "course/$id/reader" + source?.let { "?page=${it.page}&start=${it.start}&end=${it.end}" }.orEmpty()
+
+private fun NavBackStackEntry.courseId() = requireNotNull(arguments?.getString("id"))
+
+private fun NavBackStackEntry.int(name: String) = arguments?.getInt(name) ?: 0
+
+@Composable
+fun DivNovaNavigation(container: AppContainer) {
+    val navigation = rememberNavController()
+    val back: () -> Unit = { navigation.popBackStack() }
+    val courseArgument = navArgument("id") { type = NavType.StringType }
+
+    @Composable
+    fun courseModel(entry: NavBackStackEntry): CourseViewModel =
+        viewModel(entry, factory = viewModelFactory { initializer { CourseViewModel(container.courses, entry.courseId()) } })
+
+    NavHost(navigation, startDestination = "library") {
+        composable("library") {
+            LibraryScreen(
+                viewModel = viewModel(factory = viewModelFactory { initializer { LibraryViewModel(container.courses) } }),
+                onOpenCourse = { navigation.navigate("course/$it") },
+                onResume = { id, chapter ->
+                    // The course stays underneath, so "back" leads to its plan.
+                    navigation.navigate("course/$id")
+                    navigation.navigate(lessonRoute(id, chapter))
+                },
+                onOpenSettings = { navigation.navigate("settings") },
+            )
+        }
+        composable("settings") {
+            SettingsScreen(
+                viewModel = viewModel(
+                    factory = viewModelFactory { initializer { SettingsViewModel(container.settings, container.engine) } },
+                ),
+                onBack = back,
+            )
+        }
+        composable("course/{id}", listOf(courseArgument)) { entry ->
+            val id = entry.courseId()
+            CourseScreen(
+                viewModel = courseModel(entry),
+                onBack = back,
+                onOpenLesson = { navigation.navigate(lessonRoute(id, it)) },
+                onOpenConcept = { navigation.navigate(conceptRoute(id, it)) },
+                onOpenDocument = { navigation.navigate(readerRoute(id)) },
+                onOpenSource = { navigation.navigate(readerRoute(id, it)) },
+            )
+        }
+        composable(
+            "course/{id}/lesson/{chapter}",
+            listOf(courseArgument, navArgument("chapter") { type = NavType.IntType }),
+        ) { entry ->
+            val id = entry.courseId()
+            LessonScreen(courseModel(entry), entry.int("chapter"), back) { navigation.navigate(readerRoute(id, it)) }
+        }
+        composable(
+            "course/{id}/concept/{index}",
+            listOf(courseArgument, navArgument("index") { type = NavType.IntType }),
+        ) { entry ->
+            val id = entry.courseId()
+            ConceptScreen(
+                viewModel = courseModel(entry),
+                index = entry.int("index"),
+                onBack = back,
+                onOpenConcept = { navigation.navigate(conceptRoute(id, it)) },
+                onOpenSource = { navigation.navigate(readerRoute(id, it)) },
+            )
+        }
+        composable(
+            "course/{id}/reader?page={page}&start={start}&end={end}",
+            listOf(courseArgument) + listOf("page", "start", "end").map { name ->
+                navArgument(name) { type = NavType.IntType; defaultValue = 0 }
+            },
+        ) { entry ->
+            val source = entry.int("page").takeIf { it > 0 }
+                ?.let { Source(it.toUInt(), entry.int("start").toUInt(), entry.int("end").toUInt()) }
+            ReaderScreen(courseModel(entry), source, back)
+        }
+    }
+}

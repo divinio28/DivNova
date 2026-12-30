@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["text-engine", "divcore", "document-parser", "android-bridge"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[workspace.dependencies]
+divcore = { path = "divcore" }
+document-parser = { path = "document-parser" }
+text-engine = { path = "text-engine" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+# Must stay "unwind": document-parser contains panics of the PDF library with catch_unwind.
+panic = "unwind"

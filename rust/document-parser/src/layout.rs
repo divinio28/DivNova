@@ -1,0 +1,668 @@
+//! From positioned characters to lines, columns and blocks.
+//!
+//! Steps: characters → rows → segments (split at wide gaps) → columns (a
+//! vertical gutter crossed by nothing) → lines → blocks. All thresholds are
+//! relative to the character size, so they do not depend on the page format.
+
+use crate::structure::{heading_level, is_formula, is_list_item};
+use divcore::{BBox, Block, BlockKind, Line, Page, PageIssue, Span};
+use std::collections::HashMap;
+use text_engine::fold;
+
+/// Character with its position in points, origin at the top left.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Glyph {
+    /// Text of the character (several letters for a ligature).
+    pub text: String,
+    /// Left edge.
+    pub x: f64,
+    /// Baseline.
+    pub y: f64,
+    /// Advance width.
+    pub width: f64,
+    /// Font size.
+    pub size: f64,
+}
+
+/// Raw content of a page.
+#[derive(Debug, Clone, Default)]
+pub struct RawPage {
+    /// Page width in points.
+    pub width: f64,
+    /// Page height in points.
+    pub height: f64,
+    /// Characters in file order.
+    pub glyphs: Vec<Glyph>,
+    /// Number of pictures.
+    pub images: u32,
+    /// Number of rotated characters left out.
+    pub rotated: usize,
+    /// Why reading stopped early, if it did.
+    pub failure: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+struct Segment {
+    text: String,
+    x0: f64,
+    x1: f64,
+    y: f64,
+    size: f64,
+}
+
+/// One line after column separation. `cells` > 1 means wide gaps remain in it.
+#[derive(Debug, Clone)]
+struct Row {
+    text: String,
+    starts: Vec<f64>,
+    x0: f64,
+    x1: f64,
+    y: f64,
+    size: f64,
+    column: usize,
+}
+
+/// Builds all pages; document-wide statistics (body size, repeated headers) need
+/// them together.
+pub fn build_pages(raw: Vec<RawPage>) -> Vec<Page> {
+    let mut rows: Vec<Vec<Row>> = Vec::with_capacity(raw.len());
+    let mut multi = Vec::with_capacity(raw.len());
+    for page in &raw {
+        let mut segments = segments(&page.glyphs);
+        // Headers and footers would otherwise be mistaken for column content.
+        segments.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x0.total_cmp(&b.x0)));
+        let mut out = Vec::new();
+        let mut columns = 0;
+        order(segments, 0, &mut columns, &mut out);
+        multi.push(columns > 0);
+        rows.push(out);
+    }
+    let body = body_size(&rows);
+    let furniture = furniture(&rows, &raw);
+    let sizes = heading_sizes(&rows, body);
+    let mut pages: Vec<Page> = raw
+        .iter()
+        .zip(rows)
+        .enumerate()
+        .map(|(i, (page, rows))| {
+            // A footer read between two columns would cut a sentence: it goes last.
+            let (mut rows, footer): (Vec<_>, Vec<_>) = rows
+                .into_iter()
+                .zip(&furniture[i])
+                .partition(|(r, f)| !**f || r.y < page.height / 2.0);
+            rows.extend(footer);
+            let (rows, flags): (Vec<Row>, Vec<&bool>) = rows.into_iter().unzip();
+            let mut built = blocks(&rows, page, body, &sizes, |r| *flags[r]);
+            issues(&mut built, page, multi[i]);
+            built
+        })
+        .collect();
+    close_level_gaps(&mut pages);
+    pages
+}
+
+/// Renumbers heading levels so that a document never jumps from 1 to 3.
+fn close_level_gaps(pages: &mut [Page]) {
+    let mut used = std::collections::BTreeSet::new();
+    for block in pages.iter().flat_map(|p| &p.blocks) {
+        if let BlockKind::Heading { level } = block.kind {
+            used.insert(level);
+        }
+    }
+    for block in pages.iter_mut().flat_map(|p| &mut p.blocks) {
+        if let BlockKind::Heading { level } = &mut block.kind {
+            *level = used.range(..=*level).count() as u8;
+        }
+    }
+}
+
+fn issues(page: &mut Page, raw: &RawPage, multi: bool) {
+    let letters = page.text.chars().filter(|c| c.is_alphanumeric()).count();
+    if let Some(why) = &raw.failure {
+        page.issues.push(PageIssue::ExtractionFailed(why.clone()));
+    } else if letters < 20 && raw.images > 0 {
+        page.issues.push(PageIssue::LikelyScanned);
+    } else if letters == 0 && raw.rotated == 0 {
+        page.issues.push(PageIssue::NoText);
+    }
+    if multi {
+        page.issues.push(PageIssue::MultiColumn);
+    }
+    if raw.images > 0 {
+        page.issues.push(PageIssue::ImagesNotAnalyzed(raw.images));
+    }
+    if raw.rotated > 0 {
+        page.issues.push(PageIssue::RotatedTextSkipped);
+    }
+}
+
+/// Groups characters by baseline, then cuts each row at wide gaps.
+fn segments(glyphs: &[Glyph]) -> Vec<Segment> {
+    let mut order: Vec<&Glyph> = glyphs.iter().collect();
+    order.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+    // The tolerance is strict on purpose: neighbouring columns often have
+    // baselines a few points apart and must not be interleaved.
+    let mut rows: Vec<Vec<&Glyph>> = Vec::new();
+    for g in order {
+        match rows.last_mut() {
+            Some(row) if (g.y - row[0].y).abs() < 0.12 * g.size.min(row[0].size) => row.push(g),
+            _ => rows.push(vec![g]),
+        }
+    }
+    for row in &mut rows {
+        row.sort_by(|a, b| a.x.total_cmp(&b.x));
+    }
+    attach_scripts(rows)
+        .into_iter()
+        .filter(|r| !r.is_empty())
+        .flat_map(cut)
+        .collect()
+}
+
+/// Moves exponents and indices to the row of the character they touch.
+fn attach_scripts(mut rows: Vec<Vec<&Glyph>>) -> Vec<Vec<&Glyph>> {
+    for i in 0..rows.len() {
+        let mut runs: Vec<Vec<&Glyph>> = Vec::new();
+        for g in std::mem::take(&mut rows[i]) {
+            match runs.last_mut() {
+                Some(run) if run.last().is_some_and(|p| g.x - (p.x + p.width) < 0.3 * g.size) => run.push(g),
+                _ => runs.push(vec![g]),
+            }
+        }
+        for run in runs {
+            let first = run[0];
+            // Rows are sorted by height, so only a few neighbours can be close enough.
+            let near = i.saturating_sub(6)..(i + 7).min(rows.len());
+            let host = near.filter(|j| *j != i).find(|j| {
+                rows[*j].iter().any(|h| {
+                    let gap = first.x - (h.x + h.width);
+                    first.size < 0.85 * h.size
+                        && (first.y - h.y).abs() < 0.6 * h.size
+                        && (-0.15 * h.size..0.3 * h.size).contains(&gap)
+                        && !h.text.trim().is_empty()
+                })
+            });
+            rows[host.unwrap_or(i)].extend(run);
+        }
+    }
+    rows
+}
+
+fn cut(mut row: Vec<&Glyph>) -> Vec<Segment> {
+    row.sort_by(|a, b| a.x.total_cmp(&b.x));
+    let size = row.iter().map(|g| g.size).fold(0.0, f64::max);
+    let full: Vec<f64> = row.iter().filter(|g| g.size > 0.85 * size).map(|g| g.y).collect();
+    let baseline = median(full);
+    let mut out: Vec<Segment> = Vec::new();
+    let mut space = false;
+    let mut previous: Option<&Glyph> = None;
+    for g in row {
+        if g.text.trim().is_empty() {
+            space = true;
+            continue;
+        }
+        // Fake bold prints the same character twice with a tiny shift.
+        if previous.is_some_and(|p| p.text == g.text && (g.x - p.x).abs() < 0.12 * g.size && g.width > 0.2 * g.size) {
+            continue;
+        }
+        let text = positioned(g, size, baseline);
+        let gap = out.last().map_or(0.0, |s| g.x - s.x1);
+        match out.last_mut() {
+            Some(s) if gap < 0.8 * size => {
+                if (space || gap > 0.17 * size) && !s.text.ends_with(' ') {
+                    s.text.push(' ');
+                }
+                s.text.push_str(&text);
+                s.x1 = s.x1.max(g.x + g.width);
+            }
+            _ => out.push(Segment {
+                text,
+                x0: g.x,
+                x1: g.x + g.width,
+                y: baseline,
+                size,
+            }),
+        }
+        space = false;
+        previous = Some(g);
+    }
+    out
+}
+
+/// Text of a character: ligatures opened, small raised or lowered digits turned
+/// into their Unicode form so that `x²` and `H₂O` survive as text.
+fn positioned(g: &Glyph, size: f64, baseline: f64) -> String {
+    const SUP: [char; 10] = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+    let small = g.size < 0.85 * size;
+    let shift = baseline - g.y;
+    g.text
+        .chars()
+        .flat_map(|c| {
+            let digit = c.to_digit(10).filter(|_| c.is_ascii_digit() && small);
+            let s = match (c, digit) {
+                (_, Some(d)) if shift > 0.15 * size => SUP[d as usize].to_string(),
+                (_, Some(d)) if shift < -0.05 * size => char::from_u32(0x2080 + d).unwrap_or(c).to_string(),
+                ('ﬁ', _) => "fi".into(),
+                ('ﬂ', _) => "fl".into(),
+                ('ﬀ', _) => "ff".into(),
+                ('ﬃ', _) => "ffi".into(),
+                ('ﬄ', _) => "ffl".into(),
+                ('\u{a0}' | '\u{202f}', _) => " ".into(),
+                (c, _) if c.is_control() => String::new(),
+                (c, _) => c.to_string(),
+            };
+            s.chars().collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// One row from the segments that share a baseline.
+fn join(mut segments: Vec<Segment>, column: usize) -> Row {
+    segments.sort_by(|a, b| a.x0.total_cmp(&b.x0));
+    let first = &segments[0];
+    let mut row = Row {
+        text: first.text.trim_end().to_string(),
+        starts: vec![first.x0],
+        x0: first.x0,
+        x1: first.x1,
+        y: first.y,
+        size: first.size,
+        column,
+    };
+    for s in &segments[1..] {
+        // A bullet or a number is far from its text without being a table cell.
+        let marker = row.starts.len() == 1 && row.text.chars().count() <= 3;
+        row.text.push(if marker { ' ' } else { '\t' });
+        if !marker {
+            row.starts.push(s.x0);
+        }
+        row.text.push_str(s.text.trim_end());
+        row.x1 = row.x1.max(s.x1);
+        row.size = row.size.max(s.size);
+    }
+    row
+}
+
+/// Reading order: recursively splits at a vertical gutter, reading full-width
+/// segments between column groups in their place.
+fn order(segments: Vec<Segment>, depth: usize, columns: &mut usize, out: &mut Vec<Row>) {
+    let Some(gutter) = (depth < 3).then(|| find_gutter(&segments)).flatten() else {
+        let column = *columns;
+        let mut rows: Vec<Vec<Segment>> = Vec::new();
+        for s in segments {
+            match rows.last_mut() {
+                Some(row) if (row[0].y - s.y).abs() < 0.3 * s.size => row.push(s),
+                _ => rows.push(vec![s]),
+            }
+        }
+        let rows = rows.into_iter().map(|row| join(row, column));
+        out.extend(rows);
+        return;
+    };
+    let (mut left, mut right) = (Vec::new(), Vec::new());
+    let flush = |left: &mut Vec<Segment>, right: &mut Vec<Segment>, columns: &mut usize, out: &mut Vec<Row>| {
+        for side in [std::mem::take(left), std::mem::take(right)] {
+            if !side.is_empty() {
+                *columns += 1;
+                order(side, depth + 1, columns, out);
+            }
+        }
+    };
+    for s in segments {
+        if s.x0 < gutter && s.x1 > gutter {
+            flush(&mut left, &mut right, columns, out);
+            *columns += 1;
+            order(vec![s], 3, columns, out);
+        } else if s.x1 <= gutter {
+            left.push(s);
+        } else {
+            right.push(s);
+        }
+    }
+    flush(&mut left, &mut right, columns, out);
+}
+
+/// Position of a gutter between two columns of prose. Tables also have gutters;
+/// what tells them apart is that their cells are short.
+fn find_gutter(segments: &[Segment]) -> Option<f64> {
+    let x0 = segments.iter().map(|s| s.x0).fold(f64::MAX, f64::min);
+    let x1 = segments.iter().map(|s| s.x1).fold(f64::MIN, f64::max);
+    let mut candidates: Vec<f64> = segments.iter().map(|s| s.x0 - 1.0).collect();
+    candidates.sort_by(f64::total_cmp);
+    candidates.dedup_by(|a, b| (*a - *b).abs() < 2.0);
+    let prose = |side: &[&Segment]| {
+        let words: usize = side.iter().map(|s| s.text.split_whitespace().count()).sum();
+        side.len() >= 4 && words >= side.len() * 7 / 2
+    };
+    candidates
+        .into_iter()
+        .filter(|x| (0.2..0.8).contains(&((x - x0) / (x1 - x0))))
+        .filter_map(|x| {
+            let left: Vec<&Segment> = segments.iter().filter(|s| s.x1 <= x).collect();
+            let right: Vec<&Segment> = segments.iter().filter(|s| s.x0 >= x).collect();
+            let crossing = segments.len() - left.len() - right.len();
+            let bounds = |v: &[&Segment]| (v.first().map_or(0.0, |s| s.y), v.last().map_or(0.0, |s| s.y));
+            let (l, r) = (bounds(&left), bounds(&right));
+            let side_by_side = l.0 < r.1 && r.0 < l.1;
+            // Columns share a left edge; scattered text does not.
+            let aligned = right.iter().filter(|s| s.x0 - x < 3.0 * s.size).count() * 10 >= right.len() * 6;
+            let ok = prose(&left) && prose(&right) && side_by_side && aligned && crossing * 4 <= segments.len();
+            ok.then_some((crossing, x))
+        })
+        .min_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)))
+        .map(|(_, x)| x)
+}
+
+fn median(mut values: Vec<f64>) -> f64 {
+    if values.is_empty() {
+        return 0.0;
+    }
+    values.sort_by(f64::total_cmp);
+    values[values.len() / 2]
+}
+
+/// Size used by most characters.
+fn body_size(rows: &[Vec<Row>]) -> f64 {
+    let mut weight: HashMap<i64, usize> = HashMap::new();
+    for r in rows.iter().flatten() {
+        *weight.entry((r.size * 2.0).round() as i64).or_default() += r.text.chars().count();
+    }
+    weight
+        .into_iter()
+        .max_by_key(|(size, n)| (*n, -size))
+        .map_or(10.0, |(size, _)| size as f64 / 2.0)
+}
+
+fn is_title_size(r: &Row, body: f64) -> bool {
+    r.size > body * 1.12
+        && r.starts.len() == 1
+        && r.text.chars().count() <= 150
+        && r.text.chars().any(char::is_alphabetic)
+}
+
+/// Title sizes, largest first: their rank gives the level.
+fn heading_sizes(rows: &[Vec<Row>], body: f64) -> Vec<i64> {
+    let mut sizes: Vec<i64> = rows
+        .iter()
+        .flatten()
+        .filter(|r| is_title_size(r, body))
+        .map(|r| r.size.round() as i64)
+        .collect();
+    sizes.sort_unstable_by(|a, b| b.cmp(a));
+    sizes.dedup();
+    sizes
+}
+
+/// Lines repeated at the top or bottom of several pages, and lone page numbers.
+fn furniture(rows: &[Vec<Row>], raw: &[RawPage]) -> Vec<Vec<bool>> {
+    let edge = |r: &Row, p: &RawPage| r.y < 0.12 * p.height || r.y > 0.86 * p.height;
+    let key = |r: &Row| {
+        let digits_out: String = fold(&r.text)
+            .chars()
+            .map(|c| if c.is_ascii_digit() { '#' } else { c })
+            .collect();
+        (digits_out, (r.y / 6.0).round() as i64)
+    };
+    let mut seen: HashMap<(String, i64), usize> = HashMap::new();
+    for (page, raw) in rows.iter().zip(raw) {
+        for r in page.iter().filter(|r| edge(r, raw)) {
+            *seen.entry(key(r)).or_default() += 1;
+        }
+    }
+    let number = |r: &Row| {
+        let core = r.text.trim_matches(|c: char| !c.is_alphanumeric());
+        core.len() <= 4 && core.bytes().all(|b| b.is_ascii_digit()) && !core.is_empty()
+    };
+    rows.iter()
+        .zip(raw)
+        .map(|(page, raw)| {
+            let top = page.iter().map(|r| r.y).fold(f64::MAX, f64::min);
+            let bottom = page.iter().map(|r| r.y).fold(f64::MIN, f64::max);
+            let alone = |r: &Row| number(r) && (r.y <= top || r.y >= bottom) && r.starts.len() == 1;
+            page.iter()
+                .map(|r| alone(r) || (edge(r, raw) && seen[&key(r)] >= 3))
+                .collect()
+        })
+        .collect()
+}
+
+fn blocks(rows: &[Row], raw: &RawPage, body: f64, title_sizes: &[i64], furniture: impl Fn(usize) -> bool) -> Page {
+    let mut page = Page::default();
+    let table = table_rows(rows);
+    // Usual distance between lines of the same paragraph on this page.
+    let spacing = median(
+        rows.windows(2)
+            .filter(|w| w[0].column == w[1].column && w[1].y > w[0].y && w[1].y - w[0].y < 2.2 * body)
+            .map(|w| w[1].y - w[0].y)
+            .collect(),
+    )
+    .max(body * 1.1);
+    let mut left: HashMap<usize, f64> = HashMap::new();
+    let mut right: HashMap<usize, f64> = HashMap::new();
+    for r in rows {
+        left.entry(r.column).and_modify(|x| *x = x.min(r.x0)).or_insert(r.x0);
+        right.entry(r.column).and_modify(|x| *x = x.max(r.x1)).or_insert(r.x1);
+    }
+    let mut previous: Option<(usize, BlockKind)> = None;
+    for (i, r) in rows.iter().enumerate() {
+        let text = if table[i] {
+            r.text.clone()
+        } else {
+            r.text.replace('\t', " ")
+        };
+        let title = is_title_size(r, body).then(|| {
+            let rank = title_sizes
+                .iter()
+                .position(|s| *s == r.size.round() as i64)
+                .unwrap_or(0);
+            (rank + 1).min(6) as u8
+        });
+        let numbered = heading_level(&text).map(|l| (title_sizes.len() as u8 + l).min(6));
+        let kind = if furniture(i) {
+            BlockKind::Furniture
+        } else if table[i] {
+            BlockKind::TableCandidate
+        } else if is_formula(&text) {
+            BlockKind::FormulaCandidate
+        } else if let Some(level) = title.or(numbered) {
+            BlockKind::Heading { level }
+        } else if is_list_item(&text) {
+            BlockKind::ListItem
+        } else {
+            BlockKind::Paragraph
+        };
+        let continues = previous.is_some_and(|(p, last)| {
+            let before = &rows[p];
+            let gap = r.y - before.y;
+            let near = before.column == r.column && gap > 0.0 && gap < spacing * 1.35 * (r.size / body).max(1.0);
+            let same_size = (before.size - r.size).abs() < 0.08 * r.size;
+            // A column change in the middle of a sentence keeps the paragraph open.
+            let flows = before.column != r.column && same_size && !before.text.ends_with(['.', '!', '?', ':', ';']);
+            let short_end =
+                before.text.ends_with(['.', '!', '?', ':']) && before.x1 < right[&before.column] - 4.0 * r.size;
+            let indented = r.x0 > left[&r.column] + 0.8 * r.size && before.x0 < left[&r.column] + 0.4 * r.size;
+            match (last, kind) {
+                (BlockKind::Heading { level: a }, BlockKind::Heading { level: b }) => a == b && near && title.is_some(),
+                (BlockKind::TableCandidate, BlockKind::TableCandidate) => before.column == r.column,
+                (BlockKind::Paragraph, BlockKind::Paragraph) => (near && same_size && !short_end && !indented) || flows,
+                (BlockKind::ListItem, BlockKind::Paragraph) => near && same_size && r.x0 > before.x0 + 1.0,
+                _ => false,
+            }
+        });
+        if !page.text.is_empty() {
+            page.text.push_str(if continues { "\n" } else { "\n\n" });
+        }
+        let start = page.text.len();
+        page.text.push_str(&text);
+        let span = Span::new(start, page.text.len());
+        let fraction = |v: f64, total: f64| {
+            if total > 0.0 {
+                (v / total).clamp(0.0, 1.0) as f32
+            } else {
+                0.0
+            }
+        };
+        page.lines.push(Line {
+            span,
+            bbox: Some(BBox {
+                x0: fraction(r.x0, raw.width),
+                y0: fraction(r.y - 0.8 * r.size, raw.height),
+                x1: fraction(r.x1, raw.width),
+                y1: fraction(r.y + 0.25 * r.size, raw.height),
+            }),
+        });
+        match page.blocks.last_mut().filter(|_| continues) {
+            Some(block) => {
+                block.span.end = span.end;
+                previous = Some((i, block.kind));
+            }
+            None => {
+                page.blocks.push(Block { kind, span });
+                previous = Some((i, kind));
+            }
+        }
+    }
+    page
+}
+
+/// Rows that belong to at least three consecutive rows sharing cell positions.
+fn table_rows(rows: &[Row]) -> Vec<bool> {
+    let linked = |a: &Row, b: &Row| {
+        let shared = b
+            .starts
+            .iter()
+            .skip(1)
+            .filter(|x| a.starts.iter().skip(1).any(|y| (*x - y).abs() < 1.5 * b.size))
+            .count();
+        a.column == b.column && shared >= 1 && shared * 2 >= a.starts.len().max(b.starts.len()) - 1
+    };
+    let mut table = vec![false; rows.len()];
+    let mut start = 0;
+    for i in 1..=rows.len() {
+        if i == rows.len() || !linked(&rows[i - 1], &rows[i]) {
+            if i - start >= 3 {
+                table[start..i].fill(true);
+            }
+            start = i;
+        }
+    }
+    table
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Writes a string with a fixed-width font of 0.5 em.
+    fn write(page: &mut RawPage, x: f64, y: f64, size: f64, text: &str) {
+        for (i, c) in text.chars().enumerate() {
+            page.glyphs.push(Glyph {
+                text: c.to_string(),
+                x: x + i as f64 * 0.5 * size,
+                y,
+                width: 0.5 * size,
+                size,
+            });
+        }
+    }
+
+    fn sheet() -> RawPage {
+        RawPage {
+            width: 600.0,
+            height: 800.0,
+            ..RawPage::default()
+        }
+    }
+
+    #[test]
+    fn exponents_and_indices_become_unicode() {
+        let mut p = sheet();
+        write(&mut p, 50.0, 100.0, 10.0, "H");
+        write(&mut p, 55.0, 102.0, 7.0, "2");
+        write(&mut p, 58.5, 100.0, 10.0, "O x");
+        write(&mut p, 73.5, 96.0, 7.0, "2");
+        assert_eq!(build_pages(vec![p])[0].text, "H₂O x²");
+    }
+
+    #[test]
+    fn columns_are_read_one_after_the_other() {
+        let mut p = sheet();
+        write(
+            &mut p,
+            50.0,
+            80.0,
+            10.0,
+            "Une introduction qui occupe toute la largeur de la page du cours de biologie ici.",
+        );
+        for i in 0..5 {
+            write(
+                &mut p,
+                50.0,
+                110.0 + 12.0 * i as f64,
+                10.0,
+                &format!("gauche ligne {i} du texte"),
+            );
+            write(
+                &mut p,
+                320.0,
+                110.0 + 12.0 * i as f64,
+                10.0,
+                &format!("droite ligne {i} du texte"),
+            );
+        }
+        let page = &build_pages(vec![p])[0];
+        assert!(page.issues.contains(&PageIssue::MultiColumn));
+        let at = |s: &str| page.text.find(s).unwrap();
+        assert!(at("introduction") < at("gauche ligne 0"));
+        assert!(at("gauche ligne 4") < at("droite ligne 0"));
+    }
+
+    #[test]
+    fn tables_keep_rows_and_are_not_columns() {
+        let mut p = sheet();
+        for (i, (a, b)) in [
+            ("Organe", "Fonction"),
+            ("Coeur", "Pompe"),
+            ("Rein", "Filtre"),
+            ("Foie", "Stocke"),
+        ]
+        .iter()
+        .enumerate()
+        {
+            write(&mut p, 50.0, 100.0 + 14.0 * i as f64, 10.0, a);
+            write(&mut p, 300.0, 100.0 + 14.0 * i as f64, 10.0, b);
+        }
+        let page = &build_pages(vec![p])[0];
+        assert_eq!(page.text, "Organe\tFonction\nCoeur\tPompe\nRein\tFiltre\nFoie\tStocke");
+        assert_eq!(page.blocks.len(), 1);
+        assert_eq!(page.blocks[0].kind, BlockKind::TableCandidate);
+    }
+
+    #[test]
+    fn repeated_headers_and_page_numbers_are_furniture() {
+        let pages: Vec<RawPage> = (1..=3)
+            .map(|n| {
+                let mut p = sheet();
+                write(&mut p, 50.0, 30.0, 9.0, "Cours de SVT");
+                write(&mut p, 50.0, 200.0, 10.0, &format!("Contenu propre a la page {n}."));
+                write(&mut p, 300.0, 780.0, 9.0, &n.to_string());
+                p
+            })
+            .collect();
+        for page in build_pages(pages) {
+            let kinds: Vec<BlockKind> = page.blocks.iter().map(|b| b.kind).collect();
+            assert_eq!(
+                kinds,
+                [BlockKind::Furniture, BlockKind::Paragraph, BlockKind::Furniture]
+            );
+        }
+    }
+
+    #[test]
+    fn scans_and_blank_pages_are_reported() {
+        let scan = RawPage { images: 1, ..sheet() };
+        let pages = build_pages(vec![scan, sheet()]);
+        assert!(pages[0].issues.contains(&PageIssue::LikelyScanned));
+        assert_eq!(pages[1].issues, [PageIssue::NoText]);
+    }
+}

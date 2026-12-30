@@ -1,0 +1,28 @@
+[package]
+name = "android-bridge"
+description = "UniFFI interface between DivCore and Kotlin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "divcore_bridge"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+# Only the generator needs the command-line part of UniFFI; the phone does not.
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+divcore.workspace = true
+document-parser.workspace = true
+uniffi = "0.33.0"
+
+[lints.rust]
+missing_docs = "warn"

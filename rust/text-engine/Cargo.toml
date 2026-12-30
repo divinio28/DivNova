@@ -1,0 +1,13 @@
+[package]
+name = "text-engine"
+description = "Language-level algorithms of DivCore (French and English)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+unicode-normalization = "0.1"
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "divcore"
+description = "DivCore: turns documents into sourced, queryable knowledge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+text-engine.workspace = true
+
+[lints]
+workspace = true

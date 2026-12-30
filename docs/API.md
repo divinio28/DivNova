@@ -1,0 +1,21 @@
+# Interface Kotlin ↔ Rust
+
+Version : `apiVersion()` = 1. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
+
+| Fonction | Rôle |
+|---|---|
+| `openCourse(path, language?)` | Lit et analyse un fichier privé |
+| `analyzeText(text, language?)` | Analyse un texte saisi |
+| `Course.info()` | Langue, pages, nombre de phrases et de définitions |
+| `Course.page(n)`, `pageText(n)` | Blocs et problèmes de lecture ; texte brut |
+| `Course.chapters()`, `chapterSentences(i)` | Plan ; phrases d'un chapitre |
+| `Course.summary(chapitre?, max)` | Phrases centrales |
+| `Course.definitions()`, `concepts(max)`, `concept(i)` | Définitions, notions, fiche |
+| `Course.ask(question, max)` | Passages, couverture des mots, mots absents |
+| `Course.regions(source)` | Rectangles à surligner (fractions de page) |
+
+- **Les appels bloquent.** Passer par `CourseEngine`, qui les exécute hors du fil de l'interface.
+- `Course` est immuable et utilisable depuis plusieurs coroutines.
+- `Source.start` et `Source.end` sont des positions dans la chaîne Kotlin de `pageText`.
+- Quand `info().paginated` est faux, ne pas afficher de numéro de page.
+- Erreurs : `CoreException.TooLarge`, `UnsupportedFormat`, `Malformed`, `PasswordProtected`, `NoText`, `Io`, `Internal`. Les champs `detail` sont techniques et ne s'affichent pas.
