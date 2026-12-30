@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <lint>
     <!-- The generated code only uses java.lang.ref.Cleaner after checking that it exists, and falls
-         back to the one of JNA. CI runs the engine on Android 8 to prove it. -->
+         back to the one of JNA. Only this class is accepted: any other call that Android 8 does not
+         know must keep failing. CI also runs the engine on Android 8. -->
     <issue id="NewApi">
-        <ignore path="**/ffi/divcore_bridge.kt" />
+        <ignore regexp="java\.lang\.ref\.Cleaner" />
     </issue>
 </lint>

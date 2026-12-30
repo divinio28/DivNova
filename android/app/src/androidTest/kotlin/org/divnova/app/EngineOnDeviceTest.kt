@@ -36,6 +36,24 @@ class EngineOnDeviceTest {
     }
 
     @Test
+    fun rustLibraryReadsAPdfAndCitesItsPages() = runBlocking {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val file = File(instrumentation.targetContext.cacheDir, "course.pdf")
+        instrumentation.context.assets.open("cours_latex.pdf").use { input ->
+            file.outputStream().use { input.copyTo(it) }
+        }
+        CourseEngine().open(file).use { course ->
+            assertEquals(2u, course.info().pageCount)
+            val term = course.definitions().single { it.term == "respiration cellulaire" }
+            assertEquals(2u, term.termSource.page)
+            assertTrue(course.regions(term.sentence.source).isNotEmpty())
+            assertTrue(course.ask("chlorophylle", 3u).passages.isNotEmpty())
+            val concept = course.concepts(50u).first { it.label == "photosynthèse" }
+            assertTrue(course.concept(concept.index)!!.links.isNotEmpty())
+        }
+    }
+
+    @Test
     fun firstLaunchLeadsToAnEmptyLibrary() {
         fun text(id: Int) = compose.activity.getString(id)
         compose.waitForIdle()

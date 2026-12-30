@@ -43,6 +43,11 @@ android {
     }
 
     lint { abortOnError = true }
+
+    // The courses that test the Rust engine also test it on a device.
+    sourceSets.getByName("androidTest") {
+        assets.directories.add("../../rust/document-parser/tests/fixtures")
+    }
 }
 
 dependencies {
