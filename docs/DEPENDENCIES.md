@@ -16,7 +16,7 @@ Tous les algorithmes de langue, de mise en page et de connaissances sont écrits
 
 AndroidX (Compose, Material 3, Navigation, Lifecycle, Room, DataStore, AppCompat), Kotlin et coroutines : Apache-2.0. JNA 5.19.1 : Apache-2.0 ou LGPL-2.1.
 
-Aucun service Google Play, aucune statistique d'usage. Les versions Android de `android/gradle/libs.versions.toml` n'ont pas encore été résolues ensemble ; la première exécution de la CI peut demander des ajustements.
+Aucun service Google Play, aucune statistique d'usage. Les versions de `android/gradle/libs.versions.toml` ont été compilées ensemble par la CI.
 
 ## Documents de test
 
@@ -26,7 +26,7 @@ Les textes de `rust/document-parser/tests/fixtures` ont été écrits pour le pr
 
 - **Contributions** : aucune contribution extérieure à ce jour. Aucun code repris d'un autre projet, à notre connaissance.
 - **Dépendances Rust** : les licences déclarées de tous les paquets de `Cargo.lock` ont été relues. Aucune ne manque et aucune n'empêche de publier DivNova sous Apache 2.0.
-- **Dépendances Android** : licences connues des composants directs seulement. La liste complète reste à établir quand Gradle pourra les résoudre.
+- **Dépendances Android** : licences connues des composants directs seulement. La liste complète, composants indirects compris, reste à établir avant toute distribution.
 - **`gradle-wrapper.jar`** : fourni par Gradle, Apache-2.0.
 
 **À faire avant de distribuer un APK** : y joindre les textes de licence des composants embarqués (MIT, BSD, MPL-2.0, Unicode, Zlib) et indiquer où trouver le code source d'UniFFI.

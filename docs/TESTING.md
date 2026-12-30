@@ -1,6 +1,6 @@
 # Tests et limites
 
-Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100.1. **Aucune mesure n'a été faite sur un téléphone.**
+Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100.1. Les essais Android ont été faits par la CI sur émulateur. **Aucune mesure n'a été faite sur un vrai téléphone.**
 
 ## Résultats
 
@@ -16,6 +16,19 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | `cargo audit` | Aucune vulnérabilité connue, 2 dépendances indirectes non maintenues |
 | Contraste des couleurs | 6,7:1 au minimum parmi les paires contrôlées (4,5:1 exigé par WCAG AA) |
 
+### Android (CI, 30 décembre 2026)
+
+| Vérification | Résultat |
+|---|---|
+| Compilation Rust pour arm64, armv7 et x86-64, alignement 16 Ko | Réussie |
+| `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease` | Réussis |
+| Tests sur émulateur Android 14 et Android 8 | 3 sur 3 pour chacun |
+| APK release non signé, arm64 / armv7 / universel | 4,8 / 4,0 / 10,1 Mo |
+
+Les 3 tests sur émulateur vérifient l'analyse d'un texte, l'analyse d'un vrai PDF avec ses pages, et le premier lancement jusqu'à la bibliothèque vide.
+
+L'essai sur Android 8 a révélé un plantage du moteur, corrigé par l'option `java_8_compatible` d'UniFFI.
+
 ### Définitions
 
 Petit corpus de phrases étiquetées à la main (`rust/divcore/tests/data`), écrit avant la mesure.
@@ -29,9 +42,9 @@ La seconde colonne est **optimiste** : les règles ont été corrigées à parti
 
 ## Jamais vérifié
 
-- **Compilation de l'application Android** : SDK et dépôts Maven inaccessibles. Le compilateur Kotlin n'a trouvé aucune erreur de syntaxe, mais les appels aux bibliothèques Android n'ont pas pu être contrôlés.
-- Compilation de Rust pour les processeurs de téléphone, taille de l'APK, mémoire, fluidité, TalkBack.
-- Exécution de la CI. Son contenu n'a été validé que comme fichier YAML.
+- **Usage à la main.** L'import depuis le téléphone, le lecteur PDF, le surlignage, les leçons, les questions et les réglages compilent, mais aucun test automatique ne les parcourt.
+- **APK release en fonctionnement.** Il est assemblé et réduit par R8, mais seul l'APK debug a été exécuté.
+- Vrai téléphone : mémoire, fluidité, TalkBack, processeurs ARM.
 - PDF réels d'enseignants : seuls trois documents écrits pour le projet (deux LaTeX, un LibreOffice) ont été essayés.
 
 ## Limites connues

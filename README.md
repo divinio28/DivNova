@@ -4,9 +4,9 @@
 
 Application Android éducative, libre et hors ligne. Elle transforme vos propres cours en plan, définitions, notions reliées et leçons par étapes. Chaque élément montre le passage et la page dont il vient. Son moteur, **DivCore**, est écrit en Rust.
 
-> **État : en développement (0.1.0), aucun APK validé.** Le moteur Rust et le pont Kotlin sont testés. L'application Android est écrite, mais **n'a pas encore été compilée**. Voir [docs/TESTING.md](docs/TESTING.md).
+> **État : en développement (0.1.0), aucune version publiée ni validée.** L'application compile et son moteur Rust fonctionne sur émulateur (Android 8 et 14). Elle n'a pas encore été essayée à la main sur un téléphone. Voir [docs/TESTING.md](docs/TESTING.md).
 
-*English: DivNova is a free, offline Android app that turns your own courses into sourced lessons. The Rust engine and the Kotlin bridge are tested; the Android app is written but has not been compiled yet.*
+*English: DivNova is a free, offline Android app that turns your own courses into sourced lessons. It is under development: the app builds and its Rust engine runs on emulators (Android 8 and 14), but there is no released or validated version yet.*
 
 ## Ce que fait DivCore aujourd'hui
 
