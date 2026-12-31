@@ -1,0 +1,80 @@
+# Topics of the built-in exercises, in French | English. Written for DivNova.
+# class Name [abstract|interface] : attribute=Type, … ; operation, …
+# link kind From To [from-multiplicity to-multiplicity [label]]   (classes by their French name)
+
+topic La bibliothèque|The library
+class Document|Document abstract : titre|title=Texte|Text
+class Livre|Book : isbn=Texte|Text
+class Revue|Magazine : numéro|issue=Entier|Integer
+class Auteur|Author : nom|name=Texte|Text
+class Adhérent|Member : nom|name=Texte|Text ; emprunter|borrow
+class Emprunt|Loan : dateRetour|dueDate=Date ; prolonger|extend
+link inheritance Livre Document
+link inheritance Revue Document
+link association Auteur Livre 1..* * écrit|writes
+link association Adhérent Emprunt 1 * effectue|makes
+link association Emprunt Document * 1 concerne|concerns
+
+topic La boutique|The shop
+class Client|Customer : nom|name=Texte|Text ; commander|order
+class Commande|Order : date=Date ; valider|confirm
+class LigneCommande|OrderLine : quantité|quantity=Entier|Integer
+class Produit|Product : prix|price=Réel|Real
+class Catalogue|Catalogue : saison|season=Texte|Text
+class Payable|Payable interface : ; payer|pay
+link association Client Commande 1 * passe|places
+link composition Commande LigneCommande 1 1..*
+link association LigneCommande Produit * 1 concerne|concerns
+link aggregation Catalogue Produit * 1..*
+link realization Commande Payable
+
+topic L'école|The school
+class Personne|Person abstract : nom|name=Texte|Text
+class Élève|Pupil : niveau|level=Entier|Integer
+class Professeur|Teacher : matière|subject=Texte|Text ; noter|mark
+class Cours|Course : horaire|time=Heure|Time
+class École|School : adresse|address=Texte|Text
+class Salle|Room : places|seats=Entier|Integer
+link inheritance Élève Personne
+link inheritance Professeur Personne
+link association Élève Cours * * suit|attends
+link association Professeur Cours 1 * donne|teaches
+link composition École Salle 1 1..*
+link association Cours Salle * 0..1 occupe|uses
+
+topic L'hôpital|The hospital
+class Hôpital|Hospital : nom|name=Texte|Text
+class Service|Department : étage|floor=Entier|Integer
+class Médecin|Doctor : spécialité|speciality=Texte|Text ; soigner|treat
+class Patient|Patient : dateNaissance|birthDate=Date
+class RendezVous|Appointment : heure|time=Heure|Time ; annuler|cancel
+link composition Hôpital Service 1 1..*
+link aggregation Service Médecin 0..1 1..*
+link association Médecin RendezVous 1 * assure|keeps
+link association Patient RendezVous 1 * demande|requests
+
+topic Le zoo|The zoo
+class Animal|Animal abstract : nom|name=Texte|Text ; crier|makeSound
+class Lion|Lion : crinière|mane=Booléen|Boolean
+class Perroquet|Parrot : couleur|colour=Texte|Text
+class Volant|Flying interface : ; voler|fly
+class Zoo|Zoo : ville|city=Texte|Text
+class Enclos|Enclosure : surface|area=Réel|Real
+link inheritance Lion Animal
+link inheritance Perroquet Animal
+link realization Perroquet Volant
+link composition Zoo Enclos 1 1..*
+link aggregation Enclos Animal 0..1 *
+
+topic Les transports|Transport
+class Véhicule|Vehicle abstract : vitesse|speed=Réel|Real ; démarrer|start
+class Voiture|Car : portes|doors=Entier|Integer
+class Autobus|Bus : places|seats=Entier|Integer
+class Moteur|Engine : puissance|power=Entier|Integer
+class Conducteur|Driver : permis|licence=Texte|Text
+class Garage|Garage : adresse|address=Texte|Text ; réparer|repair
+link inheritance Voiture Véhicule
+link inheritance Autobus Véhicule
+link composition Véhicule Moteur 1 1
+link association Conducteur Véhicule 0..1 * conduit|drives
+link dependency Garage Véhicule

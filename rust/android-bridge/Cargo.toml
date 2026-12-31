@@ -20,10 +20,12 @@ required-features = ["bindgen"]
 bindgen = ["uniffi/cli"]
 
 [dependencies]
+diagram-engine.workspace = true
 divcore.workspace = true
 document-parser.workspace = true
 exercise-engine.workspace = true
 lesson-engine.workspace = true
+text-engine.workspace = true
 uniffi = "0.33.0"
 
 [lints.rust]

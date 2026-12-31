@@ -16,6 +16,8 @@ Version : `apiVersion()` = 2. Elle augmente à chaque changement incompatible. L
 | `Course.practice(demande)` | Exercices choisis, et nombre disponible |
 | `Course.regions(source)` | Rectangles à surligner (fractions de page) |
 
+**Diagrammes.** `diagramExercise(tâche, langue, graine)` rend un `DiagramExercise` : `statement()`, `scene()`, `holes()`, `classNames()`, `linkNames()`, puis `checkTarget`, `checkChoices` ou `checkLinks` selon la tâche. `preview(liens)` dessine une réponse en cours ou explique pourquoi un lien est impossible. Le dessin est une `DiagramScene` de formes simples ; `wrong` marque ce qui est à revoir. Passer par `DiagramEngine`.
+
 - **Les appels bloquent.** Passer par `CourseEngine`, qui les exécute hors du fil de l'interface.
 - `Course` est immuable et utilisable depuis plusieurs coroutines.
 - `Source.start` et `Source.end` sont des positions dans la chaîne Kotlin de `pageText`.

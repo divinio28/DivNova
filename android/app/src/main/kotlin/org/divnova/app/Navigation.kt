@@ -20,6 +20,8 @@ import org.divnova.feature.course.LessonScreen
 import org.divnova.feature.course.PracticeChoice
 import org.divnova.feature.course.PracticeScreen
 import org.divnova.feature.course.ReaderScreen
+import org.divnova.feature.diagram.DiagramScreen
+import org.divnova.feature.diagram.DiagramViewModel
 import org.divnova.feature.library.LibraryScreen
 import org.divnova.feature.library.LibraryViewModel
 import org.divnova.feature.settings.SettingsScreen
@@ -69,7 +71,14 @@ fun DivNovaNavigation(container: AppContainer) {
                     navigation.navigate("course/$id")
                     navigation.navigate(lessonRoute(id, chapter))
                 },
+                onOpenDiagrams = { navigation.navigate("diagrams") },
                 onOpenSettings = { navigation.navigate("settings") },
+            )
+        }
+        composable("diagrams") {
+            DiagramScreen(
+                viewModel = viewModel(factory = viewModelFactory { initializer { DiagramViewModel(container.diagrams) } }),
+                onBack = back,
             )
         }
         composable("settings") {

@@ -2,7 +2,7 @@
 //! relations through the space between rows so that no line crosses a class.
 
 use crate::model::{ClassDiagram, ClassKind, RelationKind};
-use crate::scene::{Anchor, Label, Mark, Point, Rect, Scene, Shape, TextStyle, Wire};
+use crate::scene::{Anchor, Label, Mark, Place, Point, Rect, Scene, Shape, TextStyle, Wire};
 use crate::validate::{validate, Problem};
 
 const MARGIN: f32 = 24.0;
@@ -455,6 +455,7 @@ fn label(at: Point, anchor: Anchor, style: TextStyle, text: &str, relation: Opti
         style,
         text: text.to_owned(),
         relation,
+        place: Place::Inside,
         rect,
     }
 }
@@ -588,9 +589,9 @@ fn annotate(diagram: &ClassDiagram, scene: &mut Scene) -> bool {
     for w in &wires {
         let r = &diagram.relations[w.relation];
         let last = w.points.len() - 1;
-        for (m, tip, next) in [
-            (r.from_multiplicity, w.points[0], w.points[1]),
-            (r.to_multiplicity, w.points[last], w.points[last - 1]),
+        for (place, m, tip, next) in [
+            (Place::From, r.from_multiplicity, w.points[0], w.points[1]),
+            (Place::To, r.to_multiplicity, w.points[last], w.points[last - 1]),
         ] {
             let Some(m) = m else { continue };
             let text = m.to_string();
@@ -630,7 +631,7 @@ fn annotate(diagram: &ClassDiagram, scene: &mut Scene) -> bool {
                     .flat_map(|&dy| [near(dy, Anchor::Start), near(dy, Anchor::End)])
                     .collect()
             };
-            put(options);
+            put(options.into_iter().map(|l| Label { place, ..l }).collect());
         }
     }
     for w in &wires {
@@ -655,7 +656,13 @@ fn annotate(diagram: &ClassDiagram, scene: &mut Scene) -> bool {
                 }
             }
         }
-        put(options);
+        put(options
+            .into_iter()
+            .map(|l| Label {
+                place: Place::Name,
+                ..l
+            })
+            .collect());
     }
     clear
 }

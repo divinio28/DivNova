@@ -17,7 +17,7 @@
 | `document-parser` | Fichier → document : caractères positionnés, lignes, colonnes, blocs |
 | `exercise-engine` | Exercices tirés du document et vérificateur indépendant |
 | `lesson-engine` | Leçons progressives |
-| `diagram-engine` | Diagrammes UML : structure, contrôle, dessin, correction. Pas encore relié au pont |
+| `diagram-engine` | Diagrammes UML : structure, contrôle, dessin, correction. Exercices bilingues et explications |
 | `android-bridge` | Conversion de types pour Kotlin, sans logique |
 
 Un crate est ajouté quand il a du contenu : `math-engine` viendra avec sa phase.
@@ -66,7 +66,7 @@ L'énoncé est écrit à partir de la même structure que la correction : ils ne
 
 ## Android
 
-`app` (navigation, assemblage) · `core:engine` (accès au moteur, leçons) · `core:data` (Room, fichiers, préférences) · `core:design` (thème, composants, textes) · `feature:*` (écrans).
+`app` (navigation, assemblage) · `core:engine` (accès au moteur, leçons) · `core:data` (Room, fichiers, préférences) · `core:design` (thème, composants, textes) · `feature:*` (écrans : bibliothèque, cours, diagrammes, réglages, accueil).
 
 - L'analyse est refaite à l'ouverture au lieu d'être stockée : elle est rapide, et une nouvelle version du moteur profite aussitôt aux anciens cours. À revoir si les mesures sur téléphone le demandent.
 - Pas de bibliothèque d'injection : trois objets suffisent.

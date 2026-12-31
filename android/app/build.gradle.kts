@@ -56,6 +56,7 @@ dependencies {
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:library"))
     implementation(project(":feature:course"))
+    implementation(project(":feature:diagram"))
     implementation(project(":feature:settings"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)

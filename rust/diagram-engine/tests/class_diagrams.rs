@@ -403,7 +403,7 @@ fn the_statement_names_everything_that_is_corrected_in_both_languages() {
         (
             Language::French,
             [
-                "Commande est composée de LigneCommande",
+                "La classe Commande est composée de LigneCommande",
                 "Une instance de Commande est liée à au moins une instance de LigneCommande.",
                 "Une instance de LigneCommande est liée à exactement une instance de Commande.",
             ],
@@ -411,9 +411,9 @@ fn the_statement_names_everything_that_is_corrected_in_both_languages() {
         (
             Language::English,
             [
-                "Commande is composed of LigneCommande",
-                "An instance of Commande is linked to at least 1 instance of LigneCommande.",
-                "An instance of LigneCommande is linked to exactly 1 instance of Commande.",
+                "The class Commande is composed of LigneCommande",
+                "One instance of Commande is linked to at least one instance of LigneCommande.",
+                "One instance of LigneCommande is linked to exactly one instance of Commande.",
             ],
         ),
     ];

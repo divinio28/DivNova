@@ -17,6 +17,7 @@ divcore = { path = "divcore" }
 document-parser = { path = "document-parser" }
 exercise-engine = { path = "exercise-engine" }
 lesson-engine = { path = "lesson-engine" }
+diagram-engine = { path = "diagram-engine" }
 text-engine = { path = "text-engine" }
 
 [profile.release]

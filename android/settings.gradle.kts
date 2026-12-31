@@ -18,4 +18,4 @@ rootProject.name = "DivNova"
 
 include(":app")
 include(":core:engine", ":core:data", ":core:design")
-include(":feature:onboarding", ":feature:library", ":feature:course", ":feature:settings")
+include(":feature:onboarding", ":feature:library", ":feature:course", ":feature:diagram", ":feature:settings")

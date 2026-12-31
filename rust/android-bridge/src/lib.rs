@@ -13,6 +13,10 @@ use divcore::{self as core, Document, Engine, KnowledgeBase, SourceRef, Span};
 use exercise_engine::{self as exercises, Body, Exercise};
 use std::sync::Arc;
 
+mod diagram;
+
+pub use diagram::*;
+
 uniffi::setup_scaffolding!();
 
 /// Version of this interface.

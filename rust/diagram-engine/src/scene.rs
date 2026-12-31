@@ -101,6 +101,19 @@ pub struct Shape {
     pub separators: Vec<f32>,
 }
 
+/// Role of a text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    /// Inside a class.
+    Inside,
+    /// Name of a relation.
+    Name,
+    /// Number near the first class of a relation.
+    From,
+    /// Number near the second one.
+    To,
+}
+
 /// A text and the space it takes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Label {
@@ -114,6 +127,8 @@ pub struct Label {
     pub text: String,
     /// Relation it belongs to; `None` inside a class.
     pub relation: Option<usize>,
+    /// Role.
+    pub place: Place,
     /// Space taken.
     pub rect: Rect,
 }

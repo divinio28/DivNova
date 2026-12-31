@@ -38,10 +38,12 @@ dependencies = [
 name = "android-bridge"
 version = "0.1.0"
 dependencies = [
+ "diagram-engine",
  "divcore",
  "document-parser",
  "exercise-engine",
  "lesson-engine",
+ "text-engine",
  "uniffi",
 ]
 

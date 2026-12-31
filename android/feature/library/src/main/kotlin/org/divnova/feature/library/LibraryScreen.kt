@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -52,6 +53,7 @@ fun LibraryScreen(
     viewModel: LibraryViewModel,
     onOpenCourse: (String) -> Unit,
     onResume: (courseId: String, chapter: Int) -> Unit,
+    onOpenDiagrams: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val courses by viewModel.courses.collectAsStateWithLifecycle()
@@ -100,7 +102,10 @@ fun LibraryScreen(
                 stringResource(R.string.library_empty_text),
                 Modifier.padding(padding),
             ) {
-                Button(onClick = { picker.launch(acceptedTypes) }) { Text(stringResource(R.string.library_import)) }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Button(onClick = { picker.launch(acceptedTypes) }) { Text(stringResource(R.string.library_import)) }
+                    TextButton(onClick = onOpenDiagrams) { Text(stringResource(R.string.diagram_open)) }
+                }
             }
             else -> LazyColumn(
                 modifier = Modifier.padding(padding),
@@ -110,6 +115,11 @@ fun LibraryScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.medium),
             ) {
+                item(key = "diagrams") {
+                    OutlinedButton(onClick = onOpenDiagrams, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.diagram_open))
+                    }
+                }
                 items(list, key = { it.id }) { course ->
                     CourseCard(
                         course = course,

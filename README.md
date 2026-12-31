@@ -21,7 +21,7 @@ La vision : faire d'un PDF un véritable environnement d'apprentissage, avec ses
 | Résumer avec des phrases du cours, retrouver un passage | Terminé et testé |
 | QCM, vrai ou faux, textes à compléter, associations, page à l'appui | Terminé et testé sur émulateur ; essayé sur un téléphone, qui a révélé un défaut corrigé depuis |
 | Leçons par étapes, lecteur avec surlignage, renommage | Implémenté, essais sur téléphone incomplets |
-| Diagrammes de classes UML : générer, vérifier, dessiner, corriger | Expérimental : moteur testé, **pas encore dans l'application** |
+| Exercices sur les diagrammes de classes UML : trouver l'erreur, compléter, construire, avec correction visuelle, en français et en anglais. Sujets fournis par DivNova, pas tirés du cours | Implémenté, tests incomplets |
 | Français et anglais : interface au choix, et cours analysé dans sa propre langue | Implémenté, tests incomplets |
 | Expliquer un cours dans une autre langue que la sienne | Planifié |
 | Petit modèle de reformulation, français et anglais | Expérimental : entraîné dans le cloud, **pas dans l'application** |
@@ -87,7 +87,7 @@ The vision: make a PDF a real learning environment, with its text, but also its 
 | Summaries made of course sentences, passage search | Done and tested |
 | Multiple choice, true or false, fill in the blanks, matching, with page references | Done and tested on emulators; a phone trial revealed a defect, fixed since |
 | Step-by-step lessons, reader with highlighting, renaming | Implemented, phone testing incomplete |
-| UML class diagrams: generate, validate, draw, correct | Experimental: tested engine, **not in the app yet** |
+| UML class diagram exercises: find the mistake, complete, build, with visual correction, in French and English. Subjects come with DivNova, not from the course | Implemented, testing incomplete |
 | French and English: choice of interface, each course analysed in its own language | Implemented, testing incomplete |
 | Explaining a course in a language other than its own | Planned |
 | Small rewording model, French and English | Experimental: trained in the cloud, **not in the app** |
