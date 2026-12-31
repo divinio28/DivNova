@@ -15,6 +15,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.divnova.core.engine.CourseEngine
+import org.divnova.core.engine.MathEngine
 import org.divnova.core.engine.Verdict
 import org.divnova.core.engine.cleanTitle
 import org.divnova.core.engine.ffi.AttemptRecord
@@ -71,9 +72,16 @@ internal fun TrainingEntity.toAttempt() = AttemptRecord(
     at = answeredAt,
 )
 
-/** Database of the application. Create it once. */
-fun openDatabase(context: Context): CourseDatabase =
-    Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db").addMigrations(*MIGRATIONS).build()
+/** What the application keeps on the phone. Create it once: everything shares one database. */
+class Storage(private val context: Context) {
+    private val database = Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db").addMigrations(*MIGRATIONS).build()
+
+    fun courses(engine: CourseEngine) = CourseRepository(
+        context, database.courses(), database.answers(), database.skills(), database.training(), engine,
+    )
+
+    fun math(engine: MathEngine) = MathRepository(database.training(), engine)
+}
 
 /** Answers of one day. */
 data class StudyDay(val at: Long, val right: Int, val total: Int, val diagnostic: Boolean)
@@ -279,10 +287,7 @@ class CourseRepository(
         String(head, 0, count, Charsets.ISO_8859_1).contains("%PDF-")
     }
 
-    companion object {
-        fun create(context: Context, database: CourseDatabase, engine: CourseEngine) =
-            CourseRepository(context, database.courses(), database.answers(), database.skills(), database.training(), engine)
-
-        private const val MAX_BYTES = 64L * 1024 * 1024
+    private companion object {
+        const val MAX_BYTES = 64L * 1024 * 1024
     }
 }
