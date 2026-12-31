@@ -12,6 +12,10 @@ Tous les algorithmes de langue, de mise en page et de connaissances sont écrits
 
 `cargo audit` (30 décembre 2026) : aucune vulnérabilité connue ; deux dépendances indirectes ne sont plus maintenues, `ttf-parser` (via le PDF) et `basic-toml` (via UniFFI, à la compilation). À surveiller.
 
+## Entraînement du modèle
+
+PyTorch 2.16.0 (BSD-3-Clause), utilisé seulement dans le cloud : rien n'en est embarqué dans l'application. Le dataset est écrit pour le projet, voir [sa fiche](../models/datasets/README.md).
+
 ## Android
 
 AndroidX (Compose, Material 3, Navigation, Lifecycle, Room, DataStore, AppCompat), Kotlin et coroutines : Apache-2.0. JNA 5.19.1 : Apache-2.0 ou LGPL-2.1.

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["text-engine", "divcore", "document-parser", "exercise-engine", "lesson-engine", "android-bridge"]
+members = ["text-engine", "divcore", "document-parser", "exercise-engine", "lesson-engine", "diagram-engine", "android-bridge"]
 
 [workspace.package]
 version = "0.1.0"

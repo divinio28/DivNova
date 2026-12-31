@@ -1,0 +1,32 @@
+# Journal des changements
+
+Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la branche `phase-1/foundations`.
+
+## Non publié
+
+### 31 décembre 2026
+
+**Corrigé**
+- Une réplique de dialogue ou un titre de texte (« Marthe : Samedi prochain… », « Texte : … ») n'est plus pris pour une définition, donc plus transformé en exercice. Défaut trouvé sur un vrai téléphone avec un livret d'examens.
+- Les préférences sont lues sur le fil principal. Un test Android 14 échouait parfois avec « addObserver must be called on the main thread » (exécution [52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042)).
+
+**Ajouté**
+- Moteur de diagrammes de classes UML en Rust : structure, contrôle, dessin SVG, comparaison avec une réponse, erreur introduite exprès. Pas encore relié à l'application.
+- Dataset de reformulation v1, benchmark figé, entraînement reprenable, évaluation et rapports automatiques.
+- Workflow « Modèle » sur les machines gratuites de GitHub Actions.
+- Études sur l'entraînement sans frais et sur les contenus visuels.
+- Règle permanente de documentation et contrôle automatique des liens.
+
+### 30 décembre 2026
+
+**Ajouté**
+- Exercices : QCM, vrai ou faux, textes à compléter, associations, retour sur les erreurs.
+- Leçons par étapes, lecteur avec surlignage, renommage d'un cours.
+- Plans des livrets d'examens (« SUJET 1 », « PROBLEME 1 »).
+- Application Android : import, bibliothèque, réglages, français et anglais.
+
+**Corrigé**
+- Plantage du moteur sur Android 8 (option `java_8_compatible` d'UniFFI).
+
+### Fondations
+- Moteur DivCore en Rust, lecture des PDF, pont Kotlin, documentation et intégration continue.

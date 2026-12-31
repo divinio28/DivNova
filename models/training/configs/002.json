@@ -1,0 +1,8 @@
+{
+  "title": "Masquage de mots pour obliger à copier",
+  "hypothesis": "L'expérience 001 récite les mots appris au lieu de copier ceux de la source. Remplacer 60 % des mots pleins communs à la source et à la cible par des mots inconnus, pendant l'entraînement, doit améliorer nettement les phrases à mots inédits et les phrases réelles. Le passif doit rester faible : il exige de conjuguer un verbe, ce que la copie ne permet pas.",
+  "changes": "Un seul changement par rapport à 001 : hide_rate passe de 0 à 0,6. Graine, architecture, données et nombre de pas identiques.",
+  "seed": 1,
+  "model": {"dim": 192, "heads": 6, "layers": 2, "feedforward": 768, "dropout": 0.1, "max_length": 160},
+  "training": {"steps": 3000, "batch": 64, "learning_rate": 0.001, "warmup": 300, "validate_every": 250, "hide_rate": 0.6}
+}

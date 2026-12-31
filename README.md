@@ -2,25 +2,45 @@
 
 *Learn smarter. Grow further.*
 
-Application Android éducative, libre et hors ligne. Elle transforme vos propres cours en plan, définitions, notions reliées et leçons par étapes. Chaque élément montre le passage et la page dont il vient. Son moteur, **DivCore**, est écrit en Rust.
+[Français](#français) · [English](#english) · [Avancement](PROGRESS.md) · [Changements](CHANGELOG.md)
 
-> **État : en développement (0.1.0), aucune version publiée ni validée.** L'application compile et son moteur Rust fonctionne sur émulateur (Android 8 et 14). Elle n'a pas encore été essayée à la main sur un téléphone. Voir [docs/TESTING.md](docs/TESTING.md).
+> **0.1.0, en développement : aucune version publiée.** / **0.1.0, under development: no released version.**
 
-*English: DivNova is a free, offline Android app that turns your own courses into sourced lessons. It is under development: the app builds and its Rust engine runs on emulators (Android 8 and 14), but there is no released or validated version yet.*
+## Français
 
-## Ce que fait DivCore aujourd'hui
+DivNova est une application Android éducative, libre et **entièrement hors ligne**. Elle transforme vos propres cours en plan, notions reliées, leçons par étapes et exercices. Chaque élément montre le passage et la page dont il vient. Son moteur, **DivCore**, est écrit en Rust.
 
-- Lit les PDF qui contiennent du texte, et les fichiers texte.
-- Conserve les pages et les positions. Repère les titres, listes, colonnes, tableaux et formules.
-- Extrait les définitions, les notions et leurs relations, avec la phrase qui les justifie.
-- Propose un résumé fait de phrases du cours et une fiche par notion.
-- Construit des leçons par étapes : notions dans l'ordre, définition décomposée, exemples, vérification.
-- Crée des QCM, vrai ou faux, textes à compléter et associations dont la réponse est dans le cours, page à l'appui.
-- Retrouve les passages qui répondent à des mots, et dit quels mots sont absents du cours.
+La vision : faire d'un PDF un véritable environnement d'apprentissage, avec ses textes, mais aussi ses images, ses graphiques et ses diagrammes.
 
-DivCore repose sur des règles et des statistiques. **Ce n'est pas un modèle de langage** : il ne rédige pas et ne reformule pas.
+### Où en est le projet
 
-## Compiler
+| Fonction | État |
+|---|---|
+| Lire les PDF qui contiennent du texte et les fichiers TXT : pages, titres, colonnes, listes | Terminé et testé |
+| Extraire définitions, notions et relations, avec la phrase qui les justifie | Terminé et testé |
+| Résumer avec des phrases du cours, retrouver un passage | Terminé et testé |
+| QCM, vrai ou faux, textes à compléter, associations, page à l'appui | Terminé et testé sur émulateur ; essayé sur un téléphone, qui a révélé un défaut corrigé depuis |
+| Leçons par étapes, lecteur avec surlignage, renommage | Implémenté, essais sur téléphone incomplets |
+| Diagrammes de classes UML : générer, vérifier, dessiner, corriger | Expérimental : moteur testé, **pas encore dans l'application** |
+| Petit modèle de reformulation du français | Expérimental : entraîné dans le cloud, **pas dans l'application** |
+| Autres diagrammes UML, graphiques, images des PDF, exercices visuels | Planifié : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
+| Calcul et équations, DOCX, OCR | Planifié |
+
+**Aujourd'hui, l'application n'utilise aucun modèle d'IA.** DivCore repose sur des règles et des statistiques : il ne reformule pas et n'invente pas.
+
+### Limites principales
+
+- Les images et graphiques d'un PDF sont signalés, mais pas compris. Un scan n'est pas lu.
+- Les exercices viennent surtout des définitions : un livret de problèmes en donne peu, ou aucun.
+- La recherche compare les mots, sans synonymes.
+
+Liste complète et résultats des tests, échecs compris : [docs/TESTING.md](docs/TESTING.md).
+
+### Architecture
+
+Kotlin et Jetpack Compose pour les écrans, Rust pour toute l'analyse, UniFFI entre les deux. Rien n'est envoyé : l'application ne déclare même pas la permission Internet. [Architecture](docs/ARCHITECTURE.md) · [Vie privée](docs/PRIVACY.md)
+
+### Compiler
 
 Moteur seul (Rust 1.88 ou plus) :
 
@@ -28,6 +48,7 @@ Moteur seul (Rust 1.88 ou plus) :
 cd rust
 cargo test --workspace
 cargo run --example inspect -p document-parser -- mon-cours.pdf "Qu'est-ce que l'osmose ?"
+cargo run --example draw -p diagram-engine -- .
 ```
 
 Application (JDK 17, SDK et NDK Android, `cargo install cargo-ndk`) :
@@ -39,8 +60,80 @@ ANDROID_NDK_HOME=/chemin/du/ndk scripts/build-android-libs.sh
 cd android && ./gradlew assembleDebug
 ```
 
-## Documentation
+L'APK se trouve dans `android/app/build/outputs/apk/debug`. Pour l'utiliser : importer un PDF, ouvrir un chapitre dans **Comprendre**, puis s'exercer dans **Pratiquer**.
 
-[Architecture](docs/ARCHITECTURE.md) · [Feuille de route](docs/ROADMAP.md) · [Tests et limites](docs/TESTING.md) · [Interface Kotlin](docs/API.md) · [Vie privée](docs/PRIVACY.md) · [Dépendances](docs/DEPENDENCIES.md) · [Contribuer](CONTRIBUTING.md)
+### Modèle et entraînement
 
-Licence : [Apache 2.0](LICENSE), voir aussi [NOTICE](NOTICE). Les composants tiers gardent la leur : [Dépendances](docs/DEPENDENCIES.md).
+L'entraînement se fait dans le cloud, sans frais, avec des données écrites pour le projet. Aucun PDF d'utilisateur n'est utilisé. Chaque expérience, réussie ou non, a son rapport : [index](docs/experiments/EXPERIMENTS_INDEX.md) · [modèle](docs/MODEL.md) · [entraînement](docs/TRAINING.md) · [dataset](models/datasets/README.md)
+
+### Contribuer
+
+[Contribuer](CONTRIBUTING.md) · [Feuille de route](docs/ROADMAP.md) · [Interface Kotlin](docs/API.md) · [Sécurité](SECURITY.md)
+
+## English
+
+DivNova is a free, open-source and **fully offline** Android learning app. It turns your own courses into an outline, linked concepts, step-by-step lessons and exercises. Every item shows the passage and page it comes from. Its engine, **DivCore**, is written in Rust.
+
+The vision: make a PDF a real learning environment, with its text, but also its pictures, charts and diagrams.
+
+### Project status
+
+| Feature | Status |
+|---|---|
+| Read text PDFs and TXT files: pages, headings, columns, lists | Done and tested |
+| Extract definitions, concepts and relations, with the sentence that supports them | Done and tested |
+| Summaries made of course sentences, passage search | Done and tested |
+| Multiple choice, true or false, fill in the blanks, matching, with page references | Done and tested on emulators; a phone trial revealed a defect, fixed since |
+| Step-by-step lessons, reader with highlighting, renaming | Implemented, phone testing incomplete |
+| UML class diagrams: generate, validate, draw, correct | Experimental: tested engine, **not in the app yet** |
+| Small French rewording model | Experimental: trained in the cloud, **not in the app** |
+| Other UML diagrams, charts, PDF pictures, visual exercises | Planned: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
+| Calculation and equations, DOCX, OCR | Planned |
+
+**The app uses no AI model today.** DivCore relies on rules and statistics: it does not reword and does not make things up.
+
+### Main limits
+
+- Pictures and charts in a PDF are reported but not understood. Scans are not read.
+- Exercises come mostly from definitions: a booklet of problems gives few of them, or none.
+- Search compares words and does not know synonyms.
+
+Full list and test results, failures included: [docs/TESTING.md](docs/TESTING.md) (French).
+
+### Architecture
+
+Kotlin and Jetpack Compose for the screens, Rust for all the analysis, UniFFI in between. Nothing is sent: the app does not even declare the Internet permission.
+
+### Build
+
+Engine only (Rust 1.88 or later):
+
+```bash
+cd rust
+cargo test --workspace
+cargo run --example inspect -p document-parser -- my-course.pdf "What is osmosis?"
+cargo run --example draw -p diagram-engine -- .
+```
+
+App (JDK 17, Android SDK and NDK, `cargo install cargo-ndk`):
+
+```bash
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+scripts/generate-bindings.sh
+ANDROID_NDK_HOME=/path/to/ndk scripts/build-android-libs.sh
+cd android && ./gradlew assembleDebug
+```
+
+The APK is in `android/app/build/outputs/apk/debug`. To use it: import a PDF, open a chapter in **Understand**, then train in **Practise**.
+
+### Model and training
+
+Training runs in the cloud, free of charge, on data written for the project. No user PDF is used. Every experiment has its report, successful or not: [index](docs/experiments/EXPERIMENTS_INDEX.md) · [model](docs/MODEL.md) · [training](docs/TRAINING.md) (French).
+
+### Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md).
+
+## Licence
+
+[Apache 2.0](LICENSE), voir aussi / see also [NOTICE](NOTICE). Composants tiers / third-party components: [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).

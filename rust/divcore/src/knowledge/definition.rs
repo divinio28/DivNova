@@ -49,6 +49,16 @@ const GENERIC: &[&str] = &[
     "important",
     "idee",
     "idea",
+    "beaucoup",
+    "plusieurs",
+    "quelques",
+    "certains",
+    "certaines",
+    "chaque",
+    "many",
+    "several",
+    "some",
+    "each",
 ];
 // "La formule est la suivante", "is the most…" announce or compare, they do not define.
 const SUPERLATIVES: &[&str] = &[
@@ -199,6 +209,84 @@ fn named_at_end<'a>(t: &'a [Token], be: &[&str], verbs: &[&str], det: &[&str]) -
     Some(&rest[..end])
 }
 
+/// Words that announce a part of a document before a colon, not a notion ("Texte : …").
+const LABELS: &[&str] = &[
+    "texte",
+    "titre",
+    "auteur",
+    "source",
+    "sujet",
+    "question",
+    "reponse",
+    "exercice",
+    "probleme",
+    "consigne",
+    "correction",
+    "corrige",
+    "remarque",
+    "attention",
+    "note",
+    "nb",
+    "important",
+    "exemple",
+    "exemples",
+    "document",
+    "figure",
+    "tableau",
+    "lecture",
+    "dictee",
+    "dialogue",
+    "duree",
+    "coefficient",
+    "bareme",
+    "conclusion",
+    "text",
+    "title",
+    "author",
+    "exercise",
+    "problem",
+    "answer",
+    "warning",
+    "example",
+    "examples",
+    "table",
+    "reading",
+    "duration",
+];
+
+/// Words that open a reply or an instruction, never the noun group of a definition.
+const NOT_A_GLOSS_START: &[&str] = &[
+    "pour", "afin", "si", "quand", "lorsque", "comme", "en", "dans", "a", "au", "aux", "chez", "avec", "sans", "oui",
+    "non", "voici", "voila", "il", "ils", "elles", "for", "if", "when", "in", "with", "yes", "no", "here",
+];
+
+/// Someone speaking, or a full clause, on the right of the colon.
+const SPEECH: &[&str] = &[
+    "je", "j'", "tu", "nous", "vous", "il", "elle", "ils", "elles", "on", "c'", "ca", "mon", "ma", "mes", "ton", "ta",
+    "tes", "notre", "nos", "votre", "vos", "i", "you", "we", "he", "she", "they", "my", "your", "our",
+];
+
+/// A definition after a colon is a noun group. "Marthe : Samedi, ce sera la fête chez nos
+/// voisins" is a reply. What follows a relative pronoun is not looked at.
+fn is_gloss(body: &[Token]) -> bool {
+    let relatives = [
+        "qui", "que", "qu'", "dont", "ou", "lequel", "laquelle", "which", "that", "who", "where",
+    ];
+    let head = body
+        .iter()
+        .take_while(|x| !relatives.contains(&x.folded.as_str()))
+        .collect::<Vec<_>>();
+    let speech = |k: usize| {
+        SPEECH.contains(&head[k].folded.as_str())
+            || (head[k].folded == "ce"
+                && is(
+                    head.get(k + 1).copied(),
+                    &["sera", "serait", "sont", "soir", "matin", "n'"],
+                ))
+    };
+    !is(body.first(), NOT_A_GLOSS_START) && !(0..head.len()).any(speech)
+}
+
 /// "Osmose : passage de l'eau à travers…"
 fn colon<'a>(t: &'a [Token], text: &str, det: &[&str]) -> Option<&'a [Token]> {
     let i = t.iter().take(MAX_TERM + 2).position(|x| x.folded == ":")?;
@@ -212,6 +300,9 @@ fn colon<'a>(t: &'a [Token], text: &str, det: &[&str]) -> Option<&'a [Token]> {
         return None;
     }
     let body = &t[i + 1..];
+    if is(strip_det(&t[..i], det).first(), LABELS) || !is_gloss(body) {
+        return None;
+    }
     let words = body.iter().filter(|x| x.kind == TokenKind::Word).count();
     let sentence_like = body.first().is_some_and(|x| x.kind == TokenKind::Word) && !text.trim_end().ends_with('?');
     (words >= 4 && sentence_like).then(|| strip_det(&t[..i], det))
@@ -343,6 +434,18 @@ mod tests {
 
     #[test]
     fn rejects_lookalikes() {
+        // Lines of reading texts, seen in a real exam booklet.
+        for reply in [
+            "Texte Marthe : Samedi prochain, ce sera la fête chez nos voisins.",
+            "Marthe : Samedi prochain, ce sera la fête chez nos voisins.",
+            "Infirmier : Pour lutter contre le paludisme, il faut dormir sous une moustiquaire.",
+            "Remarque : la réponse exacte demande deux opérations.",
+            "Beaucoup de changements : la ville devient plus grande.",
+        ] {
+            assert_eq!(term(reply, Language::French), None, "{reply}");
+        }
+        let gloss = "Moustiquaire : rideau très fin qui nous protège des moustiques.";
+        assert_eq!(term(gloss, Language::French), Some("Moustiquaire"));
         let fr = |s: &'static str| term(s, Language::French);
         assert_eq!(fr("C'est une cellule."), None);
         assert_eq!(fr("Elle est une partie du corps."), None);

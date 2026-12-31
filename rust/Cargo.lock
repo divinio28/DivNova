@@ -341,6 +341,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagram-engine"
+version = "0.1.0"
+dependencies = [
+ "text-engine",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"

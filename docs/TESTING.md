@@ -1,13 +1,13 @@
 # Tests et limites
 
-Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100.1. Les essais Android ont été faits par la CI sur émulateur. **Aucune mesure n'a été faite sur un vrai téléphone.**
+Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100.1. Complété le 31 décembre. Les essais Android ont été faits par la CI sur émulateur. **Aucune mesure de temps ou de mémoire n'a été faite sur un vrai téléphone.**
 
 ## Résultats
 
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 67 réussis sur 67 |
+| Tests Rust | 76 réussis sur 76 |
 | Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 12 réussis sur 12 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
@@ -41,6 +41,31 @@ L'essai sur Android 8 a révélé un plantage du moteur, corrigé par l'option `
 
 La relecture a été faite sur des cours courts et bien écrits. Un cours confus ou mal extrait donnera moins d'exercices et peut encore produire une question maladroite.
 
+### Diagrammes de classes
+
+| Vérification | Résultat |
+|---|---|
+| Tests du moteur | 9 réussis sur 9 |
+| 323 diagrammes valides tirés au hasard, 12 classes au plus | 310 dessinés, 13 refusés car leurs textes se seraient recouverts |
+| Géométrie de chaque dessin | Aucune classe ne se recouvre, aucun lien ne traverse une classe, aucun texte n'en cache un autre |
+| 60 erreurs introduites exprès | Toutes retrouvées, et montrées sur le dessin |
+| Lecture de l'export par un outil extérieur, Mermaid 13.0.0 | Diagramme d'exemple accepté, version abîmée refusée |
+| Relecture à l'œil | 2 dessins |
+
+La largeur des textes est estimée, car la police du téléphone n'est pas connue du moteur. Rien n'a encore été essayé dans l'application.
+
+### Essai à la main sur un téléphone (31 décembre 2026)
+
+Bonnes réponses, corrections, résultat et numéros de page affichés. Un dictionnaire n'a donné aucun exercice, comme prévu. **Échec constaté :** dans un livret d'examens, « Texte Marthe : Samedi prochain… » et « Infirmier : Pour lutter contre… » étaient pris pour des définitions. Corrigé et testé ; la correction n'a pas encore été vérifiée sur ce livret.
+
+### Échecs conservés
+
+| Date | Échec | Suite |
+|---|---|---|
+| 31 décembre 2026 | Test Android 14 `aLearnerUnderstandsAndPractises`, [exécution 52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042) : l'écran était construit hors du fil principal quand les préférences arrivaient d'un fil du disque | Défaut intermittent, corrigé dans `MainActivity` |
+
+Les campagnes sur le modèle sont dans [reports/TEST_HISTORY.md](reports/TEST_HISTORY.md).
+
 ### Définitions
 
 Petit corpus de phrases étiquetées à la main (`rust/divcore/tests/data`), écrit avant la mesure.
@@ -54,7 +79,7 @@ La seconde colonne est **optimiste** : les règles ont été corrigées à parti
 
 ## Jamais vérifié
 
-- **Usage à la main** des leçons et des exercices sur un vrai téléphone. L'import et la bibliothèque l'ont été, avec des PDF de 119 et 284 pages.
+- **Usage à la main** des leçons sur un vrai téléphone. L'import, la bibliothèque et les exercices l'ont été.
 - **Position du surlignage** sur l'image de la page : affichée, mais pas contrôlée automatiquement.
 - **APK release en fonctionnement.** Il est assemblé et réduit par R8, mais seul l'APK debug a été exécuté.
 - Vrai téléphone : mémoire, fluidité, TalkBack, processeurs ARM.

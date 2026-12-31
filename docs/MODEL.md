@@ -1,0 +1,23 @@
+# Modèle de reformulation
+
+**Statut : expérimental. Aucun modèle n'est dans l'application.** Les résultats à jour sont dans la [comparaison](reports/MODEL_COMPARISON.md).
+
+## Rôle
+
+Reformuler une phrase du cours sans en changer le sens : la simplifier, la résumer, la présenter par étapes ou en faire une entrée de vocabulaire. DivCore choisit la phrase et garde sa page ; le modèle propose ; un contrôle accepte ou rejette ; en cas de rejet, la phrase du cours est montrée telle quelle.
+
+## Architecture
+
+Transformer encodeur-décodeur de 2 + 2 couches, dimension 192, 6 têtes, 2,6 millions de paramètres. À chaque mot, il choisit entre son vocabulaire (2 410 mots) et la **copie** d'un mot de la source. Code : [`models/training/model.py`](../models/training/model.py). Choix expliqué dans l'[étude](research/MODEL_RESEARCH.md).
+
+## Limites
+
+- Il apprend des **formes**. Il ne connaît aucun cours : ni analogie, ni exemple nouveau, ni explication.
+- Il ne sait pas conjuguer un verbe absent de son vocabulaire.
+- Français seulement, phrases isolées, tournures proches de celles du dataset.
+- Il peut remplacer un mot par un autre et produire une phrase fausse qui semble correcte. Il ne doit jamais être montré sans contrôle.
+- Le contrôle actuel ne vérifie pas la grammaire.
+
+## Ce qui reste à faire
+
+Contrôle renforcé, relecture par un enseignant, inférence en Rust, quantification, mesures sur téléphone. Un modèle plus capable demandera l'adaptation, sur GPU, d'un modèle ouvert déjà entraîné.

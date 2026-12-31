@@ -9,6 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.divnova.core.data.ThemeChoice
 import org.divnova.core.design.DivNovaTheme
@@ -20,7 +21,9 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         val container = (application as DivNovaApplication).container
         setContent {
-            val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+            // Emitted by a disk thread; the screens below must be built on the main one.
+            val settings by container.settings.settings
+                .collectAsStateWithLifecycle(initialValue = null, context = Dispatchers.Main.immediate)
             val scope = rememberCoroutineScope()
             val dark = when (settings?.theme) {
                 ThemeChoice.LIGHT -> false

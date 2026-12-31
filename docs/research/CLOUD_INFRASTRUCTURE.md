@@ -1,7 +1,7 @@
 # Infrastructure d'entraînement sans frais
 
 État vérifié le 31 décembre 2026. Les quotas changent : les revérifier avant chaque campagne longue.
-Statut : **proposition**. Aucun compte, secret, workflow ni entraînement n'a encore été créé.
+Statut : étape A en cours sur GitHub Actions. Kaggle et Hugging Face ne sont pas encore configurés.
 
 ## Comparaison
 

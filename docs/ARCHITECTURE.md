@@ -17,6 +17,7 @@
 | `document-parser` | Fichier → document : caractères positionnés, lignes, colonnes, blocs |
 | `exercise-engine` | Exercices tirés du document et vérificateur indépendant |
 | `lesson-engine` | Leçons progressives |
+| `diagram-engine` | Diagrammes UML : structure, contrôle, dessin, correction. Pas encore relié au pont |
 | `android-bridge` | Conversion de types pour Kotlin, sans logique |
 
 Un crate est ajouté quand il a du contenu : `math-engine` viendra avec sa phase.
@@ -46,6 +47,12 @@ Les indices, du plus sûr au moins sûr : signets du PDF, série numérotée («
 
 S'il reste trop peu, l'application propose moins d'exercices, ou aucun.
 
+## Diagrammes UML
+
+Un diagramme est une **structure**, jamais une image. `validate` applique les règles d'UML (héritage circulaire, partie partagée entre deux touts, multiplicité impossible…) et un diagramme faux n'est jamais dessiné. `layout` place les parents au-dessus des enfants et les touts au-dessus des parties, puis fait passer les liens entre les rangées, donc jamais à travers une classe. Le résultat est une `Scene` de formes simples, que Compose dessinera et que `to_svg` exporte.
+
+L'énoncé est écrit à partir de la même structure que la correction : ils ne peuvent pas se contredire. `compare` nomme chaque erreur d'une réponse, et `Highlights` la situe sur le dessin. `introduce_mistake` ne garde une erreur volontaire que si le correcteur la retrouve seule.
+
 ## Accueillir la suite
 
 | Besoin | Point d'entrée prévu |
@@ -53,7 +60,7 @@ S'il reste trop peu, l'application propose moins d'exercices, ou aucun.
 | OCR | Produire des `Glyph` ou des `Line` avec position ; `LikelyScanned` désigne déjà les pages concernées |
 | Tableaux | `TableCandidate` garde les lignes et les cellules (tabulations) ; il reste à en tirer des faits |
 | Formules | `FormulaCandidate` isole le texte sans rien calculer ; `math-engine` devra vérifier avant usage |
-| Images | `ImagesNotAnalyzed` les compte ; il reste à extraire leur position et leur contenu |
+| Images | `ImagesNotAnalyzed` les compte ; il reste à extraire leur position et leur contenu ([étude](research/VISUAL_ARCHITECTURE.md)) |
 | Colonnes | Traitées ; `MultiColumn` invite à vérifier l'ordre |
 | Modèle neuronal | `SentenceClassifier`, voir [models/README.md](../models/README.md) |
 

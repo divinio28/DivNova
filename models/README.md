@@ -1,6 +1,14 @@
 # Modèles
 
-**Aucun modèle n'est fourni ni utilisé.** Ce dossier décrit comment un petit réseau local pourra s'ajouter.
+**Aucun modèle n'est utilisé par l'application.** Un petit modèle de reformulation est en expérimentation : [modèle](../docs/MODEL.md), [entraînement](../docs/TRAINING.md), [dataset](datasets/README.md). Aucun poids n'est dans Git.
+
+| Dossier | Contenu |
+|---|---|
+| `training` | Fabrication des données, entraînement, évaluation, rapports, tests |
+| `datasets` | Fiche et empreintes du dataset |
+| `benchmarks` | Phrases de test figées |
+
+## Reconnaître le rôle d'une phrase
 
 `divcore::model::SentenceClassifier` attribue un rôle à des phrases (définition, exemple, cause, règle, question, autre). L'implémentation par défaut, `RuleClassifier`, utilise des mots repères. Un réseau la remplace avec `Engine::with_classifier`, sans toucher au reste.
 
