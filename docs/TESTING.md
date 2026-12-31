@@ -23,7 +23,7 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 |---|---|
 | Compilation Rust pour arm64, armv7 et x86-64, alignement 16 Ko | Réussie |
 | `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease` | Réussis |
-| Tests sur émulateur Android 14 et Android 8 | 16 sur 16 pour chacun ([exécution 53019010917](https://github.com/divinio28/DivNova/actions/runs/53019010917))
+| Tests sur émulateur Android 14 et Android 8 | 16 sur 16 pour chacun ([exécution 53021820681](https://github.com/divinio28/DivNova/actions/runs/53021820681)) |
 | Arrêt complet de l'application puis réouverture, en français et en anglais | Langue, matière corrigée et réponse conservées sur les deux versions |
 | APK release non signé, arm64 / armv7 / universel | 4,8 / 4,0 / 10,1 Mo |
 
