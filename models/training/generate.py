@@ -1,4 +1,4 @@
-"""Fabrique le dataset v1 : des paires (phrase, reformulation) construites par des gabarits.
+"""Fabrique les datasets : v1 (français) et v2 (les mêmes phrases françaises, plus autant en anglais). Des paires (phrase, reformulation) construites par des gabarits.
 
 Les phrases apprennent une FORME, pas des connaissances : elles sont grammaticales mais souvent fausses
 (« Le volcan absorbe le poème »). Elles ne doivent jamais être montrées à un élève.
@@ -9,12 +9,14 @@ import json
 import random
 from collections import Counter
 
+import generate_en
 import lexicon
 from common import ROOT, sha256, write_jsonl
 from lexicon import VERBS, participle
 
-VERSION, SEED = "v1", 20261231
+SEED = 20261231
 SIZES = {"train": 24000, "validation": 1000, "test_mots_inedits": 1000, "test_gabarits_inedits": 1000}
+VERSIONS = ("v1", "v2")
 VOWELS = "aeiouyéèêëàâîïôùûœh"
 PRONOUN = {"ms": "il", "fs": "elle", "mp": "ils", "fp": "elles"}
 COUNT = {2: "deux", 3: "trois", 4: "quatre"}
@@ -205,38 +207,64 @@ class Maker:
         return {"family": family, "instruction": instruction, "input": src, "output": target}
 
 
-def build(out, sizes=SIZES):
-    nouns, seen = split_nouns(), set()
-    manifest = {"version": VERSION, "seed": SEED, "files": {}}
-    for i, (name, size) in enumerate(sizes.items()):
-        part = {"train": "train", "validation": "validation", "test_mots_inedits": "test"}.get(name, "train")
-        maker, rows = Maker(nouns[part], random.Random(SEED + i), name == "test_gabarits_inedits"), []
-        while len(rows) < size:
-            row = maker.pair()
-            if row["input"] not in seen:
-                seen.add(row["input"])
-                rows.append(row)
+def rows_for(maker, size, seen):
+    rows = []
+    while len(rows) < size:
+        row = maker.pair()
+        if row["input"] not in seen:
+            seen.add(row["input"])
+            rows.append(row)
+    return rows
+
+
+def build(out, version):
+    sizes, nouns, seen = SIZES, split_nouns(), set()
+    english = generate_en.split_nouns(SEED)
+    manifest = {"version": version, "seed": SEED, "files": {}}
+
+    def write(name, rows):
         write_jsonl(out / f"{name}.jsonl", rows)
         manifest["files"][name] = {
-            "examples": size,
+            "examples": len(rows),
             "sha256": sha256(out / f"{name}.jsonl"),
             "families": dict(sorted(Counter(r["family"] for r in rows).items())),
         }
+        if version != "v1":
+            manifest["files"][name]["languages"] = dict(sorted(Counter(r.get("language", "fr") for r in rows).items()))
+
+    for i, (name, size) in enumerate(sizes.items()):
+        part = {"train": "train", "validation": "validation", "test_mots_inedits": "test"}.get(name, "train")
+        held_out = name == "test_gabarits_inedits"
+        rows = rows_for(Maker(nouns[part], random.Random(SEED + i), held_out), size, seen)
+        if version == "v1":
+            write(name, rows)
+            continue
+        rng = random.Random(SEED + 100 + i)
+        other = rows_for(generate_en.Maker(english[part], rng, held_out), size, seen)
+        if name in ("train", "validation"):
+            rng.shuffle(mixed := rows + other)
+            write(name, mixed)
+        else:
+            write(name, rows)
+            write(name.replace("test_", "test_en_"), other)
     manifest["nouns"] = {k: sum(map(len, v.values())) for k, v in nouns.items()}
     manifest["verbs"] = len(VERBS)
+    if version != "v1":
+        manifest["english_nouns"] = {k: len(v) for k, v in english.items()}
+        manifest["english_verbs"] = len(generate_en.VERBS)
     return manifest
 
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
+    args.add_argument("versions", nargs="*", default=VERSIONS)
     args.add_argument("--freeze", action="store_true", help="écrit le manifeste d'une NOUVELLE version")
-    out = ROOT / "datasets" / "generated" / VERSION
-    manifest = build(out)
-    path = ROOT / "datasets" / f"manifest_{VERSION}.json"
-    if args.parse_args().freeze:
-        if path.exists():
-            raise SystemExit(f"{path.name} est déjà figé : changer VERSION.")
-        path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    elif json.loads(path.read_text(encoding="utf-8")) != manifest:
-        raise SystemExit("Le dataset régénéré ne correspond pas au manifeste figé.")
-    print(json.dumps({k: v["examples"] for k, v in manifest["files"].items()}, ensure_ascii=False))
+    args = args.parse_args()
+    for version in args.versions:
+        manifest = build(ROOT / "datasets" / "generated" / version, version)
+        path = ROOT / "datasets" / f"manifest_{version}.json"
+        if args.freeze and not path.exists():
+            path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if json.loads(path.read_text(encoding="utf-8")) != manifest:
+            raise SystemExit(f"Le dataset {version} régénéré ne correspond pas à son manifeste figé.")
+        print(version, json.dumps({k: v["examples"] for k, v in manifest["files"].items()}, ensure_ascii=False))

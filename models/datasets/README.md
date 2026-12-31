@@ -1,4 +1,20 @@
-# Dataset de reformulation v1
+# Datasets de reformulation
+
+Deux versions figées. **v1** : français. **v2** : les mêmes phrases françaises, plus autant de phrases anglaises écrites pour l'anglais, sans traduction automatique.
+
+| v2 | Français | Anglais |
+|---|---|---|
+| Entraînement | 24 000 | 24 000 |
+| Validation | 1 000 | 1 000 |
+| Test à mots inédits | 1 000 | 1 000 |
+| Test à tournures inédites | 1 000 | 1 000 |
+| Phrases réelles du benchmark | 50 | 50 |
+| Noms différents (entraînement, validation, test) | 293, 59, 87 | 147, 36, 49 |
+| Verbes | 150 | 130 |
+
+Le vocabulaire anglais est plus réduit : une différence de score entre les langues peut en venir en partie. Empreintes : [`manifest_v2.json`](manifest_v2.json).
+
+## Version 1
 
 | | |
 |---|---|
@@ -27,11 +43,11 @@ Gabarits, listes de mots et benchmark ont été écrits pour DivNova avec l'aide
 - Les verbes, adjectifs et adverbes sont communs aux parties : le test « mots inédits » ne porte donc que sur les noms.
 - Les tournures de `test_gabarits_inedits` n'apparaissent pas à l'entraînement.
 
-## Benchmark indépendant
+## Benchmarks indépendants
 
-[`fr_reformulation_v1.jsonl`](../benchmarks/fr_reformulation_v1.jsonl) contient 50 phrases scolaires réalistes avec une réponse de référence, écrites et figées avant le premier entraînement. Il est partagé en deux moitiés :
+[`fr_reformulation_v1.jsonl`](../benchmarks/fr_reformulation_v1.jsonl) et [`en_reformulation_v1.jsonl`](../benchmarks/en_reformulation_v1.jsonl) contiennent chacun 50 phrases scolaires réalistes avec une réponse de référence, écrites et figées avant le premier entraînement dans leur langue. Beaucoup de phrases anglaises portent sur les mêmes notions que les françaises, avec la même répartition des difficultés, pour pouvoir comparer. Chacun est partagé en deux moitiés :
 
 - **analysée** : ses erreurs sont publiées et servent à améliorer le modèle ;
 - **scellée** : seuls ses totaux sont publiés, pour garder une mesure honnête.
 
-Il a été écrit en connaissant les transformations du dataset : il mesure le passage à de vraies phrases, pas la reformulation en général. Une bonne réponse différente de la référence n'est pas comptée comme exacte.
+Ils ont été écrits en connaissant les transformations du dataset : ils mesurent le passage à de vraies phrases, pas la reformulation en général. Une bonne réponse différente de la référence n'est pas comptée comme exacte.

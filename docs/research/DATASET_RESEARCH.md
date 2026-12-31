@@ -4,7 +4,7 @@
 
 | Source | Contenu | Licence | Décision |
 |---|---|---|---|
-| [Dataset v1](../../models/datasets/README.md) | 27 000 paires fabriquées par gabarits | Apache 2.0 | Utilisé |
+| [Dataset v1](../../models/datasets/README.md) | 27 000 paires françaises (v1), et autant en anglais (v2), fabriquées par gabarits | Apache 2.0 | Utilisé |
 | [frenchSIMPLIFICATION](https://huggingface.co/datasets/CATIE-AQ/frenchSIMPLIFICATION) | 785 625 paires, surtout médicales ; réunit CLEAR, WikiLarge, BiSECT et Alector | CC BY 4.0 annoncée | **Candidat pour la suite**, après vérification de chaque partie |
 | [Alector](https://aclanthology.org/2020.lrec-1.169) | Textes scolaires simplifiés, 7 à 9 ans | « Sur demande, pour la recherche » selon ses auteurs | À exclure tant que l'autorisation n'est pas claire |
 | [WiViCo](https://doi.org/10.1007/s10772-024-10146-0) | 46 525 paires en français | À vérifier | Non utilisé |

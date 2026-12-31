@@ -6,13 +6,14 @@ import unicodedata
 from pathlib import Path
 
 from lexicon import LEMMAS
+from lexicon_en import LEMMAS as LEMMAS_EN
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 STYLES = ["simple", "etapes", "resume", "vocabulaire"]
 UPPER = "<maj>"
 WORD = r"\w+(?:-\w+)*"
-TOKEN = re.compile(rf"°\w|aujourd['’]hui|\d+(?:[,.]\d+)*|(?:[^\W\d]|qu|jusqu|lorsqu|puisqu)['’]|{WORD}|[^\w\s]", re.I)
+TOKEN = re.compile(rf"°\w|['’]s\b|aujourd['’]hui|\d+(?:[,.]\d+)*|(?:[^\W\d]|qu|jusqu|lorsqu|puisqu)['’]|{WORD}|[^\w\s]", re.I)
 STOP = set("""le la les l un une des du de d au aux et ou à a en dans sur sous par pour avec sans ce cet cette ces c
 est sont qui que qu il elle ils elles on se s son sa ses leur leurs y ne n pas plus très car parce comme afin puis enfin
 abord mais alors tandis même""".split())
@@ -25,6 +26,25 @@ CONNECTORS = re.compile(r"""est le nom donné à|correspond à|désigne|étant d
 NEGATIONS = {"pas", "jamais", "aucun", "aucune", "rien", "ni"}
 
 
+# Même contrôle en anglais, avec ses propres mots outils.
+STOP_EN = set("""the a an of to in on at by for from with into through around about and or is are was were be been it its they
+their them this that these those which who as than then first next finally there also very more less not no do does did but
+because since while however order so yet""".split())
+LINKERS_EN = {"why", "goal"}
+CONNECTORS_EN = re.compile(r"is the name given to|refers to|given that|to begin with|after that|lastly|namely|whereas|so as to|in order to", re.I)
+NEGATIONS_EN = {"not", "never", "no", "none", "nothing", "nor"}
+
+
+def language(row):
+    return row.get("language", "fr")
+
+
+def prompt(row):
+    """Entrée du modèle : la consigne, avec la langue quand ce n'est pas le français, puis la phrase."""
+    code = language(row)
+    return [f"<{'' if code == 'fr' else code + ':'}{row['instruction']}>", *tokenize(row["input"])]
+
+
 def tokenize(text):
     out = []
     for token in TOKEN.findall(text.replace("’", "'")):
@@ -35,7 +55,7 @@ def tokenize(text):
     return out
 
 
-def detokenize(tokens):
+def detokenize(tokens, code="fr"):
     text, upper = "", False
     for token in tokens:
         if token == UPPER:
@@ -43,7 +63,7 @@ def detokenize(tokens):
             continue
         if upper:
             token, upper = token[:1].upper() + token[1:], False
-        glued = not text or text.endswith(("'", "(")) or token in {",", ".", ")"}
+        glued = not text or text.endswith(("'", "(")) or token in {",", ".", ")", "'s"} or (code == "en" and token in {":", ";"})
         text += token if glued else " " + token
     return text
 
@@ -56,15 +76,18 @@ PLAIN_STOP = {plain(w) for w in STOP}
 
 
 LEMMA = {plain(k): v for k, v in LEMMAS.items()}
+LEMMA_EN = {plain(k): v for k, v in LEMMAS_EN.items()}
 
 
-def content(tokens):
-    return [plain(t) for t in tokens if t[0].isalpha() and plain(t) not in PLAIN_STOP and plain(t) not in LINKERS]
+def content(tokens, code="fr"):
+    ignored = STOP_EN | LINKERS_EN if code == "en" else PLAIN_STOP | LINKERS
+    return [plain(t) for t in tokens if t[0].isalpha() and plain(t) not in ignored]
 
 
-def same_word(a, b):
+def same_word(a, b, code="fr"):
     """Même mot à une terminaison près : absorbée / absorbe."""
-    if LEMMA.get(a, a) == LEMMA.get(b, b):
+    lemma = LEMMA_EN if code == "en" else LEMMA
+    if lemma.get(a, a) == lemma.get(b, b):
         return True
     a, b = a.replace("y", "i"), b.replace("y", "i")  # broyé / broient
     common = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
@@ -92,31 +115,32 @@ def repeated(tokens):
     return len(grams) - len(set(grams))
 
 
-def check(source, output, style):
+def check(source, output, style, code="fr"):
     """Liste des atteintes à la fidélité trouvées automatiquement. Une liste vide ne prouve pas que la phrase est juste."""
-    src, out = tokenize(CONNECTORS.sub(" ", source)), tokenize(output)
+    src, out = tokenize((CONNECTORS_EN if code == "en" else CONNECTORS).sub(" ", source)), tokenize(output)
     if style == "etapes":
         out = strip_list_numbers(out)
     problems = []
-    a, b = content(src), content(out)
+    a, b = content(src, code), content(out, code)
     if not b:
         return ["vide"]
-    if any(not any(same_word(x, y) for x in a) for y in b):
+    if any(not any(same_word(x, y, code) for x in a) for y in b):
         problems.append("ajout")
-    if style != "resume" and any(not any(same_word(x, y) for y in b) for x in a):
+    if style != "resume" and any(not any(same_word(x, y, code) for y in b) for x in a):
         problems.append("oubli")
-    if style == "resume" and content(src[:4])[:1] != b[:1]:
+    if style == "resume" and content(src[:4], code)[:1] != b[:1]:
         problems.append("sujet perdu")
     if (set(numbers(out)) - set(numbers(src))) or (style != "resume" and numbers(src) != numbers(out)):
         problems.append("nombre")
-    neg = [sum(t in NEGATIONS for t in tokens) for tokens in (src, out)]
+    neg = [sum(t in (NEGATIONS_EN if code == "en" else NEGATIONS) for t in tokens) for tokens in (src, out)]
     if neg[1] > neg[0] or (style != "resume" and neg[1] < neg[0]):
         problems.append("négation")
     if repeated(out) > repeated(src) + 2:
         problems.append("répétition")
-    if "par" in src and "par" not in out and "est" in src + ["est"] and any(t in ("est", "sont") for t in src[: src.index("par")]):
-        agent = content(src[src.index("par") + 1 :])
-        if not agent or not same_word(b[0], agent[0]):
+    by, be = ("by", ("is", "are")) if code == "en" else ("par", ("est", "sont"))
+    if by in src and by not in out and any(t in be for t in src[: src.index(by)]):
+        agent = content(src[src.index(by) + 1 :], code)
+        if not agent or not same_word(b[0], agent[0], code):
             problems.append("rôles inversés")
     return problems
 

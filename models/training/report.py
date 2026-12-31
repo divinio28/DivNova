@@ -13,6 +13,13 @@ NAMES = {
     "reel_analyse": "Phrases réelles, partie analysée",
     "reel_scellee": "Phrases réelles, partie scellée",
 }
+ENGLISH = {f"en_{k}": f"Anglais : {v[0].lower()}{v[1:]}" for k, v in NAMES.items()}
+
+
+def shown(results):
+    """Jeux mesurés, français d'abord. Les deux langues ne sont jamais confondues dans une moyenne."""
+    return {k: v for k, v in (NAMES | ENGLISH).items() if k in results}
+
 TABLES = {
     "experiments/EXPERIMENTS_INDEX.md": ("# Index des expériences", "Chaque ligne est ajoutée par le workflow « Modèle ». Aucune n'est supprimée.",
         "Expérience | Date (UTC) | Titre | Paramètres | Exact, mots inédits | Exact, réel scellé | Décision"),
@@ -20,6 +27,8 @@ TABLES = {
         "Expérience | Date (UTC) | Sessions | Pas | Durée | Machine | SHA-256 du modèle"),
     "reports/TEST_HISTORY.md": ("# Historique des campagnes de test", "Les échecs sont conservés comme les réussites.",
         "Date (UTC) | Objet | Résultat | Détail"),
+    "reports/MODEL_COMPARISON_EN.md": ("# Comparaison des modèles en anglais", "Mêmes règles que pour le [français](MODEL_COMPARISON.md), avec un benchmark écrit en anglais. Les modèles entraînés sans anglais n'y figurent pas.",
+        "Modèle | Exact, mots inédits | Exact, tournures inédites | Exact, réel analysé | Utile, réel analysé | Exact, réel scellé | Utile, réel scellé"),
     "reports/MODEL_COMPARISON.md": ("# Comparaison des modèles", "Même benchmark pour toutes les lignes. « Exact » : identique à la référence. « Utile » : aucun défaut détecté par le contrôle automatique et phrase réellement reformulée. « Copie » recopie la source : c'est le plancher à dépasser.",
         "Modèle | Exact, mots inédits | Exact, tournures inédites | Exact, réel analysé | Utile, réel analysé | Exact, réel scellé | Utile, réel scellé"),
 }
@@ -48,12 +57,12 @@ def free_name(experiment):
 
 def decision(results):
     """Seuils fixés avant la première expérience."""
-    sealed = results["reel_scellee"]
-    if sealed["useful"] >= 0.95 and sealed["exact"] >= 0.7:
+    sealed = [results[k] for k in ("reel_scellee", "en_reel_scellee") if k in results]
+    if all(s["useful"] >= 0.95 and s["exact"] >= 0.7 for s in sealed):
         return "conserver", "Les seuils sont atteints. Une relecture humaine reste obligatoire avant l'intégration."
-    if sealed["exact"] < 0.1 and results["mots_inedits"]["exact"] < 0.1:
+    if all(s["exact"] < 0.1 for s in sealed) and results["mots_inedits"]["exact"] < 0.1:
         return "abandonner", "Le modèle n'apprend pas les transformations attendues."
-    return "améliorer", "Seuils non atteints : au moins 95 % de réponses utiles et 70 % de réponses exactes sur la partie scellée."
+    return "améliorer", "Seuils non atteints : au moins 95 % de réponses utiles et 70 % de réponses exactes sur la partie scellée, dans chaque langue."
 
 
 def compare(m):
@@ -62,7 +71,9 @@ def compare(m):
         old = json.loads(path.read_text(encoding="utf-8"))
         if old["benchmark_sha256"] != m["benchmark_sha256"]:
             continue
-        for key, label in NAMES.items():
+        for key, label in shown(m["results"]).items():
+            if key not in old["results"] or (key.startswith("en_") and old.get("benchmark_en_sha256") != m["benchmark_en_sha256"]):
+                continue
             a, b = old["results"][key]["exact"], m["results"][key]["exact"]
             rows.append(f"| {old['name']} | {label} | {percent(a)} | {percent(b)} | {100 * (b - a):+.1f} |".replace(".", ","))
             if b < a - 0.03:
@@ -75,6 +86,7 @@ def write(m, version, run):
     c, t, r = m["config"], m["training"], m["results"]
     seconds, (choice, why) = sum(s["seconds"] for s in t["sessions"]), decision(r)
     rows, alerts = compare(m)
+    names = shown(r)
     lines = [f"# Expérience {name} : {c['title']}", "",
         "Rapport généré par `models/training/report.py` à partir des mesures de "
         f"[`metrics/{name}.json`](metrics/{name}.json). Les commentaires humains sont dans [l'analyse des erreurs](../reports/ERROR_ANALYSIS.md).", "",
@@ -91,19 +103,19 @@ def write(m, version, run):
         f"| Meilleur checkpoint | pas {m['best_step']} |", f"| SHA-256 du modèle | `{m['model']['sha256']}` |",
         f"| Taille du fichier | {m['model']['bytes'] / 1e6:.1f} Mo, non quantifié |".replace(".", ","), "",
         "## Résultats", "", "| Jeu | Phrases | Exact | Sans défaut détecté | Utile | Utile, copie seule |", "|---|---|---|---|---|---|"]
-    lines += [f"| {label} | {r[k]['examples']} | {percent(r[k]['exact'])} | {percent(r[k]['no_problem_detected'])} | {percent(r[k]['useful'])} | {percent(m['copy_baseline'][k]['useful'])} |" for k, label in NAMES.items()]
+    lines += [f"| {label} | {r[k]['examples']} | {percent(r[k]['exact'])} | {percent(r[k]['no_problem_detected'])} | {percent(r[k]['useful'])} | {percent(m['copy_baseline'][k]['useful'])} |" for k, label in names.items()]
     w = r["reel_scellee"]["words_per_sentence"]
     lines += ["", f"Longueur moyenne des phrases sur la partie scellée : {w['source']:.1f} mots avant, {w['output']:.1f} après.".replace(".", ",", 2), "",
         f"Temps par phrase sur un cœur de cette machine : {m['latency_ms_one_thread']['median']:.0f} ms (médiane), {m['latency_ms_one_thread']['max']:.0f} ms (maximum). Ce n'est pas une mesure Android.", "",
         "**Limites de ces mesures :** le contrôle automatique repère des mots ajoutés, oubliés, des nombres, des négations et certains rôles inversés. Il ne juge ni la grammaire ni le sens. **Aucune évaluation humaine n'a encore été faite.** Chaque partie réelle ne compte que quelques dizaines de phrases : un écart de quelques points n'est pas significatif.", "",
-        "## Réponses exactes par phénomène", "", "| Phénomène | " + " | ".join(NAMES.values()) + " |", "|---|---|---|---|---|"]
-    for f in sorted({f for k in NAMES for f in r[k]["families"]}):
-        cells = [r[k]["families"].get(f) for k in NAMES]
+        "## Réponses exactes par phénomène", "", "| Phénomène | " + " | ".join(names.values()) + " |", "|---" * (len(names) + 1) + "|"]
+    for f in sorted({f for k in names for f in r[k]["families"]}):
+        cells = [r[k]["families"].get(f) for k in names]
         lines.append(f"| {f} | " + " | ".join(f"{x['exact']}/{x['examples']}" if x else "—" for x in cells) + " |")
     lines += ["", "## Défauts détectés", "", "| Jeu | Défauts | Différents de la référence sans défaut détecté |", "|---|---|---|"]
-    lines += [f"| {label} | {', '.join(f'{p} : {n}' for p, n in r[k]['problems'].items()) or 'aucun'} | {r[k]['undetected_differences']} |" for k, label in NAMES.items()]
+    lines += [f"| {label} | {', '.join(f'{p} : {n}' for p, n in r[k]['problems'].items()) or 'aucun'} | {r[k]['undetected_differences']} |" for k, label in names.items()]
     lines += ["", "## Phrases réelles, partie analysée", "", "Les sorties de la partie scellée ne sont pas publiées.", "", "| Consigne | Source | Sortie du modèle | Référence | Défauts |", "|---|---|---|---|---|"]
-    lines += [f"| {d['instruction']} | {d['input']} | {'✅ ' if d['exact'] else ''}{d['output'].replace('|', ' ')} | {'identique' if d['exact'] else d['expected']} | {', '.join(d['problems']) or '—'} |" for d in m["samples"]["reel_analyse"]]
+    lines += [f"| {d['instruction']} | {d['input']} | {'✅ ' if d['exact'] else ''}{d['output'].replace('|', ' ')} | {'identique' if d['exact'] else d['expected']} | {', '.join(d['problems']) or '—'} |" for k in ("reel_analyse", "en_reel_analyse") for d in m["samples"].get(k, [])]
     lines += ["", "## Courbe d'entraînement", "", "| Pas | Perte | Perte de validation | Exact en validation |", "|---|---|---|---|"]
     lines += [f"| {x['step']} | {x['loss']} | {x['validation_loss']} | {percent(x['validation_exact'])} |" for x in t["log"]]
     lines += ["", "## Comparaison avec les expériences précédentes", ""]
@@ -118,10 +130,13 @@ def write(m, version, run):
     add_row("experiments/EXPERIMENTS_INDEX.md", [link, date, c["title"], f"{t['parameters']:,}".replace(",", " "), e("mots_inedits", "exact"), e("reel_scellee", "exact"), choice])
     add_row("reports/TRAINING_HISTORY.md", [name, date, len(t["sessions"]), t["steps"], f"{seconds / 60:.1f} min".replace(".", ","), f"{m['machine']['cpus']} cœurs, sans GPU" if not m["machine"]["gpu"] else "GPU", f"`{m['model']['sha256']}`"])
     add_row("reports/TEST_HISTORY.md", [date, f"Évaluation de l'expérience {name}", choice, f"[rapport](../experiments/EXPERIMENT_{name}.md), {run}"])
-    if not (DOCS / "reports/MODEL_COMPARISON.md").exists():
-        b = m["copy_baseline"]
-        add_row("reports/MODEL_COMPARISON.md", ["Copie", *(percent(b[k][x]) for k, x in COLUMNS)])
-    add_row("reports/MODEL_COMPARISON.md", [f"[{name}](../experiments/EXPERIMENT_{name}.md)", *(e(k, x) for k, x in COLUMNS)])
+    for before, table in (("", "reports/MODEL_COMPARISON.md"), ("en_", "reports/MODEL_COMPARISON_EN.md")):
+        if f"{before}mots_inedits" not in r:
+            continue
+        if not (DOCS / table).exists():
+            b = m["copy_baseline"]
+            add_row(table, ["Copie", *(percent(b[before + k][x]) for k, x in COLUMNS)])
+        add_row(table, [f"[{name}](../experiments/EXPERIMENT_{name}.md)", *(e(before + k, x) for k, x in COLUMNS)])
     return name
 
 

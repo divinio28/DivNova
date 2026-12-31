@@ -22,7 +22,9 @@ La vision : faire d'un PDF un véritable environnement d'apprentissage, avec ses
 | QCM, vrai ou faux, textes à compléter, associations, page à l'appui | Terminé et testé sur émulateur ; essayé sur un téléphone, qui a révélé un défaut corrigé depuis |
 | Leçons par étapes, lecteur avec surlignage, renommage | Implémenté, essais sur téléphone incomplets |
 | Diagrammes de classes UML : générer, vérifier, dessiner, corriger | Expérimental : moteur testé, **pas encore dans l'application** |
-| Petit modèle de reformulation du français | Expérimental : entraîné dans le cloud, **pas dans l'application** |
+| Français et anglais : interface au choix, et cours analysé dans sa propre langue | Implémenté, tests incomplets |
+| Expliquer un cours dans une autre langue que la sienne | Planifié |
+| Petit modèle de reformulation, français et anglais | Expérimental : entraîné dans le cloud, **pas dans l'application** |
 | Autres diagrammes UML, graphiques, images des PDF, exercices visuels | Planifié : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
 | Calcul et équations, DOCX, OCR | Planifié |
 
@@ -68,7 +70,7 @@ L'entraînement se fait dans le cloud, sans frais, avec des données écrites po
 
 ### Contribuer
 
-[Contribuer](CONTRIBUTING.md) · [Feuille de route](docs/ROADMAP.md) · [Interface Kotlin](docs/API.md) · [Sécurité](SECURITY.md)
+[Contribuer](CONTRIBUTING.md#français) · [Feuille de route](docs/ROADMAP.md) · [Interface Kotlin](docs/API.md) · [Sécurité](SECURITY.md)
 
 ## English
 
@@ -86,7 +88,9 @@ The vision: make a PDF a real learning environment, with its text, but also its 
 | Multiple choice, true or false, fill in the blanks, matching, with page references | Done and tested on emulators; a phone trial revealed a defect, fixed since |
 | Step-by-step lessons, reader with highlighting, renaming | Implemented, phone testing incomplete |
 | UML class diagrams: generate, validate, draw, correct | Experimental: tested engine, **not in the app yet** |
-| Small French rewording model | Experimental: trained in the cloud, **not in the app** |
+| French and English: choice of interface, each course analysed in its own language | Implemented, testing incomplete |
+| Explaining a course in a language other than its own | Planned |
+| Small rewording model, French and English | Experimental: trained in the cloud, **not in the app** |
 | Other UML diagrams, charts, PDF pictures, visual exercises | Planned: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
 | Calculation and equations, DOCX, OCR | Planned |
 
@@ -98,11 +102,11 @@ The vision: make a PDF a real learning environment, with its text, but also its 
 - Exercises come mostly from definitions: a booklet of problems gives few of them, or none.
 - Search compares words and does not know synonyms.
 
-Full list and test results, failures included: [docs/TESTING.md](docs/TESTING.md) (French).
+Full list and test results, failures included: [docs/TESTING.md](docs/TESTING.md). The technical documents are in French; their translation has started with the contribution guide.
 
 ### Architecture
 
-Kotlin and Jetpack Compose for the screens, Rust for all the analysis, UniFFI in between. Nothing is sent: the app does not even declare the Internet permission.
+Kotlin and Jetpack Compose for the screens, Rust for all the analysis, UniFFI in between. Nothing is sent: the app does not even declare the Internet permission. [Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/PRIVACY.md)
 
 ### Build
 
@@ -128,11 +132,11 @@ The APK is in `android/app/build/outputs/apk/debug`. To use it: import a PDF, op
 
 ### Model and training
 
-Training runs in the cloud, free of charge, on data written for the project. No user PDF is used. Every experiment has its report, successful or not: [index](docs/experiments/EXPERIMENTS_INDEX.md) · [model](docs/MODEL.md) · [training](docs/TRAINING.md) (French).
+Training runs in the cloud, free of charge, on data written for the project. No user PDF is used. Every experiment has its report, successful or not: [index](docs/experiments/EXPERIMENTS_INDEX.md) · [model](docs/MODEL.md) · [training](docs/TRAINING.md) · [dataset](models/datasets/README.md)
 
 ### Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md).
+[Contributing](CONTRIBUTING.md#english) · [Roadmap](docs/ROADMAP.md) · [Kotlin interface](docs/API.md) · [Security](SECURITY.md)
 
 ## Licence
 

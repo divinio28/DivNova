@@ -5,6 +5,7 @@ use diagram_engine::{
     Difference, Highlights, LayoutError, Multiplicity, Operation, Parameter, Problem, Relation, RelationKind, Scene,
     Visibility,
 };
+use text_engine::Language;
 use RelationKind::*;
 
 fn class(name: &str, kind: ClassKind, attributes: &[(&str, &str)], operations: &[&str]) -> Class {
@@ -396,18 +397,39 @@ fn planted_mistakes_are_always_found_and_shown() {
 }
 
 #[test]
-fn the_statement_names_everything_that_is_corrected() {
+fn the_statement_names_everything_that_is_corrected_in_both_languages() {
     let diagram = shop();
-    let text = statement(&diagram).join("\n");
-    for c in &diagram.classes {
-        assert!(text.contains(&c.name));
-        assert!(
-            c.attributes.iter().all(|a| text.contains(&a.name)) && c.operations.iter().all(|o| text.contains(&o.name))
-        );
+    let expected = [
+        (
+            Language::French,
+            [
+                "Commande est composée de LigneCommande",
+                "Une instance de Commande est liée à au moins une instance de LigneCommande.",
+                "Une instance de LigneCommande est liée à exactement une instance de Commande.",
+            ],
+        ),
+        (
+            Language::English,
+            [
+                "Commande is composed of LigneCommande",
+                "An instance of Commande is linked to at least 1 instance of LigneCommande.",
+                "An instance of LigneCommande is linked to exactly 1 instance of Commande.",
+            ],
+        ),
+    ];
+    for (language, sentences) in expected {
+        let lines = statement(&diagram, language);
+        assert_eq!(lines.len(), diagram.classes.len() + diagram.relations.len());
+        let text = lines.join("\n");
+        for c in &diagram.classes {
+            assert!(text.contains(&c.name));
+            let (attributes, operations) = (&c.attributes, &c.operations);
+            assert!(
+                attributes.iter().all(|a| text.contains(&a.name)) && operations.iter().all(|o| text.contains(&o.name))
+            );
+        }
+        assert!(sentences.iter().all(|s| text.contains(s)), "{text}");
     }
-    assert!(text.contains("Commande est composée de LigneCommande"));
-    assert!(text.contains("Une instance de Commande est liée à au moins une instance de LigneCommande."));
-    assert!(text.contains("Une instance de LigneCommande est liée à exactement une instance de Commande."));
 }
 
 #[test]

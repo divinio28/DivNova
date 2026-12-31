@@ -2,6 +2,7 @@
 import random
 import shutil
 import unittest
+from collections import Counter
 
 import torch
 
@@ -12,11 +13,22 @@ from model import Codec, Reformulator, generate
 
 class Checks(unittest.TestCase):
     def test_references_of_the_benchmark_pass(self):
-        rows = read_jsonl(ROOT / "benchmarks" / "fr_reformulation_v1.jsonl")
-        for r in rows:
-            for reference in r["references"]:
-                self.assertEqual(check(r["input"], reference, r["instruction"]), [], reference)
-                self.assertEqual(detokenize(tokenize(reference)), reference)
+        for code in ("fr", "en"):
+            for r in read_jsonl(ROOT / "benchmarks" / f"{code}_reformulation_v1.jsonl"):
+                for reference in r["references"]:
+                    self.assertEqual(check(r["input"], reference, r["instruction"], code), [], reference)
+                    self.assertEqual(detokenize(tokenize(reference), code), reference)
+
+    def test_both_benchmarks_have_the_same_balance(self):
+        count = lambda code: Counter((r["phenomenon"], r["part"]) for r in read_jsonl(ROOT / "benchmarks" / f"{code}_reformulation_v1.jsonl"))
+        self.assertEqual(count("fr"), count("en"))
+
+    def test_unfaithful_english_sentences_are_caught(self):
+        source = "Light is absorbed by chlorophyll."
+        self.assertIn("rôles inversés", check(source, "Light absorbs chlorophyll.", "simple", "en"))
+        self.assertIn("ajout", check(source, "Chlorophyll absorbs green light.", "simple", "en"))
+        self.assertIn("négation", check("Viruses are not cells.", "Viruses are cells.", "simple", "en"))
+        self.assertIn("nombre", check("A right angle measures 90 degrees.", "A right angle measures 80 degrees.", "simple", "en"))
 
     def test_unfaithful_sentences_are_caught(self):
         source = "La lumière est absorbée par la chlorophylle."

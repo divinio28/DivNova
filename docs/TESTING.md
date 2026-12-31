@@ -62,6 +62,7 @@ Bonnes réponses, corrections, résultat et numéros de page affichés. Un dicti
 
 | Date | Échec | Suite |
 |---|---|---|
+| 31 décembre 2026 | Expérience 001 : pas mieux que recopier la source sur les phrases réelles scellées | [Analyse](reports/ERROR_ANALYSIS.md), puis 002 |
 | 31 décembre 2026 | Test Android 14 `aLearnerUnderstandsAndPractises`, [exécution 52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042) : l'écran était construit hors du fil principal quand les préférences arrivaient d'un fil du disque | Défaut intermittent, corrigé dans `MainActivity` |
 
 Les campagnes sur le modèle sont dans [reports/TEST_HISTORY.md](reports/TEST_HISTORY.md).

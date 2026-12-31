@@ -6,6 +6,7 @@ on:
     branches-ignore: [main]
     paths-ignore: ["docs/**", "models/**", "**.md", ".github/workflows/model.yml"]
   pull_request:
+    paths-ignore: ["docs/**", "models/**", "**.md", ".github/workflows/model.yml"]
   workflow_dispatch:
     inputs:
       keep_debug_apk:

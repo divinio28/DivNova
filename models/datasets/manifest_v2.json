@@ -1,0 +1,126 @@
+{
+  "version": "v2",
+  "seed": 20261231,
+  "files": {
+    "train": {
+      "examples": 48000,
+      "sha256": "bfafafce60e1605eb661bc394560df56ae9558b775bd9e8aa70c2078a5557194",
+      "families": {
+        "but": 4504,
+        "cause": 4580,
+        "definition": 7005,
+        "enumeration": 4523,
+        "incise": 6843,
+        "opposition": 4459,
+        "passif": 9139,
+        "retenue": 2380,
+        "sequence": 4567
+      },
+      "languages": {
+        "en": 24000,
+        "fr": 24000
+      }
+    },
+    "validation": {
+      "examples": 2000,
+      "sha256": "b0b431100ab0c1dd13fd506ad5b6df7e312c366c97d2aac3981752abe6bf149e",
+      "families": {
+        "but": 204,
+        "cause": 175,
+        "definition": 282,
+        "enumeration": 184,
+        "incise": 276,
+        "opposition": 204,
+        "passif": 406,
+        "retenue": 68,
+        "sequence": 201
+      },
+      "languages": {
+        "en": 1000,
+        "fr": 1000
+      }
+    },
+    "test_mots_inedits": {
+      "examples": 1000,
+      "sha256": "e20e58102e349781aa2601e6a6bcb09845b117abcb40312a19b54b47ad6c6918",
+      "families": {
+        "but": 102,
+        "cause": 95,
+        "definition": 145,
+        "enumeration": 93,
+        "incise": 153,
+        "opposition": 85,
+        "passif": 167,
+        "retenue": 51,
+        "sequence": 109
+      },
+      "languages": {
+        "fr": 1000
+      }
+    },
+    "test_en_mots_inedits": {
+      "examples": 1000,
+      "sha256": "30c4d468d16f9a83981e086f06127d54b8b1333462b158b9d88d1d9ea66f54fc",
+      "families": {
+        "but": 85,
+        "cause": 107,
+        "definition": 143,
+        "enumeration": 93,
+        "incise": 159,
+        "opposition": 108,
+        "passif": 176,
+        "retenue": 47,
+        "sequence": 82
+      },
+      "languages": {
+        "en": 1000
+      }
+    },
+    "test_gabarits_inedits": {
+      "examples": 1000,
+      "sha256": "2b408073a0feb01dd3546e78436c7db546b77815c7894a770e871d0f77131502",
+      "families": {
+        "but": 90,
+        "cause": 100,
+        "definition": 141,
+        "enumeration": 99,
+        "incise": 146,
+        "opposition": 100,
+        "passif": 212,
+        "sequence": 112
+      },
+      "languages": {
+        "fr": 1000
+      }
+    },
+    "test_en_gabarits_inedits": {
+      "examples": 1000,
+      "sha256": "03727e66266710e0a1def165e529f1fa35ebfc944e09b9bbe5ce58685e1e82db",
+      "families": {
+        "but": 97,
+        "cause": 102,
+        "definition": 151,
+        "enumeration": 104,
+        "incise": 133,
+        "opposition": 84,
+        "passif": 217,
+        "sequence": 112
+      },
+      "languages": {
+        "en": 1000
+      }
+    }
+  },
+  "nouns": {
+    "train": 293,
+    "validation": 59,
+    "test": 87
+  },
+  "verbs": 150,
+  "english_nouns": {
+    "train": 147,
+    "validation": 36,
+    "test": 49
+  },
+  "english_verbs": 130
+}

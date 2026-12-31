@@ -8,13 +8,13 @@ Reformuler une phrase du cours sans en changer le sens : la simplifier, la résu
 
 ## Architecture
 
-Transformer encodeur-décodeur de 2 + 2 couches, dimension 192, 6 têtes, 2,6 millions de paramètres. À chaque mot, il choisit entre son vocabulaire (2 410 mots) et la **copie** d'un mot de la source. Code : [`models/training/model.py`](../models/training/model.py). Choix expliqué dans l'[étude](research/MODEL_RESEARCH.md).
+Transformer encodeur-décodeur de 2 + 2 couches, dimension 192, 6 têtes, 2,6 millions de paramètres. À chaque mot, il choisit entre son vocabulaire (2 410 mots pour le français) et la **copie** d'un mot de la source. Code : [`models/training/model.py`](../models/training/model.py). Choix expliqué dans l'[étude](research/MODEL_RESEARCH.md).
 
 ## Limites
 
 - Il apprend des **formes**. Il ne connaît aucun cours : ni analogie, ni exemple nouveau, ni explication.
 - Il ne sait pas conjuguer un verbe absent de son vocabulaire.
-- Français seulement, phrases isolées, tournures proches de celles du dataset.
+- Phrases isolées, tournures proches de celles du dataset. Les expériences 001 et 002 ne connaissent que le français ; 003 est bilingue. Un score dans une langue ne dit rien de l'autre.
 - Il peut remplacer un mot par un autre et produire une phrase fausse qui semble correcte. Il ne doit jamais être montré sans contrôle.
 - Le contrôle actuel ne vérifie pas la grammaire.
 

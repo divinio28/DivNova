@@ -15,4 +15,22 @@
 | 9. Optimisation et sécurité | 🟡 | ✅ fichiers abîmés, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
 | 10. Publication | ⬜ | Signature et APK, sur autorisation uniquement |
 
+## Français et anglais
+
+Exigence permanente : chaque fonction, chaque test et chaque modèle vaut dans les deux langues, et les résultats sont donnés **séparément**.
+
+| Langue | État |
+|---|---|
+| De l'interface | ✅ français ou anglais, au choix dans les réglages |
+| Du document | 🧪 reconnue automatiquement ; un cours anglais s'analyse avec une interface en français, et l'inverse |
+| De la réponse pédagogique | ⬜ aujourd'hui, DivCore cite le cours, donc répond dans sa langue. Expliquer un cours anglais en français demande une traduction : il faudra un modèle plus capable, et montrer la phrase d'origine à côté |
+
+| Domaine | Français | Anglais |
+|---|---|---|
+| Définitions, exercices et leçons tirés du texte | ✅ | ✅ |
+| Énoncés des diagrammes de classes | 🔬 | 🔬 |
+| Dataset et benchmark de reformulation | 🔬 v1 et v2 | 🔬 v2 |
+| Réponse quand le cours ne contient pas l'information | ✅ mots absents signalés | ✅ mots absents signalés |
+| Documentation | ✅ | 🟡 README et guide de contribution |
+
 **Prochaines étapes :** exercices sur les diagrammes de classes dans l'application, puis les autres diagrammes UML et les graphiques. Le moteur mathématique (7) commence après validation.

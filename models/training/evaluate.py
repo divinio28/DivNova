@@ -9,14 +9,9 @@ from collections import Counter
 
 import torch
 
-from common import ROOT, check, detokenize, read_jsonl, sentence_length, sha256, tokenize
+from common import ROOT, check, detokenize, language, prompt, read_jsonl, sentence_length, sha256
 from model import Codec, Reformulator, generate
-from train import DATA
-
-SETS = {
-    "mots_inedits": DATA / "test_mots_inedits.jsonl",
-    "gabarits_inedits": DATA / "test_gabarits_inedits.jsonl",
-}
+from train import data_folder
 
 
 def load(experiment):
@@ -29,8 +24,8 @@ def load(experiment):
 def answers(model, codec, rows, batch=50):
     out = []
     for i in range(0, len(rows), batch):
-        part = [[f"<{r['instruction']}>", *tokenize(r["input"])] for r in rows[i : i + batch]]
-        out += [detokenize(t) for t in generate(model, codec, part, 120)]
+        part = rows[i : i + batch]
+        out += [detokenize(t, language(r)) for t, r in zip(generate(model, codec, [prompt(r) for r in part], 120), part)]
     return out
 
 
@@ -38,7 +33,7 @@ def score(rows, outputs):
     details = []
     for r, o in zip(rows, outputs):
         references = r.get("references") or [r["output"]]
-        problems, exact = check(r["input"], o, r["instruction"]), o in references
+        problems, exact = check(r["input"], o, r["instruction"], language(r)), o in references
         keep = r["input"] in references  # la phrase est déjà simple
         details.append({"input": r["input"], "instruction": r["instruction"], "output": o, "expected": references[0],
                         "family": r.get("phenomenon") or r["family"], "exact": exact, "problems": problems,
@@ -69,18 +64,24 @@ def main():
     args = args.parse_args()
     torch.set_num_threads(os.cpu_count())
     model, codec, state = load(args.experiment)
-    bench_path = ROOT / "benchmarks" / "fr_reformulation_v1.jsonl"
-    bench = read_jsonl(bench_path)
-    sets = {k: read_jsonl(p) for k, p in SETS.items()}
-    sets |= {f"reel_{part}": [r for r in bench if r["part"] == part] for part in ("analyse", "scellee")}
+    data = data_folder(state["config"])
+    paths = {"fr": ROOT / "benchmarks" / "fr_reformulation_v1.jsonl", "en": ROOT / "benchmarks" / "en_reformulation_v1.jsonl"}
+    sets, bench = {}, []
+    for code, before, name in (("fr", "", "test_"), ("en", "en_", "test_en_")):
+        if not (data / f"{name}mots_inedits.jsonl").exists():
+            continue  # modèle entraîné sans cette langue
+        real = read_jsonl(paths[code])
+        bench += real
+        sets |= {f"{before}{kind}_inedits": read_jsonl(data / f"{name}{kind}_inedits.jsonl") for kind in ("mots", "gabarits")}
+        sets |= {f"{before}reel_{part}": [r for r in real if r["part"] == part] for part in ("analyse", "scellee")}
     results, baseline, samples = {}, {}, {}
     for name, rows in sets.items():
         results[name], details = score(rows, answers(model, codec, rows))
         baseline[name] = score(rows, [r["input"] for r in rows])[0]
-        if name == "reel_scellee":
+        if name.endswith("reel_scellee"):
             continue  # les sorties de cette partie ne sont pas publiées, pour qu'elle reste une mesure honnête
         wrong = [d for d in details if not d["exact"]]
-        samples[name] = details if name == "reel_analyse" else {"réussites": [d for d in details if d["exact"]][:5], "erreurs": wrong[:20]}
+        samples[name] = details if name.endswith("reel_analyse") else {"réussites": [d for d in details if d["exact"]][:5], "erreurs": wrong[:20]}
     torch.set_num_threads(1)
     times = []
     for r in bench:
@@ -92,8 +93,9 @@ def main():
         "experiment": args.experiment,
         "config": state["config"],
         "best_step": state["step"],
-        "dataset": {"version": DATA.name, "train_sha256": state["dataset"], "sizes": {p.stem: len(read_jsonl(p)) for p in sorted(DATA.glob("*.jsonl"))}},
-        "benchmark_sha256": sha256(bench_path),
+        "dataset": {"version": data.name, "train_sha256": state["dataset"], "sizes": {p.stem: len(read_jsonl(p)) for p in sorted(data.glob("*.jsonl"))}},
+        "benchmark_sha256": sha256(paths["fr"]),
+        "benchmark_en_sha256": sha256(paths["en"]),
         "training": json.loads((folder / "training.json").read_text(encoding="utf-8")),
         "model": {"sha256": sha256(folder / "best.pt"), "bytes": (folder / "best.pt").stat().st_size},
         "latency_ms_one_thread": {"median": sorted(times)[len(times) // 2], "max": max(times)},

@@ -11,6 +11,8 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Les préférences sont lues sur le fil principal. Un test Android 14 échouait parfois avec « addObserver must be called on the main thread » (exécution [52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042)).
 
 **Ajouté**
+- Anglais : dataset v2, benchmark figé de 50 phrases, résultats mesurés séparément, énoncés des diagrammes de classes, guide de contribution.
+- Expérience 002 : obliger le modèle à copier les mots du cours.
 - Moteur de diagrammes de classes UML en Rust : structure, contrôle, dessin SVG, comparaison avec une réponse, erreur introduite exprès. Pas encore relié à l'application.
 - Dataset de reformulation v1, benchmark figé, entraînement reprenable, évaluation et rapports automatiques.
 - Workflow « Modèle » sur les machines gratuites de GitHub Actions.

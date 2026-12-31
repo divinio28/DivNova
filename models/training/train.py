@@ -9,11 +9,13 @@ from collections import Counter
 
 import torch
 
-from common import ROOT, STYLES, content, read_jsonl, sha256, tokenize
-from generate import VERSION
+from common import ROOT, STYLES, content, prompt, read_jsonl, sha256, tokenize
 from model import BOS, EOS, SPECIAL, UNK, Codec, Reformulator, generate, known, pad
 
-DATA = ROOT / "datasets" / "generated" / VERSION
+
+
+def data_folder(config):
+    return ROOT / "datasets" / "generated" / config.get("dataset", "v1")
 
 
 def load_config(name):
@@ -21,7 +23,7 @@ def load_config(name):
 
 
 def encode_rows(rows):
-    return [([f"<{r['instruction']}>", *tokenize(r["input"])], tokenize(r["output"])) for r in rows]
+    return [(prompt(r), tokenize(r["output"])) for r in rows]
 
 
 def build_vocab(pairs):
@@ -31,7 +33,8 @@ def build_vocab(pairs):
 
 def hide_words(src, tgt, rate, rng):
     """Remplace des mots présents des deux côtés par des mots inconnus : le modèle doit les copier au lieu de les réciter."""
-    shared = sorted(set(tgt) & {t for t in src if t[0].isalpha() and content([t])})
+    code = "en" if src[0].startswith("<en:") else "fr"
+    shared = sorted(set(tgt) & {t for t in src if t[0].isalpha() and content([t], code)})
     names = {w: f"\0{i}" for i, w in enumerate(shared) if rng.random() < rate}
     return [names.get(t, t) for t in src], [names.get(t, t) for t in tgt]
 
@@ -78,17 +81,18 @@ def main(argv=None):
     torch.set_num_threads(os.cpu_count())
     torch.manual_seed(config["seed"])
 
-    train, valid = (encode_rows(read_jsonl(DATA / f"{n}.jsonl")) for n in ("train", "validation"))
+    data = data_folder(config)
+    train, valid = (encode_rows(read_jsonl(data / f"{n}.jsonl")) for n in ("train", "validation"))
     vocab = build_vocab(train)
     codec, model = Codec(vocab), Reformulator(len(vocab), **config["model"])
     optimizer = torch.optim.AdamW(model.parameters(), hyper["learning_rate"], betas=(0.9, 0.98), weight_decay=0.01)
     steps, warmup, size = hyper["steps"], hyper["warmup"], hyper["batch"]
     per_epoch, last = len(train) // size, folder / "last.pt"
     step, best, log, sessions = 0, -1.0, [], []
-    data = sha256(DATA / "train.jsonl")
+    digest = sha256(data / "train.jsonl")
     if last.exists():
         state = torch.load(last, weights_only=True)
-        if state["dataset"] != data or state["config"] != config:
+        if state["dataset"] != digest or state["config"] != config:
             raise SystemExit("Le checkpoint vient d'une autre configuration ou d'un autre dataset.")
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
@@ -101,7 +105,7 @@ def main(argv=None):
     def checkpoint():
         session = {"from": begin, "to": step, "seconds": round(time.time() - started, 1), "cpus": os.cpu_count()}
         save(last, {"model": model.state_dict(), "optimizer": optimizer.state_dict(), "rng": torch.get_rng_state(), "step": step,
-                    "best": best, "log": log, "sessions": sessions + [session], "config": config, "dataset": data})
+                    "best": best, "log": log, "sessions": sessions + [session], "config": config, "dataset": digest})
         return sessions + [session]
 
     while step < steps:
@@ -131,7 +135,7 @@ def main(argv=None):
             print(json.dumps(log[-1]), flush=True)
             if exact - valid_loss / 100 > best:
                 best = exact - valid_loss / 100
-                save(folder / "best.pt", {"model": model.state_dict(), "vocab": vocab, "config": config, "step": step, "dataset": data})
+                save(folder / "best.pt", {"model": model.state_dict(), "vocab": vocab, "config": config, "step": step, "dataset": digest})
             checkpoint()
         if stop and step < steps:
             checkpoint()

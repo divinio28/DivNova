@@ -5,6 +5,7 @@ use diagram_engine::{
 };
 use diagram_engine::{Attribute, Operation, Visibility};
 use std::path::PathBuf;
+use text_engine::Language;
 
 fn main() -> std::io::Result<()> {
     let folder = PathBuf::from(std::env::args().nth(1).unwrap_or_else(|| ".".into()));
@@ -65,7 +66,10 @@ fn main() -> std::io::Result<()> {
             link(RelationKind::Association, "Vendeur", "Vendeur", "0..1", "*", "encadre"),
         ],
     };
-    println!("{}\n\n{}", statement(&diagram).join("\n"), mermaid(&diagram));
+    for language in [Language::French, Language::English] {
+        println!("{}\n", statement(&diagram, language).join("\n"));
+    }
+    println!("{}", mermaid(&diagram));
     let scene = layout(&diagram).expect("a valid diagram");
     std::fs::write(folder.join("class-diagram.svg"), scene.to_svg(&Highlights::default()))?;
     let altered = introduce_mistake(&diagram, 3).expect("a mistake to plant");
