@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Cuts open courses into extracts of about 400 words, half for tuning and half for testing.
+
+    python3 extract.py CLONES OUTPUT
+
+CLONES holds one clone per repository of sources.tsv, named owner_repository. A file never
+gives extracts to both halves. Files are read as text: nothing they contain is executed.
+"""
+import hashlib
+import html
+import re
+import sys
+from pathlib import Path
+
+WORDS, PER_HALF, PER_FILE = 400, 12, 3
+COMMON = {"fr": set("le la les des est une dans que qui pour sur avec sont par du au".split()),
+          "en": set("the of and is that for with are by this from which as was be to".split())}
+
+
+def prose(path):
+    text = path.read_text(encoding="utf-8", errors="replace")
+    kind = path.suffix
+    if kind in {".html", ".cnxml"}:
+        text = re.sub(r"(?is)<(script|style|metadata|nav|head)\b.*?</\1>|<!--.*?-->", " ", text)
+        text = re.sub(r"(?i)</?(p|para|li|item|div|h\d|title|br|tr|section|note)\b[^>]*>", "\n", text)
+        text = html.unescape(re.sub(r"(?s)<[^>]+>", " ", text))
+    elif kind == ".tex":
+        text = text.split(r"\begin{document}")[-1]
+        text = re.sub(r"(?m)(?<!\\)%.*$", "", text)
+        text = re.sub(r"\$\$.*?\$\$|\$[^$]*\$|\\\[.*?\\\]|\\begin\{(align\*?|equation\*?|tikzpicture)\}.*?\\end\{\1\}", " ", text, flags=re.S)
+        text = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?|[{}~\\]", " ", text)
+    else:
+        text = re.sub(r"(?s)^---\n.*?\n---\n|```.*?```|^----\n.*?^----\n", " ", text, flags=re.M)
+        text = re.sub(r"!\[[^\]]*\]\([^)]*\)|https?://\S+", " ", text)
+        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    lines = [re.sub(r"\s+", " ", line).strip(" #*>|-_=") for line in text.splitlines()]
+    return [line for line in lines if len(line.split()) >= 4 and sum(c.isalpha() for c in line) > 0.6 * len(line)]
+
+
+def main():
+    clones, output = Path(sys.argv[1]), Path(sys.argv[2])
+    sources = [l.split("\t") for l in (Path(__file__).parent / "sources.tsv").read_text().splitlines() if l and l[0] != "#"]
+    counts = {}
+    for subject, language, repository, _, pattern in sources:
+        root = clones / repository.replace("/", "_")
+        found = {"tuning": [], "test": []}
+        files = [p for p in root.glob(pattern) if p.is_file() and not p.is_symlink() and ".git" not in p.parts]
+        # The order depends on the name only, so it is stable and not chosen.
+        for path in sorted(files, key=lambda p: hashlib.sha256(str(p.relative_to(root)).encode()).hexdigest()):
+            extracts, current, size = [], [], 0
+            for line in prose(path):
+                current.append(line)
+                size += len(line.split())
+                if size >= WORDS:
+                    extracts.append("\n\n".join(current))
+                    current, size = [], 0
+            if not extracts and size >= 150:
+                extracts.append("\n\n".join(current))
+            words = lambda t: re.findall(r"\w+", t.lower())
+            share = lambda t, l: sum(w in COMMON[l] for w in words(t)) / max(1, len(words(t)))
+            other = "en" if language == "fr" else "fr"
+            extracts = [t for t in extracts if share(t, language) > 0.08 and share(t, language) > 2 * share(t, other)]
+            half = min(found, key=lambda h: (len(found[h]), h))
+            step = max(1, len(extracts) // PER_FILE)
+            found[half] += [(path.relative_to(root), t) for t in extracts[::step][:PER_FILE]]
+            if min(map(len, found.values())) >= PER_HALF:
+                break
+        for half, items in found.items():
+            for i, (_, text) in enumerate(items[:PER_HALF]):
+                target = output / half / language / subject
+                target.mkdir(parents=True, exist_ok=True)
+                (target / f"{repository.replace('/', '_')}-{i:02}.txt").write_text(text + "\n", encoding="utf-8")
+                counts[half, language, subject] = counts.get((half, language, subject), 0) + 1
+    for key, n in sorted(counts.items()):
+        print(*key, n)
+
+
+if __name__ == "__main__":
+    main()

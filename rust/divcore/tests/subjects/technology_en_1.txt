@@ -1,0 +1,3 @@
+Mounting a transistor
+
+The transistor works as a controlled switch. Its base is connected to the output of the microcontroller through a 1 kilo-ohm resistor. The collector feeds the motor, and a flyback diode protects the assembly when the current stops. Before soldering the components onto the printed circuit board, check the wiring diagram and the polarity of the capacitor. The sensor sends an analogue signal that the converter turns into a digital value. The actuator then reacts as the controller was programmed. The specifications give the supply voltage, the size and the lifetime of the prototype.

@@ -1,0 +1,34 @@
+# Open courses used to measure subject recognition. Texts are downloaded for the measurement only, never stored here.
+# subject	language	repository	commit	path pattern
+biology	en	openstax/osbooks-biology-bundle	b0154173	modules/**/*.cnxml
+physics-chemistry	en	openstax/osbooks-physics	56e71824	modules/**/*.cnxml
+physics-chemistry	en	openstax/osbooks-chemistry-bundle	78b742a7	modules/**/*.cnxml
+history	en	openstax/osbooks-us-history	c05b860a	modules/**/*.cnxml
+history	en	openstax/osbooks-world-history	c0dd8269	modules/**/*.cnxml
+accounting	en	openstax/osbooks-principles-accounting-bundle	2165bf64	modules/**/*.cnxml
+philosophy	en	openstax/osbooks-introduction-philosophy	a0dbb585	modules/**/*.cnxml
+law	en	openstax/osbooks-business-law	0502c9f2	modules/**/*.cnxml
+economics	en	openstax/osbooks-principles-economics-bundle	3a278d79	modules/**/*.cnxml
+economics	en	openstax/osbooks-principles-finance	e3e5135a	modules/**/*.cnxml
+mathematics	en	openstax/osbooks-prealgebra-bundle	52bb56da	modules/**/*.cnxml
+mathematics	en	openstax/osbooks-college-algebra-bundle	709c7417	modules/**/*.cnxml
+social-sciences	en	openstax/osbooks-introduction-sociology	1fb76e64	modules/**/*.cnxml
+social-sciences	en	openstax/osbooks-psychology	b4d90733	modules/**/*.cnxml
+computing	en	openstax/osbooks-introduction-python-programming	d215dd3b	modules/**/*.cnxml
+language	en	openstax/osbooks-writing-guide	7312ec11	modules/**/*.cnxml
+biology	fr	YannBouyeron/SVT-TS	b6ef6fa	**/*.md
+biology	fr	xavinsky/bac-premiere-spe-svt	19f29a0	**/*.html
+history	fr	xavinsky/prepa-histoire-geo	af356e1	**/*.txt
+physics-chemistry	fr	Physiquechimie-lycee/Physiquechimie-lycee.github.io	bf5c13d	**/*.html
+mathematics	fr	exo7math/cours-exo7	cbb04e4	**/*.tex
+mathematics	fr	Swimatum/cours-maths-terminale	cc294ff	**/*.tex
+computing	fr	progit/progit2-fr	cc9be1c	book/**/*.asc
+philosophy	fr	eyssette/cours	1a6e955	**/*.md
+philosophy	fr	harianjaniaina-sudo/Philosophie-FM	2c0f4d1	**/*.html
+law	fr	Sebls/droit-revisions-P23.5	5beeb99	**/*.md
+social-sciences	fr	YanisZedira/Seance2Sociologie	c2907e8	**/*.html
+economics	fr	txm-hub/fiche-de-r-vision-bac-ses-	c891673	**/*.html
+accounting	fr	hackody-debug/revision_seminaire_comptabilite	03884bd	**/*.html
+language	fr	mrmoreirarenato-lab/cours-francais-a1-b1	edb2105	**/*.html
+literature	fr	Joseph-Gondard/Fiches-Bac-de-Fran-ais-2027	4dbb5da	**/*.html
+literature	fr	Math321-cloud/R-sumer-	0eebef5	**/*.md

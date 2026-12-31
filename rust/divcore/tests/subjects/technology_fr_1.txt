@@ -1,0 +1,3 @@
+Le montage d'un transistor
+
+Le transistor sert d'interrupteur commandé. On relie la base à la sortie du microcontrôleur par une résistance de 1 kilo-ohm. Le collecteur alimente le moteur, et une diode de roue libre protège le montage lors de la coupure. Avant de souder les composants sur le circuit imprimé, on vérifie le schéma électronique et on contrôle la polarité du condensateur. Le capteur envoie un signal analogique que le convertisseur transforme en valeur numérique. L'actionneur réagit ensuite selon le programme de l'automate. Un cahier des charges précise la tension d'alimentation, l'encombrement et la durée de vie du prototype.

@@ -1,0 +1,3 @@
+Enregistrer une vente
+
+Une vente à crédit s'enregistre au journal. On débite le compte Clients du montant toutes taxes comprises, on crédite le compte Ventes de marchandises du montant hors taxe et le compte TVA collectée de la taxe. Les écritures sont ensuite reportées au grand livre, puis la balance vérifie que le total des débits égale celui des crédits. En fin d'exercice, le comptable calcule les dotations aux amortissements et établit le bilan et le compte de résultat. Les capitaux propres et les dettes figurent au passif. Chaque pièce comptable, facture ou relevé, est conservée.
