@@ -120,7 +120,11 @@ pâturage tracteur ~fertilité fertilisant agroécologie exploitation_agricole ~
 terre_agricole agroforesterie agro-industrie serre semences_paysannes ensilage laitier vache_laitière
 apiculture aquaculture potassium phosphore canne_à_sucre sorgho mil orge soja tallage cultures_vivrières
 ~plante monoculture polyculture érosion_du_sol humus lombric paille parasite_des_cultures arbre_fruitier
-élagage taille_des_arbres
+élagage taille_des_arbres apiculteur ruche rucher miel essaim abeille poule poulet coq poussin couvée couveuse
+poulailler basse-cour vache veau porc mouton troupeau foin luzerne trèfle avoine seigle jardinage jardinier
+~jardin potager ~légume plate-bande arrosage arroser terreau binage biner bêche bêcher bouturage marcottage
+~oignon châssis vigne vigneron treille horticole horticulteur arboriculture ensemencer sarcler ~tailler ~graine
+semences fumer_la_terre
 
 [history]
 !historien ~économie ~religion ~marchand ~commerce ~histoire ~historique ~siècle ~guerre bataille ~armée soldat
@@ -176,6 +180,7 @@ phrase_complexe connecteur_logique ~expression expression_idiomatique registre_d
 registre_soutenu ~traduis pronoms accord_du_participe proposition_relative concordance_des_temps accent_aigu
 accent_grave cédille homonyme paronyme ~oral ~nuance être_ou_avoir pluriel_des_noms ~lettre ~dictionnaire
 ~famille_de_mots compléments nature_du_mot sens_propre sens_figuré expressions ~conte ~poème ~rédiger
+barbarisme solécisme néologisme lexicographe étymologique dictionnaire_de_l'académie
 
 [literature]
 !littérature !poésie !poète !romancier ~littéraire ~roman poème poétique ~vers strophe rime alexandrin sonnet
@@ -190,7 +195,9 @@ lagarce rimbaldien abbé_prévost manon_lescaut les_fleurs_du_mal apollinaire ox
 ~poétiques ~héroïne parcours_associé bac_de_français explication_linéaire lecture_linéaire mouvement_littéraire
 vers_libre quatrain tercet chiasme allitération assonance oxymoron ~amour ~destin tragique comique
 ~résumé_du_livre antihéros protagoniste épistolaire camus proust stendhal maupassant verlaine corneille colette
-rabelais montaigne gouges la_bruyère la_fontaine ~passage ~page
+rabelais montaigne gouges la_bruyère la_fontaine ~passage ~page gautier musset vigny lamartine chateaubriand
+mallarmé barrès gide goncourt sainte-beuve prosateur versification ~critique ~lettres poèmes romanciers
+écrivains académie_française ~éditeur ~style tragédien dramatique chansonnier parnassien symboliste romancière
 
 [philosophy]
 !philosophie !philosophe !philosophique ~religion ~identité ~société ~individu ~morale ~moral éthique
@@ -232,7 +239,8 @@ plan_marketing positionnement segmentation part_de_marché business_plan entrepr
 ~numérique comptabilité_nationale vab valeur_ajoutée_brute bilan compte_de_résultat résultat_net ~trésorerie
 flux_de_trésorerie fonds_de_roulement besoin_en_fonds_de_roulement bfr capitaux_propres rentabilité_financière
 van tri_du_projet effet_de_levier valeur_actuelle_nette actualisation ~comptable ~comptabilité ~leadership
-stratégie_d'entreprise organigramme parties_prenantes
+stratégie_d'entreprise organigramme parties_prenantes ~industrie ~commerce ~chemin_de_fer industriel commercial
+~capitaux tarif_douanier
 
 [accounting]
 !comptabilité !comptable !expert-comptable ~compte débit débiter débiteur ~crédit créditer créditeur ~bilan
@@ -285,4 +293,5 @@ structure_sociale mobilité_intergénérationnelle table_de_mobilité catégorie
 réseaux_sociaux liens_sociaux ~acteur sociologie_des_organisations crozier taylor taylorisme fordisme mintzberg
 ~bureaucratie organisation_du_travail ~pouvoir engagement_politique action_collective mouvement_social
 solidarité_mécanique solidarité_organique anomie ~psychique ~enfant ~adolescent développement_cognitif vygotski
-attachement ~cerveau ~neuropsychologie ~stress
+attachement ~cerveau ~neuropsychologie ~stress foule foules ~instinct ~suggestion mentalité hypnotisme
+~enseignement ~élève ~éducateur âme_collective psychologie_collective

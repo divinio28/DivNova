@@ -85,9 +85,9 @@ cyberattack ~online agile devops blockchain erp ~user_interface open-source ~cod
 
 [technology]
 !electronics !robotics ~technology electronic transistor diode capacitor resistor printed_circuit_board
-circuit_board microcontroller arduino sensor actuator ~motor ~engine ~controller automation robot signal
+circuit_board microcontroller arduino sensor actuator ~motor engine ~controller automation robot signal
 analogue analog digital ~converter power_supply soldering ~solder wiring_diagram schematic ~component
-~specification prototype machining lathe milling ~gear pulley ~belt bearing ~cylinder ~hydraulic pneumatic
+~specification prototype machining lathe milling ~gear pulley ~belt bearing cylinder ~hydraulic pneumatic
 ~mechanical ~material ~steel alloy ~concrete ~beam ~construction ~maintenance ~fault ~assembly ~manufacturing
 ~design cad technical_drawing ~tolerance ~engineer engineering ~transmission turbine boiler ~relay
 circuit_breaker wiring amplifier oscilloscope 3d_printing inductance voltage_regulator breadboard multimeter
@@ -96,18 +96,22 @@ pcb microprocessor ~input ~output amplify rectifier inverter battery additive_ma
 ~printing ~layer thermoplastic cnc stepper servo actuators datasheet pinout oscillator ~frequency kirchhoff
 thevenin norton ammeter voltmeter series_circuit parallel_circuit rc_circuit ~circuit_diagram electronics_lab
 boolean_algebra truth_table digital_circuit karnaugh voltages current_source voltage_source resistors
-capacitors ohm analog_signal digital_signal semiconductor
+capacitors ohm analog_signal digital_signal semiconductor valve ~shaft crank piston flywheel ~screw drill chuck
+~tool grinding rivet pump hose planing milling_machine lathes boilers steam_engine machinist workshop
 
 [agriculture]
-!agriculture !agronomy !agronomist ~agricultural ~farmer ~farm farming ~crop cultivar cultivate livestock
-cattle ~sheep ~goat ~pig poultry ~soil plough ploughing plow tillage harrowing sow sowing seed seedling harvest
-yield hectare acre ~plot ~field fertiliser fertilizer manure compost ~nitrogen irrigation irrigate drainage
-paddy rice maize ~corn ~wheat cassava legume ~cereal orchard horticulture ~nursery transplant transplanting
-weeding ~weed pest pesticide herbicide insecticide fallow crop_rotation fodder pasture ~grazing tractor
-~fertility agroecology mulch ~cutting ~graft farmland agroforestry agribusiness smallholder silage dairy
-beekeeping aquaculture ~rainfed greenhouse seedbed planting ~planted ~water_table topsoil soil_erosion ~plant
+!agriculture !agronomy !agronomist !farming ~agricultural farmer farm crop cultivar cultivate livestock cattle
+~sheep ~goat ~pig poultry ~soil plough ploughing plow tillage harrowing sow sowing seed seedling harvest yield
+hectare acre ~plot ~field fertiliser fertilizer manure compost ~nitrogen irrigation irrigate drainage paddy
+rice maize corn wheat cassava legume ~cereal orchard horticulture ~nursery transplant transplanting weeding
+~weed pest pesticide herbicide insecticide fallow crop_rotation fodder pasture ~grazing tractor ~fertility
+agroecology mulch ~cutting ~graft farmland agroforestry agribusiness smallholder silage dairy beekeeping
+aquaculture ~rainfed greenhouse seedbed planting ~planted ~water_table topsoil soil_erosion ~plant
 nutrient_management ph_of_the_soil potassium phosphorus sugarcane cotton_crop sorghum millet barley soybean
-tillering crops
+tillering crops oats rye hay clover alfalfa cow calf swine hog hen chicken pullet chick brood hatching
+incubator coop poultry_house barn ~feed ration furrow subsoil loam ~lime phosphate potash guano farmyard
+gardening gardener ~garden kitchen_garden vegetable_garden pruning ~shrub ~bulb tile_drain ~ditch beehive hive
+honey beekeeper swarm acreage harrow cultivator plowing manures manuring sod germination seedsman
 
 [history]
 !historian !historiography ~economy ~migration ~labor ~trade ~law ~continent ~king ~agriculture ~history
@@ -132,19 +136,19 @@ viceroy inca aztec maya columbus great_depression progressive_era gilded_age ~re
 axis_powers treaty_of_versailles ~colonial_era
 
 [geography]
-!geography !geographer territory territorial ~region ~relief landform ~mountain ~plain plateau ~coast coastal
+!geography !geographer territory territorial ~region ~relief landform ~mountain ~plain ~plateau ~coast coastal
 ~ocean ~sea ~river ~basin ~climate tropical temperate arid rainfall monsoon ~desert forest ~population
 demography demographic ~density ~settlement ~migration migrant rural_exodus urbanisation urbanization ~urban
 ~city metropolis suburb outskirts city_centre ~rural countryside globalisation globalization ~flow ~border
 continent hemisphere latitude longitude equator ~map cartography ~scale ~legend ~planning
 sustainable_development ~north ~south ~port industrial_area ~tourism ~resource natural_hazard vulnerability
-~country island archipelago inhabitant megalopolis urban_area human_geography cultural_landscape
+~country ~island archipelago inhabitant megalopolis urban_area human_geography cultural_landscape
 demographic_transition birth_rate death_rate fertility_rate carrying_capacity refugee diaspora ~agglomeration
 central_place megacity squatter gentrification edge_city central_business_district ~nation-state supranational
 devolution gerrymandering core-periphery periphery ~developed_country developing_country less_developed gis
 remote_sensing map_projection topographic population_pyramid population_density ~agriculture ~industry
-distance_decay space-time_compression place_name toponym glacier erosion delta peninsula watershed tundra
-savanna atlas ~landscape ~capital_city
+distance_decay space-time_compression place_name toponym glacier ~erosion delta peninsula watershed tundra
+savanna atlas ~landscape ~capital_city coastal_plain ~shore ~valley
 
 [language]
 !essay !grammar !rhetoric !rhetorical_analysis ~idea conjugation ~conjugate spelling verb noun adjective adverb
@@ -171,7 +175,10 @@ personification ~imagery figure_of_speech point_of_view lyrical romanticism ~rom
 naturalism ~symbolism ~fiction short_story fable ~tale autobiography ~essay shakespeare dickens austen ~chapter
 ~book ~theme ~tone antagonist foreshadowing soliloquy iambic pentameter macbeth hamlet romeo gatsby odyssey
 novella epic_poem ~setting motif climax satire gothic epistolary ~plot_summary ~tragic villain ~narrated
-bildungsroman couplet canto
+bildungsroman couplet canto chaucer spenser milton dryden wordsworth coleridge byron keats shelley tennyson
+browning marlowe dramatist essayist ~prose ballad epic drama dramatic elizabethan ~swift versification
+blank_verse lyric lyrics man_of_letters ~pope folio quarto falstaff othello lear iago ~criticism
+literary_criticism novelists sonnets
 
 [philosophy]
 !philosophy !philosopher !philosophical ~moral morality ~ethics ~ethical metaphysics ontology epistemology
@@ -210,7 +217,8 @@ market_segment brand branding pricing advertising ~product ~promotion ~sales ret
 organizational_culture outsourcing multinational balance_sheet income_statement financial_statement
 statement_of_cash_flows net_income accounts_receivable accounts_payable cost_of_goods_sold working_capital
 equity ~cash ~corporate ~software ~accountant ~accounting team_building venture time_value_of_money
-capital_budgeting irr payback
+capital_budgeting irr payback ~capital rent commodity commodities laissez-faire wages capitalist ~land
+~population
 
 [accounting]
 !accounting !accountant !bookkeeping ~account debit ~credit balance_sheet ~asset ~liability ~depreciation
@@ -247,7 +255,8 @@ federal_trade_commission state_law federal_law enforce ~enforcement ~proceeding 
 burden_of_proof torts trade_secret infringement patentee ~invention inventor fair_use license_agreement ~author
 copyrighted trade_dress uspto habeas_corpus justiciable specific_performance offer_and_acceptance indemnity
 bailment pledge minor_contract indian_contract_act writ high_court fundamental_rights intellectual_property
-patents ~patent_office
+patents ~patent_office belligerent neutrality sovereignty extradition maritime_law promissory_note
+bill_of_exchange indorsement negotiable bailee principal_and_agent consul ~treaty
 
 [social-sciences]
 !psychotherapist !sociology !sociologist !sociological !psychology !psychologist !anthropology !anthropologist
@@ -267,4 +276,5 @@ sexual_orientation sexuality ~marginalized demographics deviant ~symptoms mental
 social_psychology social_norm self-esteem ~research ~study ~participant_observation kinship ritual shaman
 ethnographic fieldwork ~indigenous archaeology_and_anthropology ~human social_interaction social_structure
 social_group social_change developmental_stage caregiver toddler puberty aging erikson vygotsky skinner pavlov
-maslow ~amygdala ~hippocampus ~cortex ~cortical
+maslow ~amygdala ~hippocampus ~cortex ~cortical psychic instinct ~attention ~sensation ~habit stimulus
+~association_of_ideas ~imagination temperament mental_life ~consciousness socialized
