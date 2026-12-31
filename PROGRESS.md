@@ -6,7 +6,7 @@ Mis à jour le 31 décembre 2026. Historique : [CHANGELOG.md](CHANGELOG.md). Pla
 |---|---|---|
 | Lecture des PDF, DivCore, exercices tirés du texte | Terminé et testé | Vérifier sur le livret d'examens que les répliques ne deviennent plus des questions |
 | Application Android | Implémenté, tests incomplets | Finir l'essai à la main des leçons |
-| Reconnaissance de la matière | Implémentée, **objectif de 90 % pas atteint** : 88 % (fr) et 86 % (en) des cours entiers jamais vus, 69 % et 64 % des chapitres isolés | Accord du mainteneur, puis progression par matière |
+| Reconnaissance de la matière | Étape close, **objectif de 90 % pas atteint** : sur des livres et cours jamais vus, 17 entiers sur 31 (fr) et 64 sur 81 (en). Erreurs nettement réduites, doutes plus fréquents | Limites [documentées](docs/benchmarks/SUBJECT_RECOGNITION.md) |
 | Diagrammes de classes UML | Dans l'application : trois exercices, deux langues | Essai à la main, puis autres diagrammes |
 | Autres diagrammes UML, graphiques, images des PDF | Planifié | Suivre l'[étude](docs/research/VISUAL_ARCHITECTURE.md) |
 | Petit modèle de reformulation | Expérimental, **pas prêt** | Adapter un modèle ouvert sur GPU |
@@ -26,6 +26,5 @@ Mis à jour le 31 décembre 2026. Historique : [CHANGELOG.md](CHANGELOG.md). Pla
 
 ## Décisions en attente
 
-- Reconnaissance de la matière : accepter ce niveau, ou continuer à l'améliorer avant la progression ([mesures](docs/benchmarks/SUBJECT_RECOGNITION.md)).
 - Accès Kaggle et Hugging Face, à enregistrer dans les secrets du dépôt.
 - Relecture des datasets et des benchmarks par un enseignant, dans chaque langue.

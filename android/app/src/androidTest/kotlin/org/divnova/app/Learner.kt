@@ -1,0 +1,94 @@
+package org.divnova.app
+
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.core.os.LocaleListCompat
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.divnova.core.data.CourseEntity
+import org.divnova.core.design.R
+
+/** What a learner does with the application, for the tests of whole journeys. */
+class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>) {
+    val courses get() = (compose.activity.application as DivNovaApplication).container.courses
+
+    fun text(id: Int, vararg values: Any): String = compose.activity.getString(id, *values)
+
+    fun shown(matcher: SemanticsMatcher) = compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+
+    fun waitFor(matcher: SemanticsMatcher) = try {
+        compose.waitUntil(15_000) { shown(matcher) }
+    } catch (late: ComposeTimeoutException) {
+        // Says what was on the screen instead: the screenshots are not always at hand.
+        val texts = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+            .map { node -> node.config[SemanticsProperties.Text].joinToString(" / ") }
+        throw AssertionError("${matcher.description} not found; shown: $texts", late)
+    }
+
+    fun tap(matcher: SemanticsMatcher) {
+        waitFor(matcher)
+        compose.onAllNodes(matcher).onFirst().performClick()
+    }
+
+    /** Shows the application in a language, "fr" or "en". An empty tag follows the phone again. */
+    fun speak(language: String) {
+        val wanted = LocaleListCompat.forLanguageTags(language)
+        compose.activityRule.scenario.onActivity { AppCompatDelegate.setApplicationLocales(wanted) }
+        if (language.isEmpty()) return
+        compose.waitUntil(15_000) { compose.activity.resources.configuration.locales[0].language == language }
+        compose.waitForIdle()
+    }
+
+    fun openLibrary() {
+        val skip = hasText(text(R.string.onboarding_skip))
+        val library = hasText(text(R.string.library_title))
+        compose.waitUntil(15_000) { shown(skip) || shown(library) }
+        if (shown(skip)) tap(skip)
+        waitFor(library)
+    }
+
+    fun import(name: String, content: String): CourseEntity = runBlocking {
+        val file = File(compose.activity.cacheDir, name).apply { writeText(content) }
+        courses.find(courses.import(Uri.fromFile(file)).id)!!
+    }
+
+    fun emptyLibrary() = runBlocking { courses.courses.first().forEach { courses.delete(it.id) } }
+
+    fun capture(name: String) {
+        compose.waitForIdle()
+        val output = InstrumentationRegistry.getInstrumentation().uiAutomation
+            .executeShellCommand("screencap -p /sdcard/Download/divnova-$name.png")
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+    }
+}
+
+/** Two courses whose subject is clear, and two texts that belong to none. */
+object Samples {
+    const val FRENCH = "# Enregistrer une vente\n\nUne vente à crédit s'enregistre au journal. On débite le compte " +
+        "Clients du montant toutes taxes comprises, on crédite le compte Ventes de marchandises et le compte TVA " +
+        "collectée. Les écritures sont reportées au grand livre, puis la balance vérifie que le total des débits " +
+        "égale celui des crédits. En fin d'exercice, le comptable calcule les dotations aux amortissements et " +
+        "établit le bilan et le compte de résultat. Les capitaux propres et les dettes figurent au passif."
+    const val ENGLISH = "# Growing irrigated rice\n\nRice is grown in paddy fields. The seedlings are transplanted in rows " +
+        "after three weeks. Ploughing and harrowing loosen the soil. Manure and compost improve fertility, while " +
+        "nitrogen fertiliser supports tillering. Weeding removes unwanted plants. The farmer monitors irrigation and " +
+        "drains the plot ten days before harvest. Crop rotation with a legume limits pests. The yield reaches four " +
+        "tonnes per hectare."
+    const val FRENCH_RECIPE = "# Gâteau au yaourt\n\nPréchauffez le four à 180 degrés. Versez le yaourt dans un saladier, " +
+        "ajoutez deux pots de sucre, trois œufs et mélangez avec un fouet. Beurrez le moule et versez la pâte. " +
+        "Enfournez pendant trente-cinq minutes. Laissez refroidir avant de démouler."
+    const val ENGLISH_RECIPE = "# Yoghurt cake\n\nPreheat the oven to 180 degrees. Pour the yoghurt into a bowl, add two pots " +
+        "of sugar and three eggs, and whisk. Butter the tin and pour in the batter. Bake for thirty-five minutes. " +
+        "Let it cool before turning it out."
+}

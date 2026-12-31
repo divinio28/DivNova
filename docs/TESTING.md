@@ -65,7 +65,7 @@ La largeur des textes est estimée, car la police du téléphone n'est pas connu
 
 ### Matière du cours
 
-Sur 24 cours entiers jamais vus : 15 justes sur 17 en français, 6 sur 7 en anglais. Sur des chapitres isolés : 69 % et 64 %. L'objectif de 90 % n'est pas atteint. Méthode, échecs et limites : [SUBJECT_RECOGNITION.md](benchmarks/SUBJECT_RECOGNITION.md).
+Sur des livres et cours entiers jamais vus : 17 justes sur 31 en français, 64 sur 81 en anglais. L'objectif de 90 % n'est pas atteint. Méthode, comparaison avant et après, cas difficiles : [SUBJECT_RECOGNITION.md](benchmarks/SUBJECT_RECOGNITION.md).
 
 ### Essai à la main sur un téléphone (31 décembre 2026)
 

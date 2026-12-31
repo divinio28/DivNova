@@ -12,6 +12,8 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Les préférences sont lues sur le fil principal. Un test Android 14 échouait parfois avec « addObserver must be called on the main thread » (exécution [52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042)).
 
 **Modifié**
+- Reconnaissance de la matière : doute exigé entre matières proches, cours longs lus partie par partie, vocabulaire élargi. Moins d'erreurs, plus de « Matière non identifiée ». [Mesures avant et après](docs/benchmarks/SUBJECT_RECOGNITION.md).
+- Tests de la matière avec l'application en français puis en anglais, et après un arrêt complet de l'application.
 - CI : les tests sur émulateur s'arrêtent au bout de 15 minutes, car un émulateur peut ne jamais démarrer.
 
 **Ajouté**

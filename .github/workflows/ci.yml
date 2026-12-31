@@ -13,6 +13,10 @@ on:
         description: Keep the debug APK for 7 days in this run
         type: boolean
         default: false
+      print_screenshots:
+        description: Write the screens of the device tests in the log (made-up courses only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,6 +46,7 @@ jobs:
     timeout-minutes: 60
     env:
       NDK_VERSION: 28.2.13676358
+      PRINT_SCREENSHOTS: ${{ inputs.print_screenshots || false }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
