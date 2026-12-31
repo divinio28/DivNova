@@ -8,9 +8,9 @@
 
 ## Français
 
-DivNova est une application Android éducative, libre et **entièrement hors ligne**. Elle transforme vos propres cours en plan, notions reliées, leçons par étapes et exercices. Chaque élément montre le passage et la page dont il vient. Son moteur, **DivCore**, est écrit en Rust.
+DivNova est une application Android éducative, libre et **entièrement hors ligne**. Elle transforme vos propres cours, quelle que soit la matière, en plan, notions reliées, leçons par étapes et exercices de vocabulaire et de compréhension. Chaque élément montre le passage et la page dont il vient. Son moteur, **DivCore**, est écrit en Rust.
 
-La vision : faire d'un PDF un véritable environnement d'apprentissage, avec ses textes, mais aussi ses images, ses graphiques et ses diagrammes.
+La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, qui fait d'un PDF un véritable environnement d'apprentissage, avec ses textes, ses images, ses graphiques et ses diagrammes.
 
 ### Où en est le projet
 
@@ -21,10 +21,12 @@ La vision : faire d'un PDF un véritable environnement d'apprentissage, avec ses
 | Résumer avec des phrases du cours, retrouver un passage | Terminé et testé |
 | QCM, vrai ou faux, textes à compléter, associations, page à l'appui | Terminé et testé sur émulateur ; essayé sur un téléphone, qui a révélé un défaut corrigé depuis |
 | Leçons par étapes, lecteur avec surlignage, renommage | Implémenté, essais sur téléphone incomplets |
-| Exercices sur les diagrammes de classes UML : trouver l'erreur, compléter, construire, avec correction visuelle, en français et en anglais. Sujets fournis par DivNova, pas tirés du cours | Implémenté, tests incomplets |
+| Exercices sur les diagrammes de classes UML : trouver l'erreur, compléter, construire, avec correction visuelle, en français et en anglais. Sujets fournis par DivNova, pas tirés du cours | Implémenté, testé sur émulateurs Android 8 et 14, pas encore sur un téléphone |
 | Français et anglais : interface au choix, et cours analysé dans sa propre langue | Implémenté, tests incomplets |
 | Expliquer un cours dans une autre langue que la sienne | Planifié |
-| Petit modèle de reformulation, français et anglais | Expérimental : entraîné dans le cloud, **pas dans l'application** |
+| Petit modèle de reformulation, français et anglais | Expérimental, **pas prêt et pas dans l'application** : 32 % de réponses exactes en français et 12 % en anglais sur 25 phrases réelles |
+| Outils propres à chaque matière : calcul, chronologie, cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). Aucune matière n'est encore prise en charge pour elle-même |
+| Niveaux, progression, examens blancs, fiches | Planifié |
 | Autres diagrammes UML, graphiques, images des PDF, exercices visuels | Planifié : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
 | Calcul et équations, DOCX, OCR | Planifié |
 
@@ -74,9 +76,9 @@ L'entraînement se fait dans le cloud, sans frais, avec des données écrites po
 
 ## English
 
-DivNova is a free, open-source and **fully offline** Android learning app. It turns your own courses into an outline, linked concepts, step-by-step lessons and exercises. Every item shows the passage and page it comes from. Its engine, **DivCore**, is written in Rust.
+DivNova is a free, open-source and **fully offline** Android learning app. It turns your own courses, whatever the subject, into an outline, linked concepts, step-by-step lessons and vocabulary and comprehension exercises. Every item shows the passage and page it comes from. Its engine, **DivCore**, is written in Rust.
 
-The vision: make a PDF a real learning environment, with its text, but also its pictures, charts and diagrams.
+The vision: a personal, multidisciplinary, bilingual and offline teacher that makes a PDF a real learning environment, with its text, pictures, charts and diagrams.
 
 ### Project status
 
@@ -87,10 +89,12 @@ The vision: make a PDF a real learning environment, with its text, but also its 
 | Summaries made of course sentences, passage search | Done and tested |
 | Multiple choice, true or false, fill in the blanks, matching, with page references | Done and tested on emulators; a phone trial revealed a defect, fixed since |
 | Step-by-step lessons, reader with highlighting, renaming | Implemented, phone testing incomplete |
-| UML class diagram exercises: find the mistake, complete, build, with visual correction, in French and English. Subjects come with DivNova, not from the course | Implemented, testing incomplete |
+| UML class diagram exercises: find the mistake, complete, build, with visual correction, in French and English. Subjects come with DivNova, not from the course | Implemented, tested on Android 8 and 14 emulators, not on a phone yet |
 | French and English: choice of interface, each course analysed in its own language | Implemented, testing incomplete |
 | Explaining a course in a language other than its own | Planned |
-| Small rewording model, French and English | Experimental: trained in the cloud, **not in the app** |
+| Small rewording model, French and English | Experimental, **not ready and not in the app**: 32% exact answers in French and 12% in English on 25 real sentences |
+| Tools for each subject: calculation, timelines, maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). No subject has dedicated support yet |
+| Levels, progress tracking, mock exams, revision sheets | Planned |
 | Other UML diagrams, charts, PDF pictures, visual exercises | Planned: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
 | Calculation and equations, DOCX, OCR | Planned |
 

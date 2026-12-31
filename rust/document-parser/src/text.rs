@@ -89,7 +89,7 @@ fn page(text: &str) -> Page {
             )
         } else if is_contents_entry(line) {
             (BlockKind::ContentsEntry, span)
-        } else if let Some((level, end)) = title(line, alone(raw_lines, i)) {
+        } else if let Some((level, end)) = title(line, alone(raw_lines, i)).or_else(|| headline(raw_lines, i)) {
             // The level is a depth for now; gaps are closed once all pages are read.
             if end < line.len() {
                 blocks.extend(open.take());
@@ -138,6 +138,23 @@ fn alone(lines: &[&str], i: usize) -> bool {
     blank(i.checked_sub(1).and_then(|i| lines.get(i))) && blank(lines.get(i + 1))
 }
 
+/// A short line without final punctuation, right above a much longer one that starts a sentence:
+/// "Les fractions" above "Une fraction est un nombre…".
+fn headline(lines: &[&str], i: usize) -> Option<(u8, usize)> {
+    let line = lines[i].trim();
+    let next = lines.get(i + 1)?.trim();
+    let blank_before = i == 0 || lines[i - 1].trim().is_empty();
+    let capital = |l: &str| l.chars().next().is_some_and(char::is_uppercase);
+    let size = |l: &str| l.chars().count();
+    let title = blank_before
+        && capital(line)
+        && size(line) <= 60
+        && line.split_whitespace().count() <= 9
+        && !line.ends_with(['.', ',', ';', ':', '?', '!', '…'])
+        && !is_formula(line);
+    (title && capital(next) && size(next) >= 40.max(2 * size(line))).then_some((43, line.len()))
+}
+
 /// Depth of a title and where it ends in the line. Titles written with `#` count
 /// from 1, so the depths of the others start after them.
 fn title(line: &str, alone: bool) -> Option<(u8, usize)> {
@@ -174,6 +191,27 @@ mod tests {
             ]
         );
         assert_eq!(d.pages()[1].text, "Page deux.");
+    }
+
+    #[test]
+    fn a_title_right_above_its_text() {
+        let kinds = |text: &str| -> Vec<BlockKind> {
+            let d = parse(text.as_bytes()).unwrap();
+            d.pages()[0].blocks.iter().map(|b| b.kind).collect()
+        };
+        let titled = "Les fractions\nUne fraction est un nombre qui représente une partie d'un tout.";
+        assert_eq!(kinds(titled), [BlockKind::Heading { level: 1 }, BlockKind::Paragraph]);
+        // Lines cut by the width of the page, not titles.
+        for text in [
+            "La ville de\nMadrid est la capitale de l'Espagne et de sa région.",
+            "La cellule est l'unité de base de\ntous les êtres vivants, animaux ou végétaux.",
+            "Il habite Paris.\nUne fraction est un nombre qui représente une partie d'un tout.",
+        ] {
+            assert_eq!(kinds(text).last(), Some(&BlockKind::Paragraph));
+            if !text.starts_with("La ville") {
+                assert_eq!(kinds(text), [BlockKind::Paragraph], "{text}");
+            }
+        }
     }
 
     #[test]

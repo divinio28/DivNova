@@ -7,10 +7,13 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 ### 31 décembre 2026
 
 **Corrigé**
+- Dans un fichier texte, un titre placé juste au-dessus de sa première phrase est reconnu. Il se collait à la définition (« Fractions une fraction »), ce qui faisait perdre un tiers des définitions dans les textes de l'audit.
 - Une réplique de dialogue ou un titre de texte (« Marthe : Samedi prochain… », « Texte : … ») n'est plus pris pour une définition, donc plus transformé en exercice. Défaut trouvé sur un vrai téléphone avec un livret d'examens.
 - Les préférences sont lues sur le fil principal. Un test Android 14 échouait parfois avec « addObserver must be called on the main thread » (exécution [52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042)).
 
 **Ajouté**
+- Expérience 003, bilingue, et mesures de fluidité, d'invention et de reprise des mots. Feuille de relecture humaine à l'aveugle.
+- Audit mesuré sur 12 matières et deux langues, feuille de route multidisciplinaire, méthode d'évaluation des reformulations.
 - Écran « Diagrammes UML » dans l'application : trois exercices sur les diagrammes de classes, six sujets, français ou anglais au choix, zoom, réponse par le dessin ou par une liste, correction visuelle expliquée.
 - Anglais : dataset v2, benchmark figé de 50 phrases, résultats mesurés séparément, énoncés des diagrammes de classes, guide de contribution.
 - Expérience 002 : obliger le modèle à copier les mots du cours.

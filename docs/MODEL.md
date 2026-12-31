@@ -2,13 +2,20 @@
 
 **Statut : expérimental. Aucun modèle n'est dans l'application.** Les résultats à jour sont dans la [comparaison](reports/MODEL_COMPARISON.md).
 
+| Phrases réelles scellées, réponses exactes | Français | Anglais |
+|---|---|---|
+| 003, le dernier modèle | 32 % | 12 % |
+| Seuil fixé | 70 % | 70 % |
+
+**Il n'est prêt pour aucun usage pédagogique.** Il change la construction d'une phrase, mais ne sait pas la dire autrement ([analyse](reports/ERROR_ANALYSIS.md)).
+
 ## Rôle
 
 Reformuler une phrase du cours sans en changer le sens : la simplifier, la résumer, la présenter par étapes ou en faire une entrée de vocabulaire. DivCore choisit la phrase et garde sa page ; le modèle propose ; un contrôle accepte ou rejette ; en cas de rejet, la phrase du cours est montrée telle quelle.
 
 ## Architecture
 
-Transformer encodeur-décodeur de 2 + 2 couches, dimension 192, 6 têtes, 2,6 millions de paramètres. À chaque mot, il choisit entre son vocabulaire (2 410 mots pour le français) et la **copie** d'un mot de la source. Code : [`models/training/model.py`](../models/training/model.py). Choix expliqué dans l'[étude](research/MODEL_RESEARCH.md).
+Transformer encodeur-décodeur de 2 + 2 couches, dimension 192, 6 têtes, 2,6 millions de paramètres. À chaque mot, il choisit entre son vocabulaire (2 410 mots pour le français seul) et la **copie** d'un mot de la source. Code : [`models/training/model.py`](../models/training/model.py). Choix expliqué dans l'[étude](research/MODEL_RESEARCH.md).
 
 ## Limites
 

@@ -1,0 +1,2 @@
+The balance sheet
+The balance sheet is a document that shows what a company owns and owes on a given date. Assets are the resources that the company owns. Total assets always equal total liabilities. Buying a computer for 900 euros in cash increases the Equipment account and decreases the Bank account. Depreciation is the recognition of the loss of value of an asset over time.

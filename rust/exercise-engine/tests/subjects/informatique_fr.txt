@@ -1,0 +1,2 @@
+Bases de la programmation
+Une variable est un emplacement de la mémoire qui contient une valeur. Une boucle est une instruction qui répète un bloc de code. En Python, la boucle for parcourt les éléments d'une liste. L'instruction x = x + 1 augmente la valeur de x. Un algorithme est une suite finie d'instructions qui résout un problème. La recherche dichotomique exige une liste triée.

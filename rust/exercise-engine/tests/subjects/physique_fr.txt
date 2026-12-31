@@ -1,0 +1,2 @@
+Grandeurs physiques
+La vitesse est le rapport entre la distance parcourue et la durée du trajet. On la calcule avec la formule v = d / t. La tension électrique se mesure en volts avec un voltmètre. La tension électrique est la différence d'état électrique entre deux points d'un circuit. Une voiture qui parcourt 150 km en 2 h roule à 75 km/h. Un atome est une particule formée d'un noyau et d'électrons. L'eau bout à 100 °C au niveau de la mer.

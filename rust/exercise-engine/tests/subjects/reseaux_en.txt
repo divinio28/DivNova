@@ -1,0 +1,2 @@
+Computer networks
+A router is a device that connects several networks. An IP address is a number that identifies a device on a network. An IPv4 address has 32 bits. The TCP protocol checks that data arrives in order. A firewall is a device that filters connections. Port 443 is used for HTTPS connections. The mask 255.255.255.0 leaves 254 usable addresses.

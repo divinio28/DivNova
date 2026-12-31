@@ -37,4 +37,4 @@ venv/bin/python train.py 001 --stop-after 250
 
 ## Suivi
 
-[Expériences](experiments/EXPERIMENTS_INDEX.md) · [Entraînements](reports/TRAINING_HISTORY.md) · [Tests](reports/TEST_HISTORY.md) · [Comparaison](reports/MODEL_COMPARISON.md) (français ; l'anglais aura son propre tableau dès le premier modèle bilingue) · [Analyse des erreurs](reports/ERROR_ANALYSIS.md) · Études : [modèle](research/MODEL_RESEARCH.md), [données](research/DATASET_RESEARCH.md), [entraînement](research/TRAINING_RESEARCH.md), [services](research/CLOUD_INFRASTRUCTURE.md)
+[Expériences](experiments/EXPERIMENTS_INDEX.md) · [Entraînements](reports/TRAINING_HISTORY.md) · [Tests](reports/TEST_HISTORY.md) · [Comparaison](reports/MODEL_COMPARISON.md) (français) et [anglais](reports/MODEL_COMPARISON_EN.md) · [Analyse des erreurs](reports/ERROR_ANALYSIS.md) · Études : [modèle](research/MODEL_RESEARCH.md), [données](research/DATASET_RESEARCH.md), [entraînement](research/TRAINING_RESEARCH.md), [services](research/CLOUD_INFRASTRUCTURE.md)

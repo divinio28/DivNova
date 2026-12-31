@@ -33,4 +33,4 @@ Exigence permanente : chaque fonction, chaque test et chaque modèle vaut dans l
 | Réponse quand le cours ne contient pas l'information | ✅ mots absents signalés | ✅ mots absents signalés |
 | Documentation | ✅ | 🟡 README et guide de contribution |
 
-**Prochaines étapes :** exercices sur les diagrammes de classes dans l'application, puis les autres diagrammes UML et les graphiques. Le moteur mathématique (7) commence après validation.
+**Plan multidisciplinaire en 13 étapes, avec critères d'acceptation : [audit par matière](research/AUDIT_SUBJECTS.md).** Il attend la validation du mainteneur. Aucune matière n'est encore déclarée prise en charge.

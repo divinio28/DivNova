@@ -1,0 +1,2 @@
+Physical quantities
+Speed is the ratio of the distance travelled to the time taken. We calculate it with the formula v = d / t. Voltage is measured in volts with a voltmeter. Voltage is the difference in electrical state between two points of a circuit. A car that covers 150 km in 2 h travels at 75 km/h. An atom is a particle made of a nucleus and electrons. Water boils at 100 °C at sea level.

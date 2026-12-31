@@ -308,6 +308,12 @@ fn colon<'a>(t: &'a [Token], text: &str, det: &[&str]) -> Option<&'a [Token]> {
     (words >= 4 && sentence_like).then(|| strip_det(&t[..i], det))
 }
 
+const INNER_DETERMINERS: &[&str] = &["un", "une", "le", "la", "l'", "les", "a", "an", "the"];
+const PREPOSITIONS: &[&str] = &[
+    "de", "a", "en", "sur", "dans", "par", "pour", "sous", "entre", "avec", "sans", "vers", "chez", "contre", "of",
+    "in", "on", "to", "by", "for", "with", "from", "at", "into", "between", "against",
+];
+
 fn valid(term: &[Token], language: Language) -> bool {
     if term.is_empty() || term.len() > MAX_TERM || term.iter().any(|t| t.kind == TokenKind::Symbol) {
         return false;
@@ -316,7 +322,12 @@ fn valid(term: &[Token], language: Language) -> bool {
     let clause = [
         "qui", "que", "qu'", "dont", "et", "ou", "which", "that", "who", "and", "or", "n'", "ne", "not",
     ];
-    first.kind == TokenKind::Word
+    // "Fractions une fraction": a determiner inside a term follows a preposition, or two phrases were joined.
+    let joined = term
+        .windows(2)
+        .any(|w| INNER_DETERMINERS.contains(&w[1].folded.as_str()) && !PREPOSITIONS.contains(&w[0].folded.as_str()));
+    !joined
+        && first.kind == TokenKind::Word
         && !is_stopword(&first.folded, language)
         && !is_stopword(&last.folded, language)
         && !term.iter().any(|t| GENERIC.contains(&t.folded.as_str()))

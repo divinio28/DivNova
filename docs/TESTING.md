@@ -7,8 +7,8 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 76 réussis sur 76 |
-| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 12 réussis sur 12 |
+| Tests Rust | 85 réussis sur 85 |
+| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 16 réussis sur 16 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
 | Cours texte de 300 pages (6 000 phrases) | Lecture 4 ms, analyse 225 ms |
@@ -23,7 +23,7 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 |---|---|
 | Compilation Rust pour arm64, armv7 et x86-64, alignement 16 Ko | Réussie |
 | `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease` | Réussis |
-| Tests sur émulateur Android 14 et Android 8 | 8 sur 8 pour chacun |
+| Tests sur émulateur Android 14 et Android 8 | 9 sur 9 pour chacun |
 | APK release non signé, arm64 / armv7 / universel | 4,8 / 4,0 / 10,1 Mo |
 
 Ils suivent un élève avec de vrais PDF : import, plan, leçon, réponse à une question, page citée, cinq exercices, résultat, erreurs retrouvées, notions, recherche, renommage, suppression. Un autre vérifie que la mise à jour conserve les cours.
@@ -45,14 +45,23 @@ La relecture a été faite sur des cours courts et bien écrits. Un cours confus
 
 | Vérification | Résultat |
 |---|---|
-| Tests du moteur | 9 réussis sur 9 |
+| Tests du moteur | 16 réussis sur 16 |
 | 323 diagrammes valides tirés au hasard, 12 classes au plus | 310 dessinés, 13 refusés car leurs textes se seraient recouverts |
 | Géométrie de chaque dessin | Aucune classe ne se recouvre, aucun lien ne traverse une classe, aucun texte n'en cache un autre |
 | 60 erreurs introduites exprès | Toutes retrouvées, et montrées sur le dessin |
+| 6 sujets dans les deux langues | Valides, dessinables, même structure en français et en anglais |
+| « Trouver l'erreur », 240 exercices | Un seul élément faux chacun, toujours expliqué |
+| « Compléter », 240 exercices et 15 360 combinaisons | Une seule combinaison acceptée par exercice |
+| « Construire », 12 exercices | Bonne réponse acceptée dans tous les ordres, chaque lien oublié signalé |
 | Lecture de l'export par un outil extérieur, Mermaid 13.0.0 | Diagramme d'exemple accepté, version abîmée refusée |
 | Relecture à l'œil | 2 dessins |
+| Parcours dans l'application, français puis anglais, Android 8 et 14 | Trouver (six exercices de suite), compléter, construire, lien refusé, correction, bon diagramme : réussi |
 
-La largeur des textes est estimée, car la police du téléphone n'est pas connue du moteur. Rien n'a encore été essayé dans l'application.
+La largeur des textes est estimée, car la police du téléphone n'est pas connue du moteur. **L'aspect de l'écran n'a pas été relu à l'œil**, et le toucher n'a été essayé que par des tests automatiques. Les réponses à ces exercices ne sont pas encore enregistrées dans la progression.
+
+### Matières
+
+24 petits cours, 12 matières, deux langues : 21 définitions attendues sur 33 trouvées dans chaque langue à la première mesure, 33 sur 33 après correction. Détail et prudence : [audit](research/AUDIT_SUBJECTS.md).
 
 ### Essai à la main sur un téléphone (31 décembre 2026)
 

@@ -1,0 +1,25 @@
+# Subject, language, terms that the text defines. Labelled before the first measurement.
+mathematiques	fr	fraction;numérateur;fraction irréductible
+mathematiques	en	fraction;numerator;prime number
+physique	fr	vitesse;tension électrique;atome
+physique	en	speed;voltage;atom
+biologie	fr	cellule;photosynthèse;chloroplaste
+biologie	en	cell;photosynthesis;chloroplast
+informatique	fr	variable;boucle;algorithme
+informatique	en	variable;loop;algorithm
+reseaux	fr	routeur;adresse IP;pare-feu
+reseaux	en	router;IP address;firewall
+histoire	fr	monarchie absolue;tiers état
+histoire	en	absolute monarchy;third estate
+geographie	fr	densité;climat tropical;littoral
+geographie	en	density;tropical climate;coastline
+langue	fr	adjectif qualificatif;synonyme
+langue	en	adjective;synonym
+philosophie	fr	empirisme;métaphore
+philosophie	en	empiricism;metaphor
+economie	fr	inflation;produit intérieur brut;offre
+economie	en	inflation;gross domestic product;supply
+comptabilite	fr	bilan;actif;amortissement
+comptabilite	en	balance sheet;assets;depreciation
+droit	fr	contrat;jurisprudence;consentement
+droit	en	contract;case law;consent

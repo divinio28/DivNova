@@ -8,6 +8,10 @@
 | Performances sur Android | **Jamais mesurées.** Aucun modèle n'est dans l'application |
 | Diagrammes UML | [Tests](../TESTING.md) |
 
+| 12 matières, français et anglais | [Audit](../research/AUDIT_SUBJECTS.md) |
+
+[Méthode d'évaluation d'une reformulation](EVALUATION_METHOD.md).
+
 Un fichier sera ajouté pour chaque mesure quand elle existera.
 
 ## Seuils d'intégration

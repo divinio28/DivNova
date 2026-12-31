@@ -1,0 +1,2 @@
+Programming basics
+A variable is a place in memory that holds a value. A loop is an instruction that repeats a block of code. In Python, the for loop goes through the items of a list. The instruction x = x + 1 increases the value of x. An algorithm is a finite sequence of instructions that solves a problem. Binary search requires a sorted list.

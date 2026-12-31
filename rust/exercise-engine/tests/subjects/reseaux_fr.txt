@@ -1,0 +1,2 @@
+Les réseaux informatiques
+Un routeur est un appareil qui relie plusieurs réseaux. L'adresse IP est un numéro qui identifie un appareil sur un réseau. Une adresse IPv4 compte 32 bits. Le protocole TCP vérifie que les données arrivent dans l'ordre. Un pare-feu est un dispositif qui filtre les connexions. Le port 443 sert aux connexions HTTPS. Le masque 255.255.255.0 laisse 254 adresses utilisables.
