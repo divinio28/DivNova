@@ -18,10 +18,10 @@
 | `exercise-engine` | Exercices tirés du document et vérificateur indépendant |
 | `lesson-engine` | Leçons progressives |
 | `progress-engine` | Niveaux, révisions et choix de l'exercice suivant, à partir des seules réponses ([règles](PROGRESSION.md)) |
+| `math-engine` | Exercices de calcul exacts, solution, correction, second calcul ([règles](CALCULATION.md)) |
+| `chronology-engine` | Dates, événements, frise et exercices d'ordre ([règles](CHRONOLOGY.md)) |
 | `diagram-engine` | Diagrammes UML : structure, contrôle, dessin, correction. Exercices bilingues et explications |
 | `android-bridge` | Conversion de types pour Kotlin, sans logique |
-
-Un crate est ajouté quand il a du contenu : `math-engine` viendra avec sa phase.
 
 ## Règles qui ne se négocient pas
 
@@ -33,7 +33,7 @@ Un crate est ajouté quand il a du contenu : `math-engine` viendra avec sa phase
 
 ## Lecture d'un PDF
 
-Caractères → lignes de base strictes → exposants rattachés au caractère voisin → segments → gouttières de colonnes → lignes → blocs. Les seuils dépendent de la taille des caractères. Une page illisible ne bloque pas les autres et porte un `PageIssue`, que l'application affiche.
+Caractères → lignes de base strictes → suites de lettres dans l'ordre du fichier, triées par leur début (les largeurs déclarées sont parfois fausses) → exposants rattachés au caractère voisin → segments → gouttières de colonnes → lignes → blocs. Les seuils dépendent de la taille des caractères. Une page illisible ne bloque pas les autres et porte un `PageIssue`, que l'application affiche.
 
 ## Plan d'un document
 
@@ -56,22 +56,28 @@ L'énoncé est écrit à partir de la même structure que la correction : ils ne
 
 ## Progression
 
-Room conserve chaque réponse : c'est la seule source. `progress-engine` en déduit les niveaux et l'exercice suivant ; mêmes réponses et même moment donnent toujours la même suite. La table `skills` n'est qu'une copie calculée, pour afficher les matières sans rouvrir chaque cours.
+Room conserve chaque réponse : c'est la seule source. `progress-engine` en déduit les niveaux et l'exercice suivant ; mêmes réponses et même moment donnent toujours la même suite. La table `skills` n'est qu'une copie calculée, pour afficher les matières sans rouvrir chaque cours. La table `training` garde les réponses au calcul (sans cours) et à la chronologie (par cours) ; `next_topic` y applique les mêmes règles à une liste de compétences.
+
+## Calcul et chronologie
+
+Un exercice de calcul est retrouvé à partir de son identifiant (compétence, difficulté, tirage, langue) : rien d'autre n'est stocké. `audit` relit les lignes affichées et les recalcule autrement ; il refuse l'exercice en cas d'écart.
+
+Une date est un intervalle de jours. Un événement en précède un autre seulement si les deux intervalles ne se touchent pas. Ce qui n'est pas fixé par le texte devient un `Doubt`, jamais une valeur par défaut.
 
 ## Accueillir la suite
 
 | Besoin | Point d'entrée prévu |
 |---|---|
 | OCR | Produire des `Glyph` ou des `Line` avec position ; `LikelyScanned` désigne déjà les pages concernées |
-| Tableaux | `TableCandidate` garde les lignes et les cellules (tabulations) ; il reste à en tirer des faits |
-| Formules | `FormulaCandidate` isole le texte sans rien calculer ; `math-engine` devra vérifier avant usage |
+| Tableaux | `TableCandidate` garde les lignes et les cellules (tabulations) ; il reste à en tirer des faits, y compris pour la chronologie |
+| Formules | `FormulaCandidate` isole le texte sans rien calculer ; il faudra les lire avant que `math-engine` puisse s'en servir |
 | Images | `ImagesNotAnalyzed` les compte ; il reste à extraire leur position et leur contenu ([étude](research/VISUAL_ARCHITECTURE.md)) |
 | Colonnes | Traitées ; `MultiColumn` invite à vérifier l'ordre |
 | Modèle neuronal | `SentenceClassifier`, voir [models/README.md](../models/README.md) |
 
 ## Android
 
-`app` (navigation, assemblage) · `core:engine` (accès au moteur, leçons) · `core:data` (Room, fichiers, préférences) · `core:design` (thème, composants, textes) · `feature:*` (écrans : bibliothèque, cours, diagrammes, réglages, accueil).
+`app` (navigation, assemblage) · `core:engine` (accès au moteur, leçons) · `core:data` (Room, fichiers, préférences) · `core:design` (thème, composants, textes) · `feature:*` (écrans : bibliothèque, cours, calcul, diagrammes, réglages, accueil).
 
 - L'analyse est refaite à l'ouverture au lieu d'être stockée : elle est rapide, et une nouvelle version du moteur profite aussitôt aux anciens cours. À revoir si les mesures sur téléphone le demandent.
 - Pas de bibliothèque d'injection : trois objets suffisent.

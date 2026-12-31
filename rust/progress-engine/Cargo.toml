@@ -13,6 +13,7 @@ lesson-engine.workspace = true
 
 [dev-dependencies]
 document-parser.workspace = true
+text-engine.workspace = true
 
 [lints]
 workspace = true

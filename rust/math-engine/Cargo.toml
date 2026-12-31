@@ -1,0 +1,13 @@
+[package]
+name = "math-engine"
+description = "Exact calculation exercises: statement, steps, correction, second calculation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+text-engine.workspace = true
+
+[lints]
+workspace = true

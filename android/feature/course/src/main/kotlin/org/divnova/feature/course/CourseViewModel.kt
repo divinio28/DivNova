@@ -23,8 +23,10 @@ import org.divnova.core.engine.ffi.ConceptItem
 import org.divnova.core.engine.ffi.CoreException
 import org.divnova.core.engine.ffi.Course
 import org.divnova.core.engine.ffi.CourseProgress
+import org.divnova.core.engine.ffi.CourseTimeline
 import org.divnova.core.engine.ffi.ExerciseItem
 import org.divnova.core.engine.ffi.ExerciseKind
+import org.divnova.core.engine.ffi.MasteryLevel
 import org.divnova.core.engine.ffi.PracticeRequest
 
 /** Result of a read on a course. */
@@ -57,6 +59,9 @@ data class PracticeChoice(
 /** What the course can offer for a chapter. */
 data class PracticeOffer(val available: Map<ExerciseKind, Int>, val weakNotions: List<String>)
 
+/** Time in a course, with the level of each event then of each step. */
+data class TimelineOverview(val timeline: CourseTimeline, val levels: List<MasteryLevel>)
+
 /** Progress in a course, and the days it comes from. */
 data class ProgressOverview(val progress: CourseProgress, val days: List<StudyDay>)
 
@@ -86,6 +91,9 @@ class CourseViewModel(private val repository: CourseRepository, private val cour
 
     private val _progress = MutableStateFlow<Load<ProgressOverview>>(Load.Pending)
     val progress: StateFlow<Load<ProgressOverview>> = _progress.asStateFlow()
+
+    private val _timeline = MutableStateFlow<Load<TimelineOverview>>(Load.Pending)
+    val timeline: StateFlow<Load<TimelineOverview>> = _timeline.asStateFlow()
 
     private val _reader = MutableStateFlow<Load<ReaderSource>>(Load.Pending)
     val reader: StateFlow<Load<ReaderSource>> = _reader.asStateFlow()
@@ -165,11 +173,17 @@ class CourseViewModel(private val repository: CourseRepository, private val cour
             } }
     }
 
+    fun loadProgress() = refresh(_progress) { ProgressOverview(repository.progress(courseId), repository.days(courseId)) }
+
+    fun loadTimeline() = refresh(_timeline) {
+        repository.timeline(courseId).let { (timeline, levels) -> TimelineOverview(timeline, levels) }
+    }
+
     /** Read again each time: what was shown stays until the new state is ready. */
-    fun loadProgress() {
+    private fun <T> refresh(target: MutableStateFlow<Load<T>>, read: suspend () -> T) {
         viewModelScope.launch {
-            _progress.value = try {
-                Load.Ready(ProgressOverview(repository.progress(courseId), repository.days(courseId)))
+            target.value = try {
+                Load.Ready(read())
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: CoreException) {

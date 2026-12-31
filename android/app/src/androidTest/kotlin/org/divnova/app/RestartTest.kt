@@ -10,7 +10,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.divnova.core.engine.Verdict
+import org.divnova.core.engine.ffi.CourseLanguage
+import org.divnova.core.engine.ffi.MasteryLevel
 import org.divnova.core.engine.ffi.SessionMode
+import org.divnova.core.engine.ffi.TimeVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeNotNull
 import org.junit.Rule
@@ -38,11 +41,20 @@ class RestartTest {
             emptyLibrary()
             speak(language!!)
             openLibrary()
+            runBlocking {
+                val dated = import("dates.txt", TimeFlowTest.FRENCH)
+                val time = courses.nextTimeExercise(dated.id, 0, 1)!!
+                courses.recordTimeAnswer(dated.id, time, TimeVerdict(true, emptyList(), emptyList()))
+            }
+            // The course imported last is shown first: it is the one that gets a subject.
             val course = importFile("digestion_fr.txt")
             runBlocking {
                 val step = courses.nextStep(course.id, SessionMode.DIAGNOSTIC, null, 0, 1)!!
                 courses.recordAnswer(course.id, step.exercise, Verdict(1, 1), diagnostic = true)
                 courses.progress(course.id)
+                // One wrong answer in calculation, one right answer about time.
+                val exercise = math.next(null, SessionMode.ADAPTIVE, 0, 1, CourseLanguage.FRENCH)!!.exercise
+                math.record(exercise, correct = false, diagnostic = false)
             }
             tap(hasTestTag("subject"))
             compose.onNodeWithTag("subject-list").performScrollToNode(hasTestTag("subject-law"))
@@ -58,8 +70,13 @@ class RestartTest {
         learner.waitFor(choice)
         // The answer given before still counts.
         runBlocking {
-            val course = learner.courses.courses.first().single()
+            val all = learner.courses.courses.first()
+            assertEquals(2, all.size)
+            val course = all.single { it.chosenSubject != null }
             assertEquals(1, learner.courses.progress(course.id).notions.count { it.right > 0u })
+            assertEquals(1, learner.math.skills(CourseLanguage.FRENCH).first().count { it.wrong > 0u })
+            val (_, levels) = learner.courses.timeline(all.single { it.id != course.id }.id)
+            assertEquals(2, levels.count { it != MasteryLevel.NOT_STARTED })
         }
         learner.capture("30-after-restart-$language")
     }

@@ -10,6 +10,8 @@
 
 pub mod memory;
 pub mod plan;
+pub mod topics;
 
 pub use memory::{overall, study, Attempt, Level, Skill};
 pub use plan::{next_step, progress, Learner, Mode, Progress, Reason, Request, SkillReport, Step, Support};
+pub use topics::{next_topic, Choice, Topic};

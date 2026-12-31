@@ -250,7 +250,7 @@ class CourseEngineTest {
 
     @Test
     fun `versions are exposed`() {
-        assertEquals(2, engine.interfaceVersion)
+        assertEquals(3, engine.interfaceVersion)
         assertTrue(engine.version.isNotEmpty())
     }
 }

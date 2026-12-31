@@ -1,0 +1,19 @@
+[package]
+name = "chronology-engine"
+description = "Dates and events written in a course: extraction, order, timeline, exercises"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+divcore.workspace = true
+exercise-engine.workspace = true
+progress-engine.workspace = true
+text-engine.workspace = true
+
+[dev-dependencies]
+document-parser.workspace = true
+
+[lints]
+workspace = true

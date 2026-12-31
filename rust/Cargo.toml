@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["text-engine", "divcore", "document-parser", "exercise-engine", "lesson-engine", "diagram-engine", "progress-engine", "android-bridge"]
+members = ["text-engine", "divcore", "document-parser", "exercise-engine", "lesson-engine", "diagram-engine", "progress-engine", "math-engine", "chronology-engine", "android-bridge"]
 
 [workspace.package]
 version = "0.1.0"
@@ -19,6 +19,8 @@ exercise-engine = { path = "exercise-engine" }
 lesson-engine = { path = "lesson-engine" }
 diagram-engine = { path = "diagram-engine" }
 progress-engine = { path = "progress-engine" }
+math-engine = { path = "math-engine" }
+chronology-engine = { path = "chronology-engine" }
 text-engine = { path = "text-engine" }
 
 [profile.release]

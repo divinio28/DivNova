@@ -109,3 +109,20 @@ fun QuoteCard(
         }
     }
 }
+
+/** Says that a feature is not validated yet, where it is used. */
+@Composable
+fun ExperimentalNote(modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth()) {
+        Text(
+            stringResource(R.string.experimental),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+        Text(
+            stringResource(R.string.experimental_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

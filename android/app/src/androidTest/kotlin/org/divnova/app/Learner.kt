@@ -26,7 +26,9 @@ import org.divnova.core.design.R
 
 /** What a learner does with the application, for the tests of whole journeys. */
 class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>) {
-    val courses get() = (compose.activity.application as DivNovaApplication).container.courses
+    private val container get() = (compose.activity.application as DivNovaApplication).container
+    val courses get() = container.courses
+    val math get() = container.math
 
     fun text(id: Int, vararg values: Any): String = compose.activity.getString(id, *values)
 
@@ -66,15 +68,17 @@ class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<M
         waitFor(library)
     }
 
-    fun import(name: String, content: String): CourseEntity = runBlocking {
-        val file = File(compose.activity.cacheDir, name).apply { writeText(content) }
+    fun import(name: String, content: String): CourseEntity = import(name, content.encodeToByteArray())
+
+    private fun import(name: String, content: ByteArray): CourseEntity = runBlocking {
+        val file = File(compose.activity.cacheDir, name).apply { writeBytes(content) }
         courses.find(courses.import(Uri.fromFile(file)).id)!!
     }
 
     /** Imports one of the course files used by the tests of the engine. */
     fun importFile(asset: String): CourseEntity {
         val content = InstrumentationRegistry.getInstrumentation().context.assets.open(asset).use { it.readBytes() }
-        return import(asset, content.decodeToString())
+        return import(asset, content)
     }
 
     /** Answers the exercise on the screen, right or wrong, whatever its kind, and checks it. */

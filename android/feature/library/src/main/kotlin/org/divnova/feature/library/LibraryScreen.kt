@@ -55,6 +55,7 @@ fun LibraryScreen(
     onOpenCourse: (String) -> Unit,
     onResume: (courseId: String, chapter: Int) -> Unit,
     onOpenDiagrams: () -> Unit,
+    onOpenMath: () -> Unit,
     onOpenProgress: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -106,6 +107,7 @@ fun LibraryScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Button(onClick = { picker.launch(acceptedTypes) }) { Text(stringResource(R.string.library_import)) }
+                    TextButton(onClick = onOpenMath) { Text(stringResource(R.string.math_open)) }
                     TextButton(onClick = onOpenDiagrams) { Text(stringResource(R.string.diagram_open)) }
                 }
             }
@@ -120,6 +122,11 @@ fun LibraryScreen(
                 item(key = "progress") {
                     Button(onClick = onOpenProgress, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.progress_title))
+                    }
+                }
+                item(key = "math") {
+                    OutlinedButton(onClick = onOpenMath, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.math_open))
                     }
                 }
                 item(key = "diagrams") {

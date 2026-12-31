@@ -72,7 +72,7 @@ La matière est reconnue par des mots caractéristiques, avec un degré de certi
 
 ## Feuille de route
 
-**État :** étape 1 faite (parcours réussi sur Android 8 et 14, deux langues). Limites : les sujets viennent de DivNova, les réponses ne comptent pas dans la progression, l'aspect de l'écran n'a pas été relu à l'œil. Étape 2 faite dans l'application, mais **son critère de 90 % n'est pas atteint**. Étape 3 implémentée, sans fiches ([règles](../PROGRESSION.md)). Ordre validé ensuite : 3, puis 4 et 5 ; les étapes 7 et 8 restent prioritaires.
+**État :** étape 1 faite (parcours réussi sur Android 8 et 14, deux langues). Limites : les sujets viennent de DivNova, les réponses ne comptent pas dans la progression, l'aspect de l'écran n'a pas été relu à l'œil. Étape 2 faite dans l'application, mais **son critère de 90 % n'est pas atteint**. Étape 3 implémentée, sans fiches ([règles](../PROGRESSION.md)). Étapes 4 et 5, [calcul](../CALCULATION.md) et [chronologie](../CHRONOLOGY.md), à l'état expérimental depuis le 1er janvier 2027 ; le tableau ci-dessous date d'avant. Ordre validé ensuite : 3, puis 4 et 5 ; les étapes 7 et 8 restent prioritaires.
 
 | Étape | Contenu | Critère d'acceptation |
 |---|---|---|

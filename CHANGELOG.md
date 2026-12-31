@@ -4,6 +4,20 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 
 ## Non publié
 
+### 1er janvier 2027
+
+**Ajouté**
+- Calcul exact, expérimental : 28 compétences, 4 difficultés, deux langues, solution ligne par ligne, erreurs expliquées, exercice similaire. Second calcul dans l'application, et un autre en Python dans les contrôles. [Mesures](docs/CALCULATION.md).
+- Chronologie, expérimentale : dates et événements du cours, frise à l'échelle, liens, étapes sans date, exercices où l'on déplace les événements. Les dates incertaines sont montrées à part. [Mesures](docs/CHRONOLOGY.md).
+- Progression essayée sur 136 vrais PDF, pages vérifiées par un autre lecteur. [Résultats](docs/benchmarks/PROGRESSION_REAL_PDF.md). [Guide d'essai sur téléphone](docs/PHONE_TRIAL.md).
+- Base de données version 5 : réponses au calcul et à la chronologie. Tout le reste est conservé.
+
+**Corrigé**
+- Dans certains PDF, les lettres de deux mots voisins se mélangeaient. Trouvé sur de vrais cours : 95,2 % des mots bien lus avant, 99,3 % après.
+
+**Modifié**
+- La progression, le calcul et la chronologie portent la mention « Fonction expérimentale » dans l'application.
+
 ### 31 décembre 2026
 
 **Corrigé**

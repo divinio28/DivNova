@@ -11,20 +11,24 @@
 
 use divcore::{self as core, Document, Engine, KnowledgeBase, SourceRef, Span};
 use exercise_engine::{self as exercises, Body, Exercise};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 mod diagram;
+mod math;
 mod progress;
+mod time;
 
 pub use diagram::*;
+pub use math::*;
 pub use progress::*;
+pub use time::*;
 
 uniffi::setup_scaffolding!();
 
 /// Version of this interface.
 #[uniffi::export]
 pub fn api_version() -> u32 {
-    2
+    3
 }
 
 /// Version of the engine.
@@ -473,6 +477,8 @@ pub fn subjects() -> Vec<String> {
 pub struct Course {
     document: Document,
     knowledge: KnowledgeBase,
+    /// Read once, the first time it is asked for.
+    timeline: OnceLock<chronology_engine::Timeline>,
 }
 
 /// Opens and analyses a file of the application's private storage.
@@ -493,7 +499,11 @@ fn course(document: Document, language: Option<CourseLanguage>) -> Result<Arc<Co
         CourseLanguage::English => core::Language::English,
     });
     let knowledge = Engine::default().analyze(&document, language)?;
-    Ok(Arc::new(Course { document, knowledge }))
+    Ok(Arc::new(Course {
+        document,
+        knowledge,
+        timeline: OnceLock::new(),
+    }))
 }
 
 #[uniffi::export]

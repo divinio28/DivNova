@@ -9,9 +9,9 @@
 | 3. DivCore | 🟡 | ✅ NLP, notions, relations, recherche lexicale · 🧪 matière reconnue et corrigeable, objectif de 90 % [pas encore atteint](benchmarks/SUBJECT_RECOGNITION.md) · ⬜ recherche sémantique (exige un modèle) |
 | 4. Compréhension | 🟡 | ✅ résumés, fiches, passages pour une question, leçons progressives · 🔬 petit modèle de reformulation, hors de l'application |
 | 5. Salle de classe | 🟡 | 🧪 Comprendre, Pratiquer, lecteur avec surlignage · ⬜ Observer, tableau interactif |
-| 6. Images, graphiques et diagrammes | 🟡 | 🧪 diagrammes de classes UML : trois exercices avec correction visuelle dans l'application, deux langues · ⬜ autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
-| 7. Mathématiques | ⬜ | Calcul exact, équations ; validé, après la progression |
-| 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · 🧪 [progression adaptative](PROGRESSION.md) : diagnostic, cinq niveaux, révisions espacées · ⬜ évaluations, fiches |
+| 6. Images, graphiques et diagrammes | 🟡 | **Prochaine priorité** : comprendre images, graphiques, courbes, tableaux, cartes et schémas des PDF, avec des exercices interactifs selon la matière · 🧪 diagrammes de classes UML : trois exercices avec correction visuelle dans l'application, deux langues · ⬜ autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
+| 7. Mathématiques | 🔬 | 🔬 [calcul exact](CALCULATION.md) : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes · ⬜ géométrie, fonctions, lien avec le cours importé |
+| 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · 🔬 [progression adaptative](PROGRESSION.md), en attente d'un essai sur téléphone · 🔬 [chronologie](CHRONOLOGY.md) · ⬜ évaluations, fiches |
 | 9. Optimisation et sécurité | 🟡 | ✅ fichiers abîmés, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
 | 10. Publication | ⬜ | Signature et APK, sur autorisation uniquement |
 
@@ -29,10 +29,12 @@ Exigence permanente : chaque fonction, chaque test et chaque modèle vaut dans l
 |---|---|---|
 | Définitions, exercices et leçons tirés du texte | ✅ | ✅ |
 | Matière du cours | 🧪 | 🧪 |
-| Progression pédagogique | 🧪 | 🧪 |
+| Progression pédagogique | 🔬 | 🔬 |
+| Calcul exact | 🔬 | 🔬 |
+| Chronologie | 🔬 | 🔬 |
 | Exercices sur les diagrammes de classes | 🧪 | 🧪 |
 | Dataset et benchmark de reformulation | 🔬 v1 et v2 | 🔬 v2 |
 | Réponse quand le cours ne contient pas l'information | ✅ mots absents signalés | ✅ mots absents signalés |
 | Documentation | ✅ | 🟡 README et guide de contribution |
 
-**Plan multidisciplinaire en 13 étapes, avec critères d'acceptation : [audit par matière](research/AUDIT_SUBJECTS.md).** Ordre validé le 31 décembre : reconnaissance de la matière, progression, calcul et chronologie, images et graphiques. Aucune matière n'est encore déclarée prise en charge.
+**Plan multidisciplinaire en 13 étapes, avec critères d'acceptation : [audit par matière](research/AUDIT_SUBJECTS.md).** Ordre validé : reconnaissance de la matière, progression, calcul et chronologie (étapes faites, à l'état expérimental), puis images, graphiques, tableaux, cartes et schémas des PDF. Aucune matière n'est encore déclarée prise en charge.

@@ -20,6 +20,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.divnova.core.design.DivTopBar
+import org.divnova.core.design.ExperimentalNote
 import org.divnova.core.design.LevelCounts
 import org.divnova.core.design.Message
 import org.divnova.core.design.R
@@ -48,6 +49,7 @@ fun ProgressScreen(viewModel: ProgressViewModel, onBack: () -> Unit, onOpenCours
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                ExperimentalNote(Modifier.padding(top = Spacing.small))
             }
             items(list, key = { it.subject.orEmpty() }) { SubjectCard(it, onOpenCourse) }
         }

@@ -233,21 +233,74 @@ fn attach_scripts(mut rows: Vec<Vec<&Glyph>>) -> Vec<Vec<&Glyph>> {
     rows
 }
 
-fn cut(mut row: Vec<&Glyph>) -> Vec<Segment> {
-    row.sort_by(|a, b| a.x.total_cmp(&b.x));
+/// Characters of a row from left to right.
+///
+/// Sorting them one by one is wrong when the file declares false widths, which many
+/// real files do: two words printed one after the other then overlap, and their letters
+/// mix. The file prints a word in order, so whole runs are sorted instead. A run ends
+/// at a gap or at a step back; a small step back is only kerning.
+fn left_to_right(mut row: Vec<&Glyph>) -> Vec<&Glyph> {
+    // They all come from one slice, so their addresses give the order of the file.
+    row.sort_by_key(|g| std::ptr::from_ref::<Glyph>(g));
+    let kept = without_fake_bold(&row);
+    let mut runs: Vec<Vec<&Glyph>> = Vec::new();
+    for g in kept {
+        let follows = runs.last().and_then(|r| r.last()).is_some_and(|p| {
+            let gap = g.x - (p.x + p.width);
+            gap < 0.17 * p.size && g.x > p.x - 0.3 * p.size
+        });
+        match runs.last_mut() {
+            Some(run) if follows => run.push(g),
+            _ => runs.push(vec![g]),
+        }
+    }
+    runs.sort_by(|a, b| a[0].x.total_cmp(&b[0].x));
+    runs.concat()
+}
+
+/// Fake bold prints a word twice with a tiny shift: keeps the first one. A single
+/// letter that falls on another by chance is no sign of it, so its neighbours in the
+/// file must be printed twice too.
+fn without_fake_bold<'a>(row: &[&'a Glyph]) -> Vec<&'a Glyph> {
+    let mut by_place: Vec<usize> = (0..row.len()).collect();
+    by_place.sort_by(|a, b| row[*a].x.total_cmp(&row[*b].x));
+    let same_text = |a: Option<usize>, b: Option<usize>| match (a, b) {
+        (Some(a), Some(b)) => match (row.get(a), row.get(b)) {
+            (Some(a), Some(b)) => a.text == b.text,
+            // Both words end with the row.
+            (None, None) => true,
+            _ => false,
+        },
+        (None, None) => true,
+        _ => false,
+    };
+    let mut double = vec![false; row.len()];
+    for (place, &i) in by_place.iter().enumerate() {
+        for &j in by_place[place + 1..].iter().take(4) {
+            let (first, second) = (i.min(j), i.max(j));
+            let (p, g) = (row[first], row[second]);
+            let close = (g.x - p.x).abs() < 0.12 * g.size && g.width > 0.2 * g.size;
+            if p.text == g.text && close && !g.text.trim().is_empty() {
+                let letter_twice = second == first + 1;
+                let after = same_text(Some(first + 1), Some(second + 1));
+                let before = same_text(first.checked_sub(1), second.checked_sub(1));
+                double[second] |= letter_twice || after || before;
+            }
+        }
+    }
+    row.iter().zip(double).filter(|(_, d)| !d).map(|(g, _)| *g).collect()
+}
+
+fn cut(row: Vec<&Glyph>) -> Vec<Segment> {
+    let row = left_to_right(row);
     let size = row.iter().map(|g| g.size).fold(0.0, f64::max);
     let full: Vec<f64> = row.iter().filter(|g| g.size > 0.85 * size).map(|g| g.y).collect();
     let baseline = median(full);
     let mut out: Vec<Segment> = Vec::new();
     let mut space = false;
-    let mut previous: Option<&Glyph> = None;
     for g in row {
         if g.text.trim().is_empty() {
             space = true;
-            continue;
-        }
-        // Fake bold prints the same character twice with a tiny shift.
-        if previous.is_some_and(|p| p.text == g.text && (g.x - p.x).abs() < 0.12 * g.size && g.width > 0.2 * g.size) {
             continue;
         }
         let text = positioned(g, size, baseline);
@@ -269,7 +322,6 @@ fn cut(mut row: Vec<&Glyph>) -> Vec<Segment> {
             }),
         }
         space = false;
-        previous = Some(g);
     }
     out
 }
@@ -607,6 +659,51 @@ mod tests {
         write(&mut p, 58.5, 100.0, 10.0, "O x");
         write(&mut p, 73.5, 96.0, 7.0, "2");
         assert_eq!(build_pages(vec![p], &[])[0].text, "H₂O x²");
+    }
+
+    /// Same as [`write`], but the file declares widths `factor` times too large or small.
+    fn write_with_false_widths(page: &mut RawPage, x: f64, size: f64, text: &str, factor: f64) {
+        let mut at = x;
+        for c in text.chars() {
+            page.glyphs.push(Glyph {
+                text: c.to_string(),
+                x: at,
+                y: 100.0,
+                width: 0.5 * size * factor,
+                size,
+            });
+            at += 0.5 * size * factor;
+        }
+    }
+
+    #[test]
+    fn words_that_overlap_because_of_false_widths_do_not_mix() {
+        // Each word is placed right, but its letters are spread too far.
+        let mut p = sheet();
+        write_with_false_widths(&mut p, 50.0, 10.0, "Remember:", 2.0);
+        write_with_false_widths(&mut p, 96.0, 10.0, " Article 13", 2.0);
+        assert_eq!(build_pages(vec![p], &[])[0].text, "Remember: Article 13");
+        // The two r fall on the same place, and both are kept.
+        let mut p = sheet();
+        write_with_false_widths(&mut p, 50.0, 10.0, "Remember", 2.0);
+        write_with_false_widths(&mut p, 109.5, 10.0, " Protect", 2.0);
+        assert_eq!(build_pages(vec![p], &[])[0].text, "Remember Protect");
+        // Letters too close together, and a kerning that steps back over one of them.
+        let mut p = sheet();
+        write_with_false_widths(&mut p, 50.0, 10.0, "cour", 0.2);
+        write_with_false_widths(&mut p, 52.5, 10.0, "ant", 0.2);
+        assert_eq!(build_pages(vec![p], &[])[0].text, "courant");
+    }
+
+    #[test]
+    fn a_word_printed_after_the_line_around_it_finds_its_place() {
+        let mut p = sheet();
+        write(&mut p, 50.0, 100.0, 10.0, "The");
+        write(&mut p, 95.0, 100.0, 10.0, "lives");
+        write(&mut p, 70.0, 100.0, 10.0, "cell");
+        // Fake bold: the same word again, a hair further.
+        write(&mut p, 70.3, 100.0, 10.0, "cell");
+        assert_eq!(build_pages(vec![p], &[])[0].text, "The cell lives");
     }
 
     #[test]

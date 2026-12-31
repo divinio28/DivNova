@@ -10,13 +10,13 @@ use lesson_engine::{needs, notion, Notion};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// Questions of a first diagnostic: enough to compare chapters, short enough to finish.
-const DIAGNOSTIC_LENGTH: usize = 12;
+pub(crate) const DIAGNOSTIC_LENGTH: usize = 12;
 /// Exercises of an ordinary session.
-const SESSION_LENGTH: usize = 10;
+pub(crate) const SESSION_LENGTH: usize = 10;
 /// New notions in one session. More would mostly be forgotten.
-const NEW_PER_SESSION: usize = 4;
+pub(crate) const NEW_PER_SESSION: usize = 4;
 /// Exercises on something else before a missed notion comes back.
-const PAUSE: usize = 2;
+pub(crate) const PAUSE: usize = 2;
 
 /// What the session is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -21,10 +21,14 @@ import org.divnova.core.engine.ffi.AttemptRecord
 import org.divnova.core.engine.ffi.CoreException
 import org.divnova.core.engine.ffi.Course
 import org.divnova.core.engine.ffi.CourseProgress
+import org.divnova.core.engine.ffi.CourseTimeline
 import org.divnova.core.engine.ffi.ExerciseItem
 import org.divnova.core.engine.ffi.ExerciseKind
+import org.divnova.core.engine.ffi.MasteryLevel
 import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.SessionStep
+import org.divnova.core.engine.ffi.TimeExercise
+import org.divnova.core.engine.ffi.TimeVerdict
 import org.divnova.core.engine.kind
 import org.divnova.core.engine.titleFromFileName
 
@@ -41,7 +45,7 @@ internal fun historyOf(answers: List<AnswerEntity>): History {
     return History(last.filterValues { !it }.keys.toList(), answers.map { it.exerciseId }.distinct())
 }
 
-private fun String.names(): List<String> = lines().filter { it.isNotEmpty() }
+internal fun String.names(): List<String> = lines().filter { it.isNotEmpty() }
 
 /** An older wrong answer does not say which notion was missed: all of them are to see again. */
 private val AnswerEntity.missedNotions: List<String>
@@ -56,6 +60,20 @@ internal fun AnswerEntity.toAttempt() = AttemptRecord(
     diagnostic = diagnostic ?: false,
     at = answeredAt,
 )
+
+internal fun TrainingEntity.toAttempt() = AttemptRecord(
+    exercise = exerciseId,
+    notions = skills.names(),
+    missed = missed.names(),
+    kind = ExerciseKind.entries.firstOrNull { it.name == kind },
+    difficulty = difficulty.toUByte(),
+    diagnostic = diagnostic,
+    at = answeredAt,
+)
+
+/** Database of the application. Create it once. */
+fun openDatabase(context: Context): CourseDatabase =
+    Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db").addMigrations(*MIGRATIONS).build()
 
 /** Answers of one day. */
 data class StudyDay(val at: Long, val right: Int, val total: Int, val diagnostic: Boolean)
@@ -74,6 +92,7 @@ class CourseRepository(
     private val dao: CourseDao,
     private val answers: AnswerDao,
     private val skillDao: SkillDao,
+    private val training: TrainingDao,
     val engine: CourseEngine,
 ) {
     private val folder = File(context.filesDir, "courses")
@@ -190,10 +209,42 @@ class CourseRepository(
 
     suspend fun history(courseId: String): History = historyOf(answers.of(courseId))
 
+    suspend fun timeline(courseId: String): Pair<CourseTimeline, List<MasteryLevel>> {
+        val course = open(courseId)
+        val attempts = timeAttempts(courseId)
+        return engine.read(course) { timeline() to timeLevels(attempts) }
+    }
+
+    /** Next exercise about the order of events, or null when there is nothing left to ask. */
+    suspend fun nextTimeExercise(courseId: String, answered: Int, seed: Long): TimeExercise? {
+        val course = open(courseId)
+        val attempts = timeAttempts(courseId)
+        return engine.read(course) { timeExercise(attempts, answered.toUInt(), System.currentTimeMillis(), seed.toULong()) }
+    }
+
+    suspend fun recordTimeAnswer(courseId: String, exercise: TimeExercise, verdict: TimeVerdict) {
+        training.insert(
+            TrainingEntity(
+                area = Area.TIME.name,
+                courseId = courseId,
+                exerciseId = exercise.id,
+                skills = exercise.items.joinToString("\n") { it.key },
+                missed = verdict.missed.joinToString("\n") { exercise.items[it.toInt()].key },
+                kind = exercise.kind.name,
+                difficulty = exercise.difficulty.toInt(),
+                diagnostic = false,
+                answeredAt = System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    private suspend fun timeAttempts(courseId: String) = training.of(Area.TIME.name, courseId).map { it.toAttempt() }
+
     suspend fun delete(id: String) {
         dao.delete(id)
         answers.deleteOf(id)
         skillDao.deleteOf(id)
+        training.deleteOf(id)
         lock.withLock { if (opened?.first == id) opened = null }
         withContext(Dispatchers.IO) { file(id).delete() }
     }
@@ -229,13 +280,8 @@ class CourseRepository(
     }
 
     companion object {
-        /** Repository backed by the database of the app. Create it once. */
-        fun create(context: Context, engine: CourseEngine): CourseRepository {
-            val database = Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db")
-                .addMigrations(*MIGRATIONS)
-                .build()
-            return CourseRepository(context, database.courses(), database.answers(), database.skills(), engine)
-        }
+        fun create(context: Context, database: CourseDatabase, engine: CourseEngine) =
+            CourseRepository(context, database.courses(), database.answers(), database.skills(), database.training(), engine)
 
         private const val MAX_BYTES = 64L * 1024 * 1024
     }

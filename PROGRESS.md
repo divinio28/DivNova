@@ -1,20 +1,21 @@
 # Avancement
 
-Mis à jour le 31 décembre 2026. Historique : [CHANGELOG.md](CHANGELOG.md). Plan complet : [docs/ROADMAP.md](docs/ROADMAP.md).
+Mis à jour le 1er janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan complet : [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Chantier | Statut | Prochaine action |
 |---|---|---|
 | Lecture des PDF, DivCore, exercices tirés du texte | Terminé et testé | Vérifier sur le livret d'examens que les répliques ne deviennent plus des questions |
 | Application Android | Implémenté, tests incomplets | Finir l'essai à la main des leçons |
 | Reconnaissance de la matière | Étape close, **objectif de 90 % pas atteint** : sur des livres et cours jamais vus, 17 entiers sur 31 (fr) et 64 sur 81 (en). Erreurs nettement réduites, doutes plus fréquents | Limites [documentées](docs/benchmarks/SUBJECT_RECOGNITION.md) |
-| Progression pédagogique | Implémentée, testée sur émulateurs Android 8 et 14, deux langues | Faire valider les niveaux et les délais par de vrais élèves ([limites](docs/PROGRESSION.md)) |
+| Progression pédagogique | **Expérimentale.** Émulateurs, et 51 vrais PDF avec un élève simulé ([résultats](docs/benchmarks/PROGRESSION_REAL_PDF.md)) | [Essai du mainteneur sur un vrai téléphone](docs/PHONE_TRIAL.md) |
+| Calcul exact | **Expérimental.** 10 000 exercices recalculés à part, 0 erreur | Essai sur téléphone, puis lien avec les cours importés ([limites](docs/CALCULATION.md)) |
+| Chronologie | **Expérimentale.** 98 % environ des dates bien lues sur des cours jamais vus | Mieux distinguer un événement d'une simple date ([limites](docs/CHRONOLOGY.md)) |
 | Diagrammes de classes UML | Dans l'application : trois exercices, deux langues | Essai à la main, puis autres diagrammes |
-| Autres diagrammes UML, graphiques, images des PDF | Planifié | Suivre l'[étude](docs/research/VISUAL_ARCHITECTURE.md) |
+| Autres diagrammes UML, graphiques, images des PDF | Planifié, **prochaine priorité** | Présenter objectifs et tests avant de commencer ([étude](docs/research/VISUAL_ARCHITECTURE.md)) |
 | Petit modèle de reformulation | Expérimental, **pas prêt** | Adapter un modèle ouvert sur GPU |
-| Professeur multidisciplinaire | Ordre des étapes validé, étape 3 présentée | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
+| Professeur multidisciplinaire | Étapes 4 et 5 (calcul, chronologie) en cours de vérification | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
 | Entraînement sur GPU (Kaggle) | Planifié | Attend les accès et l'accord du mainteneur |
 | Français et anglais partout | En développement, exigence permanente | [État par domaine](docs/ROADMAP.md) ; traduire les documents techniques |
-| Moteur mathématique | Planifié, validé | Après la progression |
 
 ## Modèle de reformulation
 

@@ -26,18 +26,20 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 | Français et anglais : interface au choix, et cours analysé dans sa propre langue | Implémenté, tests incomplets |
 | Expliquer un cours dans une autre langue que la sienne | Planifié |
 | Petit modèle de reformulation, français et anglais | Expérimental, **pas prêt et pas dans l'application** : 32 % de réponses exactes en français et 12 % en anglais sur 25 phrases réelles |
-| Outils propres à chaque matière : calcul, chronologie, cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). La matière est reconnue, mais ne change pas encore les exercices |
-| Progression : diagnostic, cinq niveaux par matière, chapitre et notion, difficulté qui suit les réponses, révisions espacées, historique. Aucune note globale | Implémenté et testé sur émulateurs Android 8 et 14, pas encore sur un téléphone ni avec de vrais élèves ([règles et limites](docs/PROGRESSION.md)) |
+| Calcul exact : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes par étapes. Solution détaillée, erreur expliquée, exercice similaire | **Expérimental**, essais sur émulateur en cours : 10 000 exercices recalculés par un programme indépendant, 0 erreur ([mesures et limites](docs/CALCULATION.md)) |
+| Chronologie : dates et événements du cours, frise, étapes, exercices d'ordre. Une date absente ou ambiguë n'est jamais complétée | **Expérimental**, essais sur émulateur en cours : 98 dates justes sur 100 en français et 107 sur 110 en anglais à la première lecture de cours jamais vus ([mesures et limites](docs/CHRONOLOGY.md)) |
+| Autres outils propres à une matière : cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). La matière est reconnue, mais ne change pas encore les exercices |
+| Progression : diagnostic, cinq niveaux par matière, chapitre et notion, difficulté qui suit les réponses, révisions espacées, historique. Aucune note globale | **Expérimental** tant qu'un essai sur un vrai téléphone n'a pas réussi ([guide](docs/PHONE_TRIAL.md)). Testé sur émulateurs et, avec un élève simulé, sur 51 vrais PDF ([règles](docs/PROGRESSION.md), [résultats](docs/benchmarks/PROGRESSION_REAL_PDF.md)) |
 | Examens blancs, fiches | Planifié |
-| Autres diagrammes UML, graphiques, images des PDF, exercices visuels | Planifié : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
-| Calcul et équations, DOCX, OCR | Planifié |
+| Images, graphiques, courbes, tableaux, cartes et schémas des PDF, exercices visuels interactifs, autres diagrammes UML | Planifié, **prochaine priorité** : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
+| DOCX, OCR | Planifié |
 
 **Aujourd'hui, l'application n'utilise aucun modèle d'IA.** DivCore repose sur des règles et des statistiques : il ne reformule pas et n'invente pas.
 
 ### Limites principales
 
 - Les images et graphiques d'un PDF sont signalés, mais pas compris. Un scan n'est pas lu.
-- Les exercices viennent surtout des définitions : un livret de problèmes en donne peu, ou aucun.
+- Les exercices tirés du cours viennent surtout des définitions : environ la moitié des vrais PDF essayés n'en donne aucun. Le calcul et la chronologie ne changent pas cela.
 - La recherche compare les mots, sans synonymes.
 
 Liste complète et résultats des tests, échecs compris : [docs/TESTING.md](docs/TESTING.md).
@@ -55,6 +57,8 @@ cd rust
 cargo test --workspace
 cargo run --example inspect -p document-parser -- mon-cours.pdf "Qu'est-ce que l'osmose ?"
 cargo run --example draw -p diagram-engine -- .
+cargo run --example show -p math-engine -- 3 fr
+cargo run --example timeline -p chronology-engine -- mon-cours.pdf
 ```
 
 Application (JDK 17, SDK et NDK Android, `cargo install cargo-ndk`) :
@@ -66,7 +70,7 @@ ANDROID_NDK_HOME=/chemin/du/ndk scripts/build-android-libs.sh
 cd android && ./gradlew assembleDebug
 ```
 
-L'APK se trouve dans `android/app/build/outputs/apk/debug`. Pour l'utiliser : importer un PDF, ouvrir un chapitre dans **Comprendre**, puis s'exercer dans **Pratiquer** ou suivre les séances de **Progression**.
+L'APK se trouve dans `android/app/build/outputs/apk/debug`. Pour l'utiliser : importer un PDF, ouvrir un chapitre dans **Comprendre**, puis s'exercer dans **Pratiquer** ou suivre les séances de **Progression**. **Chronologie** montre les dates du cours ; **S'entraîner au calcul**, dans la bibliothèque, ne demande aucun cours.
 
 ### Modèle et entraînement
 
@@ -96,18 +100,20 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | French and English: choice of interface, each course analysed in its own language | Implemented, testing incomplete |
 | Explaining a course in a language other than its own | Planned |
 | Small rewording model, French and English | Experimental, **not ready and not in the app**: 32% exact answers in French and 12% in English on 25 real sentences |
-| Tools for each subject: calculation, timelines, maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). The subject is recognised but does not change the exercises yet |
-| Progress: diagnostic, five levels by subject, chapter and notion, difficulty that follows the answers, spaced reviews, history. No overall mark | Implemented and tested on Android 8 and 14 emulators, not yet on a phone nor with real learners ([rules and limits](docs/PROGRESSION.md#english)) |
+| Exact calculation: fractions, order of operations, percentages, units, linear equations, step-by-step problems. Detailed solution, mistake explained, similar exercise | **Experimental**, emulator testing in progress: 10,000 exercises worked out again by an independent program, 0 errors ([figures and limits](docs/CALCULATION.md#english)) |
+| Timeline: dates and events of the course, line to scale, steps, exercises about the order. A missing or unclear date is never completed | **Experimental**, emulator testing in progress: 98 right dates of 100 in French and 107 of 110 in English on the first reading of unseen courses ([figures and limits](docs/CHRONOLOGY.md#english)) |
+| Other tools for one subject: maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). The subject is recognised but does not change the exercises yet |
+| Progress: diagnostic, five levels by subject, chapter and notion, difficulty that follows the answers, spaced reviews, history. No overall mark | **Experimental** until a trial on a real phone succeeds ([guide](docs/PHONE_TRIAL.md#english)). Tested on emulators and, with a simulated learner, on 51 real PDFs ([rules](docs/PROGRESSION.md#english), [results, in French](docs/benchmarks/PROGRESSION_REAL_PDF.md)) |
 | Mock exams, revision sheets | Planned |
-| Other UML diagrams, charts, PDF pictures, visual exercises | Planned: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
-| Calculation and equations, DOCX, OCR | Planned |
+| Pictures, charts, curves, tables, maps and drawings of PDFs, interactive visual exercises, other UML diagrams | Planned, **next priority**: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
+| DOCX, OCR | Planned |
 
 **The app uses no AI model today.** DivCore relies on rules and statistics: it does not reword and does not make things up.
 
 ### Main limits
 
 - Pictures and charts in a PDF are reported but not understood. Scans are not read.
-- Exercises come mostly from definitions: a booklet of problems gives few of them, or none.
+- Exercises drawn from the course come mostly from definitions: about half of the real PDFs tried give none. Calculation and the timeline do not change that.
 - Search compares words and does not know synonyms.
 
 Full list and test results, failures included: [docs/TESTING.md](docs/TESTING.md). The technical documents are in French; their translation has started with the contribution guide.
@@ -125,6 +131,8 @@ cd rust
 cargo test --workspace
 cargo run --example inspect -p document-parser -- my-course.pdf "What is osmosis?"
 cargo run --example draw -p diagram-engine -- .
+cargo run --example show -p math-engine -- 3 en
+cargo run --example timeline -p chronology-engine -- my-course.pdf
 ```
 
 App (JDK 17, Android SDK and NDK, `cargo install cargo-ndk`):
@@ -136,7 +144,7 @@ ANDROID_NDK_HOME=/path/to/ndk scripts/build-android-libs.sh
 cd android && ./gradlew assembleDebug
 ```
 
-The APK is in `android/app/build/outputs/apk/debug`. To use it: import a PDF, open a chapter in **Understand**, then train in **Practise** or follow the sessions in **Progress**.
+The APK is in `android/app/build/outputs/apk/debug`. To use it: import a PDF, open a chapter in **Understand**, then train in **Practise** or follow the sessions in **Progress**. **Timeline** shows the dates of the course; **Practise calculation**, in the library, needs no course.
 
 ### Model and training
 

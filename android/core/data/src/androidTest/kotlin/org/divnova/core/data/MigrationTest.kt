@@ -43,6 +43,13 @@ class MigrationTest {
             database.skills().replace("a", listOf(skill))
             database.skills().replace("a", listOf(skill.copy(level = 3)))
             assertEquals(listOf(3), database.skills().observeAll().first().map { it.level })
+            // Calculation and chronology are kept apart, and a course takes its own answers with it.
+            for ((area, course) in listOf(Area.MATH to "", Area.TIME to "a", Area.TIME to "b")) {
+                database.training().insert(TrainingEntity(0, area.name, course, "x", "k", "", "RECALL", 2, false, 1))
+            }
+            database.training().deleteOf("a")
+            assertEquals(1, database.training().of("MATH", "").size)
+            assertEquals(listOf(0, 1), listOf("a", "b").map { database.training().of("TIME", it).size })
             // The subject is unknown until the course is opened; a choice of the learner is kept over a later analysis.
             assertNull(database.courses().find("a")?.subjectLevel)
             assertNull(database.courses().find("a")?.subject)

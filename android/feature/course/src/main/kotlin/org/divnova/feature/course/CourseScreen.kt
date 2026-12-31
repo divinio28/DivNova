@@ -49,6 +49,7 @@ private val tabs = listOf(
     R.string.course_tab_understand,
     R.string.course_tab_practice,
     R.string.course_tab_progress,
+    R.string.course_tab_time,
     R.string.course_tab_concepts,
     R.string.course_tab_ask,
 )
@@ -63,6 +64,7 @@ fun CourseScreen(
     onOpenConcept: (Int) -> Unit,
     onPractise: (PracticeChoice) -> Unit,
     onStartSession: (SessionMode, Int?) -> Unit,
+    onPractiseTime: () -> Unit,
     onOpenDocument: () -> Unit,
     onOpenSource: (Source) -> Unit,
 ) {
@@ -98,7 +100,8 @@ fun CourseScreen(
                     0 -> Chapters(course, onOpenLesson)
                     1 -> PracticeSetup(viewModel, course.chapters, onPractise)
                     2 -> ProgressTab(viewModel, course.chapters, onStartSession, onOpenConcept)
-                    3 -> Concepts(course, onOpenConcept)
+                    3 -> TimelineTab(viewModel, course.paginated, onPractiseTime, onOpenSource)
+                    4 -> Concepts(course, onOpenConcept)
                     else -> {
                         val answer by viewModel.answer.collectAsStateWithLifecycle()
                         Ask(answer, course.paginated, viewModel::ask, onOpenSource)

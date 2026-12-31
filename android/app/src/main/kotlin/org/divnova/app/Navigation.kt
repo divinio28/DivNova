@@ -23,12 +23,16 @@ import org.divnova.feature.course.PracticeScreen
 import org.divnova.feature.course.ReaderScreen
 import org.divnova.feature.course.SessionScreen
 import org.divnova.feature.course.SessionViewModel
+import org.divnova.feature.course.TimeExerciseScreen
+import org.divnova.feature.course.TimeViewModel
 import org.divnova.feature.diagram.DiagramScreen
 import org.divnova.feature.diagram.DiagramViewModel
 import org.divnova.feature.library.LibraryScreen
 import org.divnova.feature.library.LibraryViewModel
 import org.divnova.feature.library.ProgressScreen
 import org.divnova.feature.library.ProgressViewModel
+import org.divnova.feature.math.MathScreen
+import org.divnova.feature.math.MathViewModel
 import org.divnova.feature.settings.SettingsScreen
 import org.divnova.feature.settings.SettingsViewModel
 
@@ -79,6 +83,7 @@ fun DivNovaNavigation(container: AppContainer) {
                     navigation.navigate(lessonRoute(id, chapter))
                 },
                 onOpenDiagrams = { navigation.navigate("diagrams") },
+                onOpenMath = { navigation.navigate("math") },
                 onOpenProgress = { navigation.navigate("progress") },
                 onOpenSettings = { navigation.navigate("settings") },
             )
@@ -86,6 +91,12 @@ fun DivNovaNavigation(container: AppContainer) {
         composable("diagrams") {
             DiagramScreen(
                 viewModel = viewModel(factory = viewModelFactory { initializer { DiagramViewModel(container.diagrams) } }),
+                onBack = back,
+            )
+        }
+        composable("math") {
+            MathScreen(
+                viewModel = viewModel(factory = viewModelFactory { initializer { MathViewModel(container.math) } }),
                 onBack = back,
             )
         }
@@ -113,7 +124,16 @@ fun DivNovaNavigation(container: AppContainer) {
                 onOpenConcept = { navigation.navigate(conceptRoute(id, it)) },
                 onPractise = { navigation.navigate(practiceRoute(id, it)) },
                 onStartSession = { mode, chapter -> navigation.navigate(sessionRoute(id, mode, chapter)) },
+                onPractiseTime = { navigation.navigate("course/$id/time") },
                 onOpenDocument = { navigation.navigate(readerRoute(id)) },
+                onOpenSource = { navigation.navigate(readerRoute(id, it)) },
+            )
+        }
+        composable("course/{id}/time", listOf(courseArgument)) { entry ->
+            val id = entry.courseId()
+            TimeExerciseScreen(
+                viewModel = viewModel(entry, factory = viewModelFactory { initializer { TimeViewModel(container.courses, id) } }),
+                onBack = back,
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
         }

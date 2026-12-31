@@ -1,6 +1,6 @@
 # Interface Kotlin ↔ Rust
 
-Version : `apiVersion()` = 2. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
+Version : `apiVersion()` = 3. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
 
 | Fonction | Rôle |
 |---|---|
@@ -18,6 +18,10 @@ Version : `apiVersion()` = 2. Elle augmente à chaque changement incompatible. L
 | `Course.progress(réponses)` | Niveau de chaque notion, chapitre et du cours ; points à revoir |
 | `Course.nextStep(réponses, …)` | Exercice suivant, sa raison, et l'explication à montrer avant ou après ; rien quand la séance est finie |
 | `checkRecall(…)`, `overallLevel(…)` | Terme écrit de mémoire ; niveau d'un groupe de notions |
+| `Course.timeline()`, `timeLevels(réponses)` | Événements datés, liens, dates à lire dans le texte, étapes ; niveau de chacun |
+| `Course.timeExercise(réponses, …)`, `checkTime(…)` | Exercice d'ordre suivant, ou rien ; correction avec les paires inversées |
+| `mathSkills(réponses, langue)` | Les 28 compétences et leur niveau |
+| `mathNext(…)`, `mathSimilar(id)`, `mathCheck(id, question, réponse)` | Exercice suivant et exemple résolu, exercice similaire, correction. Passer par `MathEngine` |
 | `Course.regions(source)` | Rectangles à surligner (fractions de page) |
 
 **Diagrammes.** `diagramExercise(tâche, langue, graine)` rend un `DiagramExercise` : `statement()`, `scene()`, `holes()`, `classNames()`, `linkNames()`, puis `checkTarget`, `checkChoices` ou `checkLinks` selon la tâche. `preview(liens)` dessine une réponse en cours ou explique pourquoi un lien est impossible. Le dessin est une `DiagramScene` de formes simples ; `wrong` marque ce qui est à revoir. Passer par `DiagramEngine`.

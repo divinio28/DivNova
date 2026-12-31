@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.divnova.core.data.StudyDay
+import org.divnova.core.design.ExperimentalNote
 import org.divnova.core.design.LevelCounts
 import org.divnova.core.design.R
 import org.divnova.core.design.SectionTitle
@@ -69,6 +70,7 @@ internal fun ProgressTab(
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
+                    ExperimentalNote()
                     if (started) {
                         Text(stringResource(levelNames[progress.level.ordinal]), style = MaterialTheme.typography.headlineSmall)
                         Text(

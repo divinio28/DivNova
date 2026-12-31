@@ -47,6 +47,8 @@ android {
     // The courses that test the Rust engine also test it on a device.
     sourceSets.getByName("androidTest") {
         assets.directories.add("../../rust/document-parser/tests/fixtures")
+        // Real courses fetched by scripts/fetch-real-pdfs.sh. Never stored in the project.
+        assets.directories.add("build/real-pdfs")
     }
 }
 
@@ -57,6 +59,7 @@ dependencies {
     implementation(project(":feature:library"))
     implementation(project(":feature:course"))
     implementation(project(":feature:diagram"))
+    implementation(project(":feature:math"))
     implementation(project(":feature:settings"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)

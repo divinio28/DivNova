@@ -67,6 +67,27 @@ pub enum StepReason {
     Deepen,
 }
 
+impl From<SessionMode> for engine::Mode {
+    fn from(mode: SessionMode) -> Self {
+        match mode {
+            SessionMode::Diagnostic => Self::Diagnostic,
+            SessionMode::Adaptive => Self::Adaptive,
+        }
+    }
+}
+
+impl From<engine::Reason> for StepReason {
+    fn from(reason: engine::Reason) -> Self {
+        match reason {
+            engine::Reason::Diagnostic => Self::Diagnostic,
+            engine::Reason::Mistake => Self::Mistake,
+            engine::Reason::Review => Self::Review,
+            engine::Reason::New => Self::New,
+            engine::Reason::Deepen => Self::Deepen,
+        }
+    }
+}
+
 /// Next exercise of a session, with the explanations that suit the learner.
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct SessionStep {
@@ -159,7 +180,7 @@ pub fn overall_level(counts: Vec<u32>) -> MasteryLevel {
     engine::overall(&counts).into()
 }
 
-fn attempts(records: Vec<AttemptRecord>) -> Vec<engine::Attempt> {
+pub(crate) fn attempts(records: Vec<AttemptRecord>) -> Vec<engine::Attempt> {
     records
         .into_iter()
         .map(|r| engine::Attempt {
@@ -223,10 +244,7 @@ impl Course {
     ) -> Option<SessionStep> {
         let attempts = attempts(records);
         let request = engine::Request {
-            mode: match mode {
-                SessionMode::Diagnostic => engine::Mode::Diagnostic,
-                SessionMode::Adaptive => engine::Mode::Adaptive,
-            },
+            mode: mode.into(),
             section: chapter.map(|c| c as usize),
             answered: answered as usize,
             seed,
@@ -239,13 +257,7 @@ impl Course {
         Some(SessionStep {
             exercise: self.exercise(step.exercise),
             notion: self.knowledge.concepts()[step.concept].label.clone(),
-            reason: match step.reason {
-                engine::Reason::Diagnostic => StepReason::Diagnostic,
-                engine::Reason::Mistake => StepReason::Mistake,
-                engine::Reason::Review => StepReason::Review,
-                engine::Reason::New => StepReason::New,
-                engine::Reason::Deepen => StepReason::Deepen,
-            },
+            reason: step.reason.into(),
             level: step.level.into(),
             before: step.support.before.map(|n| self.notion(n)),
             after: step.support.after.map(|n| self.notion(n)),

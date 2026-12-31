@@ -76,6 +76,44 @@ data class SkillEntity(
     val nextReview: Long?,
 )
 
+/** Which kind of training an answer belongs to. The names are stored. */
+enum class Area { MATH, TIME }
+
+/** Answer to a calculation, or to an exercise about the order of events of a course. */
+@Entity(tableName = "training", indices = [Index("area", "courseId")])
+data class TrainingEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val area: String,
+    /** Empty for calculation, which needs no course. */
+    val courseId: String,
+    val exerciseId: String,
+    /** Skills or events practised, one per line. */
+    val skills: String,
+    /** Those the learner got wrong, one per line. */
+    val missed: String,
+    /** Name of the kind of exercise. */
+    val kind: String,
+    /** From 1 to 4. */
+    val difficulty: Int,
+    val diagnostic: Boolean,
+    val answeredAt: Long,
+)
+
+@Dao
+interface TrainingDao {
+    @Insert
+    suspend fun insert(answer: TrainingEntity)
+
+    @Query("SELECT * FROM training WHERE area = :area AND courseId = :courseId ORDER BY id")
+    suspend fun of(area: String, courseId: String): List<TrainingEntity>
+
+    @Query("SELECT * FROM training WHERE area = :area AND courseId = :courseId ORDER BY id")
+    fun observe(area: String, courseId: String): Flow<List<TrainingEntity>>
+
+    @Query("DELETE FROM training WHERE courseId = :courseId")
+    suspend fun deleteOf(courseId: String)
+}
+
 @Dao
 interface SkillDao {
     @Query("SELECT * FROM skills ORDER BY courseId, position")
@@ -139,13 +177,15 @@ interface CourseDao {
     suspend fun delete(id: String)
 }
 
-@Database(entities = [CourseEntity::class, AnswerEntity::class, SkillEntity::class], version = 4)
+@Database(entities = [CourseEntity::class, AnswerEntity::class, SkillEntity::class, TrainingEntity::class], version = 5)
 abstract class CourseDatabase : RoomDatabase() {
     abstract fun courses(): CourseDao
 
     abstract fun answers(): AnswerDao
 
     abstract fun skills(): SkillDao
+
+    abstract fun training(): TrainingDao
 }
 
 /** Adds the answers. Courses imported with version 1 are kept. */
@@ -184,4 +224,17 @@ internal val ADD_PROGRESS = object : Migration(3, 4) {
     }
 }
 
-internal val MIGRATIONS = arrayOf(ADD_ANSWERS, ADD_SUBJECT, ADD_PROGRESS)
+/** Adds the answers to calculation and to chronology. Nothing else changes. */
+internal val ADD_TRAINING = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `training` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`area` TEXT NOT NULL, `courseId` TEXT NOT NULL, `exerciseId` TEXT NOT NULL, `skills` TEXT NOT NULL, " +
+                "`missed` TEXT NOT NULL, `kind` TEXT NOT NULL, `difficulty` INTEGER NOT NULL, " +
+                "`diagnostic` INTEGER NOT NULL, `answeredAt` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_training_area_courseId` ON `training` (`area`, `courseId`)")
+    }
+}
+
+internal val MIGRATIONS = arrayOf(ADD_ANSWERS, ADD_SUBJECT, ADD_PROGRESS, ADD_TRAINING)

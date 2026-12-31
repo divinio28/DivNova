@@ -1,5 +1,7 @@
 # Progression pédagogique
 
+**Statut : expérimental, tant qu'un essai avec de vrais PDF sur un vrai téléphone n'a pas réussi** ([guide](PHONE_TRIAL.md)). / **Status: experimental until a trial with real PDFs on a real phone succeeds** ([guide](PHONE_TRIAL.md#english)).
+
 [Français](#français) · [English](#english)
 
 ## Français
@@ -35,11 +37,11 @@ Un chapitre, un cours ou une matière a le niveau atteint par au moins six notio
 
 ### Limites
 
-- Seules les notions que le cours définit clairement sont évaluées. Un cours sans définition n'a pas de progression, et l'application le dit.
+- Seules les notions que le cours définit clairement sont évaluées. Un cours sans définition n'a pas de progression, et l'application le dit : c'est le cas de [la moitié des vrais PDF essayés](benchmarks/PROGRESSION_REAL_PDF.md).
 - Les seuils et les délais sont des **choix de DivNova**, inspirés des travaux publiés sur la répétition espacée. Ils n'ont pas été réglés ni validés avec de vrais élèves.
 - Une bonne réponse prouve que la notion est connue dans ce cours, pas une compétence générale dans la matière.
 - La progression par matière dépend de la matière du cours, que vous pouvez corriger. Un cours non identifié a sa propre carte.
-- Les exercices sur les diagrammes UML ne comptent pas encore. Calcul et chronologie viendront avec leurs étapes.
+- Les exercices sur les diagrammes UML ne comptent pas encore. Le [calcul](CALCULATION.md) et la [chronologie](CHRONOLOGY.md) suivent les mêmes règles, avec leurs propres niveaux, à part des notions du cours.
 
 Essayer avec un élève simulé (14 séances, une erreur toutes les 4 réponses) :
 
@@ -80,10 +82,10 @@ A chapter, course or subject has the level reached by at least six notions in te
 
 ### Limits
 
-- Only notions that the course clearly defines are checked. A course without definitions has no progress, and the app says so.
+- Only notions that the course clearly defines are checked. A course without definitions has no progress, and the app says so: about half of the real PDFs tried.
 - Thresholds and delays are **choices made by DivNova**, inspired by published work on spaced repetition. They have not been tuned or validated with real learners.
 - A right answer shows that the notion is known in this course, not a general skill in the subject.
 - Progress by subject depends on the subject of the course, which you can correct. An unidentified course has its own card.
-- UML diagram exercises do not count yet. Calculation and chronology will come with their own steps.
+- UML diagram exercises do not count yet. [Calculation](CALCULATION.md#english) and the [timeline](CHRONOLOGY.md#english) follow the same rules with their own levels, apart from the notions of the course.
 
 The command above also works with an English course.

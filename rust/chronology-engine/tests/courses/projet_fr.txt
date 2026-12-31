@@ -1,0 +1,15 @@
+Conduire un projet
+
+I. Les étapes du projet
+
+Étape 1 : Recueillir les besoins des utilisateurs.
+
+Étape 2 : Rédiger le cahier des charges.
+
+Étape 3 : Développer une première version.
+
+Étape 4 : Tester la version avec les utilisateurs.
+
+II. Histoire du Web
+
+Tim Berners-Lee propose le Web en 1989 au CERN. Le premier site ouvre le 6 août 1991. Le navigateur Mosaic paraît en 1993. Dans les années 2000, les réseaux sociaux se développent.

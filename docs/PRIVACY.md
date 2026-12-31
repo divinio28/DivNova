@@ -4,7 +4,7 @@
 - Ni compte, ni statistiques d'usage, ni publicité.
 - Un cours importé est copié dans le stockage privé de l'application. Le supprimer efface la copie, pas l'original.
 - Les sauvegardes automatiques vers le cloud sont désactivées.
-- Les réponses aux exercices et la progression qui en découle sont enregistrées sur le téléphone, jamais envoyées. Elles sont effacées avec le cours.
+- Les réponses aux exercices et la progression qui en découle sont enregistrées sur le téléphone, jamais envoyées. Elles sont effacées avec le cours. Celles du calcul ne dépendent d'aucun cours : elles partent avec les données de l'application.
 - La matière d'un cours est reconnue sur le téléphone. Elle est enregistrée avec vos corrections et effacée avec le cours.
 - Un seul cours est analysé à la fois ; son analyse reste en mémoire et n'est pas écrite sur le téléphone.
 
