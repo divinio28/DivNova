@@ -256,7 +256,7 @@
     <string name="progress_chapters">By chapter</string>
     <string name="progress_chapters_note">Tap a chapter to work on it.</string>
     <string name="progress_met">%1$d of %2$d notions met</string>
-    <string name="progress_known">Notions acquired and next reviews</string>
+    <string name="progress_known">Notions met and next reviews</string>
     <string name="progress_review_now">to review now</string>
     <string name="progress_review_on">to see again on %1$s</string>
     <string name="progress_answers">Right answers: %1$d out of %2$d</string>

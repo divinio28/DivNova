@@ -23,10 +23,13 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 |---|---|
 | Compilation Rust pour arm64, armv7 et x86-64, alignement 16 Ko | Réussie |
 | `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease` | Réussis |
-| Tests sur émulateur Android 14 et Android 8 | 12 sur 12 pour chacun ([exécution 52952213463](https://github.com/divinio28/DivNova/actions/runs/52952213463)) |
+| Tests sur émulateur Android 14 et Android 8 | 16 sur 16 pour chacun ([exécution 53019010917](https://github.com/divinio28/DivNova/actions/runs/53019010917))
+| Arrêt complet de l'application puis réouverture, en français et en anglais | Langue, matière corrigée et réponse conservées sur les deux versions |
 | APK release non signé, arm64 / armv7 / universel | 4,8 / 4,0 / 10,1 Mo |
 
-Ils suivent un élève avec de vrais PDF : import, plan, leçon, réponse à une question, page citée, cinq exercices, résultat, erreurs retrouvées, notions, recherche, renommage, suppression. Un autre vérifie que la mise à jour conserve les cours. Trois suivent la matière : reconnue en français et en anglais, mise en doute, corrigée, gardée après une nouvelle analyse. **L'interface de ces émulateurs est en anglais** ; ses textes français ne sont pas parcourus par un test.
+Ils suivent un élève avec de vrais PDF : import, plan, leçon, réponse à une question, page citée, cinq exercices, résultat, erreurs retrouvées, notions, recherche, renommage, suppression. Un autre vérifie que la mise à jour conserve les cours. Trois suivent la matière : reconnue en français et en anglais, mise en doute, corrigée, gardée après une nouvelle analyse. Deux suivent la progression, avec l'interface en français puis en anglais : diagnostic, résultat, séance, historique, une matière qui avance sans l'autre. Les autres parcours utilisent l'interface en anglais.
+
+**Relecture à l'œil** des captures d'écran de la matière et de la progression, dans les deux langues et sur les deux versions. Elle a trouvé ce que les tests ne voyaient pas : une séance qui annonçait une explication sans la montrer, une couleur presque invisible, des accords et des guillemets fautifs, un intitulé trompeur. Tout est corrigé.
 
 L'essai sur Android 8 a révélé un plantage du moteur, corrigé par l'option `java_8_compatible` d'UniFFI.
 
@@ -50,7 +53,7 @@ La relecture a été faite sur des cours courts et bien écrits. Un cours confus
 | Choix de l'exercice suivant, long cours de 134 notions, sur serveur | 47 ms |
 | Mise à jour de la base, version 3 vers 4 | Réponses conservées |
 
-**Les élèves sont simulés.** Rien ne prouve encore que ces règles font mieux apprendre : il faut des essais avec de vrais élèves.
+**Les élèves sont simulés**, et les séances de l'application ont été essayées avec des cours TXT, pas encore avec un PDF. Rien ne prouve encore que ces règles font mieux apprendre : il faut des essais avec de vrais élèves.
 
 ### Diagrammes de classes
 

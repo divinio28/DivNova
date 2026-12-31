@@ -27,7 +27,7 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 | Expliquer un cours dans une autre langue que la sienne | Planifié |
 | Petit modèle de reformulation, français et anglais | Expérimental, **pas prêt et pas dans l'application** : 32 % de réponses exactes en français et 12 % en anglais sur 25 phrases réelles |
 | Outils propres à chaque matière : calcul, chronologie, cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). La matière est reconnue, mais ne change pas encore les exercices |
-| Progression : diagnostic, cinq niveaux par matière, chapitre et notion, difficulté qui suit les réponses, révisions espacées, historique. Aucune note globale | Implémenté, essais sur émulateur en cours ([règles et limites](docs/PROGRESSION.md)) |
+| Progression : diagnostic, cinq niveaux par matière, chapitre et notion, difficulté qui suit les réponses, révisions espacées, historique. Aucune note globale | Implémenté et testé sur émulateurs Android 8 et 14, pas encore sur un téléphone ni avec de vrais élèves ([règles et limites](docs/PROGRESSION.md)) |
 | Examens blancs, fiches | Planifié |
 | Autres diagrammes UML, graphiques, images des PDF, exercices visuels | Planifié : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
 | Calcul et équations, DOCX, OCR | Planifié |
@@ -97,7 +97,7 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | Explaining a course in a language other than its own | Planned |
 | Small rewording model, French and English | Experimental, **not ready and not in the app**: 32% exact answers in French and 12% in English on 25 real sentences |
 | Tools for each subject: calculation, timelines, maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). The subject is recognised but does not change the exercises yet |
-| Progress: diagnostic, five levels by subject, chapter and notion, difficulty that follows the answers, spaced reviews, history. No overall mark | Implemented, emulator testing in progress ([rules and limits](docs/PROGRESSION.md#english)) |
+| Progress: diagnostic, five levels by subject, chapter and notion, difficulty that follows the answers, spaced reviews, history. No overall mark | Implemented and tested on Android 8 and 14 emulators, not yet on a phone nor with real learners ([rules and limits](docs/PROGRESSION.md#english)) |
 | Mock exams, revision sheets | Planned |
 | Other UML diagrams, charts, PDF pictures, visual exercises | Planned: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
 | Calculation and equations, DOCX, OCR | Planned |

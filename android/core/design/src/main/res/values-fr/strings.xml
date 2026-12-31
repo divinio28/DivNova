@@ -260,7 +260,7 @@
     <string name="progress_chapters">Par chapitre</string>
     <string name="progress_chapters_note">Touchez un chapitre pour travailler dessus.</string>
     <string name="progress_met">%1$d notions vues sur %2$d</string>
-    <string name="progress_known">Notions acquises et prochaines révisions</string>
+    <string name="progress_known">Notions vues et prochaines révisions</string>
     <string name="progress_review_now">à réviser maintenant</string>
     <string name="progress_review_on">à revoir le %1$s</string>
     <string name="progress_answers">Réponses justes : %1$d sur %2$d</string>
