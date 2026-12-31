@@ -23,6 +23,7 @@ exercises_simplify linear_equation quadratic_equation standard_form ~square ~mul
 continuous_function matrices ~row ~column eigenvalue linear_combination hypothesis_test
 confidence_interval normal_distribution sample_mean ~frequency_table z-score parabolas ~rate_of_change
 factorization vertex inscribed bisector congruent ~similar_triangle tangent_line
+maths ~calculate
 
 [physics-chemistry]
 ~equation ~vector ~angle ~axis ~coordinate ~cosine ~sine
@@ -86,6 +87,7 @@ syntax tuple ~input ~output ~module expression_operator ~keyword integer_type fl
 indexing nested data_type source_code spreadsheet word_processor desktop ~app hardware ~information_system
 it_system malware phishing virtual_machine big_data machine_learning neural_network dataframe ~digital
 ~security cyberattack ~online agile devops blockchain erp ~user_interface
+open-source ~coding
 
 [technology]
 !electronics !robotics
@@ -100,6 +102,8 @@ inductance voltage_regulator breadboard multimeter circuit led pwm op-amp opamp 
 flip-flop ~voltage ~current ~resistance_value soldering_iron pcb microprocessor ~input ~output amplify
 rectifier inverter battery additive_manufacturing filament extruder ~printing ~layer thermoplastic cnc
 stepper servo actuators datasheet pinout oscillator ~frequency
+kirchhoff thevenin norton ammeter voltmeter series_circuit parallel_circuit rc_circuit ~circuit_diagram
+electronics_lab
 
 [agriculture]
 !agriculture !agronomy !agronomist
@@ -152,6 +156,7 @@ central_business_district ~nation-state supranational devolution gerrymandering 
 ~developed_country developing_country less_developed gis remote_sensing map_projection topographic
 population_pyramid population_density ~agriculture ~industry distance_decay space-time_compression place_name
 toponym glacier erosion delta peninsula watershed tundra savanna
+atlas ~landscape ~capital_city
 
 [language]
 !essay ~idea
@@ -263,6 +268,7 @@ enforce ~enforcement ~proceeding litigant tortious burden_of_proof torts trade_s
 ~invention inventor fair_use license_agreement ~author copyrighted trade_dress uspto habeas_corpus
 justiciable specific_performance offer_and_acceptance indemnity bailment pledge minor_contract
 indian_contract_act writ high_court fundamental_rights
+intellectual_property patents
 
 [social-sciences]
 !psychotherapist ethnocentrism prejudice discriminate minority minority_group dominant_group ~neuron ~hormone ~cell

@@ -36,7 +36,7 @@ fn main() {
                 let Ok(text) = std::fs::read_to_string(&path) else {
                     continue;
                 };
-                let result = recognize(&text, language);
+                let result = recognize("", &text, language);
                 let found = result.subject.map(|(s, _)| s.id());
                 let row = rows.entry(expected.clone()).or_default();
                 row[0] += 1;

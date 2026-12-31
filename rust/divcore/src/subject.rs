@@ -8,7 +8,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::OnceLock;
 
-use text_engine::{fold, is_stopword, stem, tokenize, Language, TokenKind};
+use text_engine::{clean, fold, is_stopword, stem, tokenize, Language, TokenKind};
 
 /// Subjects DivNova can recognise.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -108,7 +108,7 @@ pub struct Candidate {
     pub subject: Subject,
     /// Part of the evidence that points to it, between 0 and 1.
     pub share: f64,
-    /// Words of the text that point to it, strongest first.
+    /// Words that point to it, as the text writes them, strongest first.
     pub words: Vec<String>,
 }
 
@@ -119,13 +119,12 @@ pub struct Recognition {
     pub subject: Option<(Subject, Confidence)>,
     /// Subjects with some evidence, best first.
     pub candidates: Vec<Candidate>,
-    /// Evidence for the best subject, relative to the length of the text.
-    pub strength: f64,
 }
 
 /// Different words a subject needs before it is considered.
 const MIN_WORDS: usize = 4;
-/// Evidence needed per root of the length: a long text meets every vocabulary.
+/// Evidence needed per root of the length: the longer the text, the more words it
+/// meets by chance.
 const MIN_STRENGTH: f64 = 0.2;
 /// How far the best subject must be above the second one.
 const MIN_LEAD: f64 = 1.3;
@@ -196,17 +195,93 @@ fn stems(text: &str, language: Language) -> Vec<String> {
 }
 
 /// Longest expression of the lexicon, in words.
-const LONGEST: usize = 4;
+const LONGEST: usize = 5;
+/// Past this length words are counted per page rather than in total: a whole
+/// book repeats the words of every subject.
+const REFERENCE: f64 = 6000.0;
+/// Part of the evidence a subject named by the title must have in the text.
+const TITLE_SHARE: f64 = 0.15;
+
+/// Words that name a subject in the title of a course or of its file.
+const TITLES: [(Subject, &[&str]); 13] = [
+    (
+        Subject::Mathematics,
+        &[
+            "maths",
+            "math",
+            "mathematiques",
+            "mathematics",
+            "algebre",
+            "algebra",
+            "geometrie",
+            "geometry",
+        ],
+    ),
+    (
+        Subject::PhysicsChemistry,
+        &["physique", "chimie", "physique-chimie", "physics", "chemistry"],
+    ),
+    (Subject::Biology, &["svt", "biologie", "biology", "geologie", "geology"]),
+    (
+        Subject::Computing,
+        &["informatique", "programmation", "computing", "programming", "nsi"],
+    ),
+    (
+        Subject::Technology,
+        &[
+            "electronique",
+            "electrotechnique",
+            "electronics",
+            "technologie",
+            "technology",
+        ],
+    ),
+    (Subject::Agriculture, &["agriculture", "agronomie", "agronomy"]),
+    (Subject::History, &["histoire", "history"]),
+    (Subject::Geography, &["geographie", "geography", "geo"]),
+    (Subject::Philosophy, &["philosophie", "philosophy", "philo"]),
+    (
+        Subject::Economics,
+        &["economie", "economics", "macroeconomie", "microeconomie"],
+    ),
+    (Subject::Accounting, &["comptabilite", "compta", "accounting"]),
+    (Subject::Law, &["droit", "law"]),
+    (
+        Subject::SocialSciences,
+        &["sociologie", "sociology", "psychologie", "psychology"],
+    ),
+];
 
 fn past_year(word: &str) -> bool {
     word.len() == 4 && word.parse::<u32>().is_ok_and(|y| (1000..1980).contains(&y))
 }
 
-/// Recognises the subject of a text written in `language`.
-pub fn recognize(text: &str, language: Language) -> Recognition {
+/// Subject named by a title, when it names exactly one.
+fn named_by(title: &str) -> Option<Subject> {
+    // File names join words with `_` and `-`: "cours_maths-3e".
+    let words: Vec<String> = fold(title)
+        .split(|c: char| !c.is_alphabetic())
+        .map(str::to_string)
+        .collect();
+    let mut named = TITLES
+        .iter()
+        .filter(|(_, names)| words.iter().any(|w| names.contains(&w.as_str())))
+        .map(|(s, _)| *s);
+    let first = named.next()?;
+    named.next().is_none().then_some(first)
+}
+
+/// Recognises the subject of a text written in `language`. The title, which may
+/// be empty, settles a doubt but never replaces the text.
+pub fn recognize(title: &str, text: &str, language: Language) -> Recognition {
     let lexicon = Lexicon::of(language);
-    let words = stems(text, language);
-    let mut counts: HashMap<&str, usize> = HashMap::new();
+    let tokens: Vec<_> = tokenize(text)
+        .into_iter()
+        .filter(|t| t.kind != TokenKind::Symbol)
+        .collect();
+    let words: Vec<String> = tokens.iter().map(|t| stem(&t.folded, language)).collect();
+    // Expression, how many times it occurs, and how it is first written.
+    let mut counts: HashMap<&str, (usize, &str)> = HashMap::new();
     let mut i = 0;
     while i < words.len() {
         // The longest expression wins: "champ lexical" says nothing about a field.
@@ -218,21 +293,24 @@ pub fn recognize(text: &str, language: Language) -> Recognition {
             // Without accents some words meet a small word: "maïs" and "mais".
             Some((key, 1)) if is_stopword(key, language) => i += 1,
             Some((key, n)) => {
-                *counts.entry(key).or_default() += 1;
+                let written = &text[tokens[i].span.start..tokens[i + n - 1].span.end];
+                counts.entry(key).or_insert((0, written)).0 += 1;
                 i += n;
             }
             None => i += 1,
         }
     }
 
+    let scale = (REFERENCE / words.len().max(1) as f64).min(1.0);
     let mut evidence: HashMap<Subject, Vec<(f64, &str)>> = HashMap::new();
-    for (key, count) in counts {
+    for (key, (count, written)) in counts {
         let subjects = &lexicon.terms[key];
         // Repeating a word adds less and less; sharing it divides its value;
         // an expression says more than a single word.
-        let value = (count as f64).sqrt().min(4.0) * if key.contains(' ') { 1.5 } else { 1.0 } / subjects.len() as f64;
+        let expression = if key.contains(' ') { 1.5 } else { 1.0 };
+        let value = (count as f64 * scale).sqrt().min(4.0) * expression / subjects.len() as f64;
         for (subject, weight) in subjects {
-            evidence.entry(*subject).or_default().push((value * weight, key));
+            evidence.entry(*subject).or_default().push((value * weight, written));
         }
     }
     let years: BTreeSet<&str> = words.iter().map(String::as_str).filter(|w| past_year(w)).collect();
@@ -241,33 +319,42 @@ pub fn recognize(text: &str, language: Language) -> Recognition {
         found.extend(years.into_iter().take(MAX_YEARS).map(|y| (YEAR, y)));
     }
     let total: f64 = evidence.values().flatten().map(|(v, _)| v).sum();
-    let mut candidates: Vec<(f64, usize, Candidate)> = evidence
+    let mut candidates: Vec<Candidate> = evidence
         .into_iter()
         .map(|(subject, mut found)| {
             found.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(b.1)));
-            let score: f64 = found.iter().map(|(v, _)| v).sum();
-            let candidate = Candidate {
+            Candidate {
                 subject,
-                share: score / total,
-                words: found.iter().map(|(_, w)| w.to_string()).collect(),
-            };
-            (score, found.len(), candidate)
+                share: found.iter().map(|(v, _)| v).sum::<f64>() / total,
+                words: found.iter().map(|(_, w)| clean(w)).collect(),
+            }
         })
         .collect();
-    candidates.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.2.subject.cmp(&b.2.subject)));
+    candidates.sort_by(|a, b| b.share.total_cmp(&a.share).then(a.subject.cmp(&b.subject)));
 
-    let strength = candidates.first().map_or(0.0, |c| c.0) / (words.len().max(1) as f64).sqrt();
-    let subject = candidates.first().and_then(|(score, count, best)| {
-        let second = candidates.get(1).map_or(0.0, |c| c.0);
-        if *count < MIN_WORDS || strength < MIN_STRENGTH || *score < second * MIN_LEAD {
-            return None;
-        }
-        let sure = *score >= second * SURE_LEAD && *count >= SURE_WORDS;
-        Some((best.subject, if sure { Confidence::Sure } else { Confidence::Likely }))
-    });
-    Recognition {
-        subject,
-        candidates: candidates.into_iter().map(|c| c.2).collect(),
-        strength,
+    let subject = settle(title, &mut candidates, total, words.len());
+    Recognition { subject, candidates }
+}
+
+fn settle(title: &str, candidates: &mut [Candidate], total: f64, length: usize) -> Option<(Subject, Confidence)> {
+    let named = named_by(title);
+    if let Some(i) = candidates
+        .iter()
+        .position(|c| Some(c.subject) == named && c.share >= TITLE_SHARE)
+    {
+        candidates[..=i].rotate_right(1);
+        let sure = i == 0 && candidates[0].words.len() >= SURE_WORDS;
+        return Some((
+            candidates[0].subject,
+            if sure { Confidence::Sure } else { Confidence::Likely },
+        ));
     }
+    let best = candidates.first()?;
+    let second = candidates.get(1).map_or(0.0, |c| c.share);
+    let strength = best.share * total / (length as f64).min(REFERENCE).sqrt();
+    if best.words.len() < MIN_WORDS || strength < MIN_STRENGTH || best.share < second * MIN_LEAD {
+        return None;
+    }
+    let sure = best.share >= second * SURE_LEAD && best.words.len() >= SURE_WORDS;
+    Some((best.subject, if sure { Confidence::Sure } else { Confidence::Likely }))
 }

@@ -27,6 +27,10 @@ matrice_inversible symétrique symétrie ~constante gauss loi_normale échantill
 bissectrice médiatrice homothétie équation_du_second_degré inéquations suite_géométrique suite_arithmétique
 loi_de_probabilité tirage arbre_pondéré ~tableau_de_signe trinôme antécédent image_par fractions ~majorée
 calculatrice
+maths multiplication addition soustraction multiplier diviser arrondir encadrer dizaine centaine millier
+pourcentage moyenne numération opération_posée table_de_multiplication ~reste ~tableau ~virgule ~quantité
+~valeur ~nombre nombre_entier nombre_décimal décimaux ~effectif ~fréquence ~double ~moitié ~problème
+~comparer ~tarif ~unité ~mesure proportionnel
 
 [physics-chemistry]
 ~équation ~vecteur ~angle ~axe ~repère
@@ -112,6 +116,7 @@ inductance multimètre led ampli_op amplificateur_opérationnel mosfet bipolaire
 oscillateur redresseur redressement onduleur régulateur ~tension ~courant ~fréquence électronicien
 microprocesseur plaque_d'essai platine datasheet fiche_technique fer_à_souder gain filtre passe-bas
 passe-haut ~circuits rétroaction hacheur transformateur potentiomètre électrovanne grafcet ~servomoteur
+loi_d'ohm loi_des_mailles loi_des_nœuds
 
 [agriculture]
 !agronomie !agronome
@@ -151,6 +156,8 @@ clemenceau verdun poincaré churchill roosevelt marshall otan mur_de_berlin
 perestroïka gorbatchev mao mai_1968 cinquième_république quatrième_république entre-deux-guerres
 front_populaire blum pétain débarquement libération merina radama ranavalona
 andrianampoinimerina
+~ouvrier ~ville ~usine révolution_industrielle jules_ferry gaulois gaule vercingétorix jules_césar
+préhistoire néolithique paléolithique hommes_préhistoriques machine_à_vapeur ~mine
 
 [geography]
 !géographie !géographe
@@ -167,6 +174,8 @@ natalité mortalité espérance_de_vie ~afrique ~asie pays_en_développement pay
 bidonville étalement_urbain gentrification mégapole espace_rural espaces_maritimes zee détroit canal_de_suez
 interface_maritime delta savane cyclone inondation toundra sig télédétection antananarivo madagascar
 haute_terre
+atlas planisphère ~capitale ~paysage ~département ~localiser ~commune ~aménager ~littoraux ~quartier
+~déplacer ~internet ~quotidien métropoles
 
 [language]
 !grammaire !orthographe !conjugaison
@@ -184,6 +193,8 @@ deuxième_groupe troisième_groupe phrase_complexe connecteur_logique ~expressio
 registre_de_langue registre_familier registre_soutenu ~traduis pronoms accord_du_participe
 proposition_relative concordance_des_temps accent_aigu accent_grave cédille homonyme paronyme ~oral ~nuance
 être_ou_avoir pluriel_des_noms
+~lettre ~dictionnaire ~famille_de_mots compléments nature_du_mot sens_propre sens_figuré expressions ~conte
+~poème ~rédiger
 
 [literature]
 !littérature !poésie !poète !romancier
@@ -244,6 +255,7 @@ délocalisation ~compétitivité droit_de_douane politique_économique politique
 demande_globale sous-emploi chômage_structurel chômage_conjoncturel externalités quotas_d'émission taxe
 crise_de_1929 crise_financière subprimes bulle_spéculative ressources_humaines plan_marketing positionnement
 segmentation part_de_marché business_plan entrepreneur swot
+marketing_digital ~numérique comptabilité_nationale vab valeur_ajoutée_brute
 
 [accounting]
 !comptabilité !comptable !expert-comptable
