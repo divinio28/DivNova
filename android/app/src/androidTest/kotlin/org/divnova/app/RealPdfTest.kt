@@ -61,7 +61,7 @@ class RealPdfTest {
         assertTrue("${notions.size} notions", notions.size >= 5)
 
         // Diagnostic, on the screen.
-        tap(hasText(course.title))
+        openCourse(course)
         tap(hasText(text(R.string.course_tab_progress)))
         tap(hasTestTag("start-diagnostic"))
         var questions = 0

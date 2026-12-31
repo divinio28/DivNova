@@ -43,7 +43,7 @@ class TimeFlowTest {
         speak(language)
         openLibrary()
         val course = import("chronologie-$language.txt", content)
-        tap(hasText(course.title))
+        openCourse(course)
         tap(hasText(text(R.string.course_tab_time)))
         waitFor(hasTestTag("time-line"))
         capture("60-timeline-$language")

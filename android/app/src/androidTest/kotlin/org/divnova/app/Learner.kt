@@ -3,9 +3,11 @@ package org.divnova.app
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -15,6 +17,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -49,6 +53,13 @@ class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<M
         // Tabs and long cards may be partly outside a small screen.
         runCatching { node.performScrollTo() }
         node.performClick()
+    }
+
+    /** Opens a course from the library. The middle of its card is the subject, so the title is touched. */
+    fun openCourse(course: CourseEntity) {
+        waitFor(hasText(course.title))
+        compose.onAllNodes(hasText(course.title)).onFirst().performTouchInput { click(Offset(28.dp.toPx(), 28.dp.toPx())) }
+        waitFor(hasText(text(R.string.course_tab_understand)))
     }
 
     /** Shows the application in a language, "fr" or "en". An empty tag follows the phone again. */
