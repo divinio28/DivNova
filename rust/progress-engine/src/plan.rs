@@ -213,7 +213,7 @@ pub fn next_step(document: &Document, kb: &KnowledgeBase, learner: Learner, requ
         Mode::Adaptive => length,
     };
     Some(Step {
-        support: support(kb, concept, reason, level),
+        support: support(kb, concept, reason, level, situation.explains(concept)),
         exercise,
         concept,
         reason,
@@ -287,8 +287,12 @@ impl Situation<'_> {
         // 1. Mistakes, one easier step at a time.
         let weak = self.concepts.iter().filter(|c| self.skills[c].is_weak());
         if let Some(c) = least_sure(weak.filter(rested).collect()) {
-            let easier = self.skills[&c].failed_at.saturating_sub(1).max(1);
-            return Some((c, Reason::Mistake, easier));
+            let difficulty = if self.explains(c) {
+                1
+            } else {
+                self.skills[&c].failed_at.saturating_sub(1).max(1)
+            };
+            return Some((c, Reason::Mistake, difficulty));
         }
         // 2. What is about to be forgotten.
         let due = self
@@ -345,6 +349,12 @@ impl Situation<'_> {
             .map(|c| (c, Reason::New, 1))
     }
 
+    /// Whether a missed notion starts again from its explanation: nothing shows that it
+    /// was ever known, and the last correction is not from this session.
+    fn explains(&self, concept: usize) -> bool {
+        self.skills[&concept].level() == Level::Discovery && self.asked(concept).is_none()
+    }
+
     /// Whether the learner met this notion for the first time in this session.
     fn first_asked_here(&self, concept: usize) -> bool {
         let before = &self.attempts[..self.attempts.len() - self.session.len()];
@@ -393,7 +403,7 @@ impl Situation<'_> {
 }
 
 /// The less a notion is known, the more is explained, and the sooner.
-fn support(kb: &KnowledgeBase, concept: usize, reason: Reason, level: Level) -> Support {
+fn support(kb: &KnowledgeBase, concept: usize, reason: Reason, level: Level, explained: bool) -> Support {
     let all = notion(kb, concept);
     let empty = Notion {
         concept,
@@ -416,6 +426,18 @@ fn support(kb: &KnowledgeBase, concept: usize, reason: Reason, level: Level) -> 
                 ..all.clone()
             }),
             after: None,
+        },
+        (Reason::Mistake, _) if explained => Support {
+            before: useful(Notion {
+                facts: Vec::new(),
+                links: Vec::new(),
+                ..all.clone()
+            }),
+            after: useful(Notion {
+                facts: all.facts,
+                links: all.links,
+                ..empty.clone()
+            }),
         },
         // What it relies on is reminded first; the whole explanation comes after.
         (Reason::Mistake, _) => Support {

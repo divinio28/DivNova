@@ -162,6 +162,21 @@ fn a_missed_notion_comes_back_easier_and_better_explained() {
 }
 
 #[test]
+fn what_a_diagnostic_shows_as_unknown_is_explained_first() {
+    for bytes in [FRENCH, ENGLISH] {
+        let course = read(bytes);
+        let mut pupil = Pupil::new(&course);
+        pupil.session(Mode::Diagnostic, None, |_, _| false);
+        let steps = pupil.session(Mode::Adaptive, None, |_, _| true);
+        assert_eq!(steps[0].reason, Reason::Mistake);
+        for step in steps.iter().filter(|s| s.reason == Reason::Mistake) {
+            assert!(step.support.before.as_ref().unwrap().definition.is_some());
+            assert_eq!(step.exercise.difficulty, 1);
+        }
+    }
+}
+
+#[test]
 fn reviews_come_on_time_and_the_most_forgotten_first() {
     let course = read(ENGLISH);
     let mut pupil = Pupil::new(&course);

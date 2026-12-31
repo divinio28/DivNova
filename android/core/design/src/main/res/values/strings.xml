@@ -259,7 +259,7 @@
     <string name="progress_known">Notions acquired and next reviews</string>
     <string name="progress_review_now">to review now</string>
     <string name="progress_review_on">to see again on %1$s</string>
-    <string name="progress_answers">%1$d right answers out of %2$d</string>
+    <string name="progress_answers">Right answers: %1$d out of %2$d</string>
     <string name="progress_history">History</string>
     <string name="session_diagnostic">Diagnostic</string>
     <string name="session_adaptive">Adapted session</string>
@@ -272,7 +272,8 @@
     <string name="session_up_to_date">Everything is up to date</string>
     <string name="session_up_to_date_text">The notions you met are still fresh. Come back on the next review date, or choose your exercises in the Practise tab.</string>
     <string name="reason_diagnostic">To find out whether you already know this notion.</string>
-    <string name="reason_mistake">You got this notion wrong earlier: here it is again, with what to know first.</string>
+    <string name="reason_mistake">You got this notion wrong earlier: here it is again, asked another way.</string>
+    <string name="reason_mistake_explained">You got this notion wrong earlier: back to the explanation of the course, then a question.</string>
     <string name="reason_review">It is time to see this notion again, before you forget it.</string>
     <string name="reason_new">New notion: first the explanation of the course, then a question.</string>
     <string name="reason_deepen">You know this notion: here is a harder question.</string>

@@ -80,11 +80,11 @@ class ProgressFlowTest {
         waitFor(hasText(discovery, substring = true))
         capture("43-progress-$language")
 
-        // The session starts with what was missed, with what to know first.
+        // The session starts with what was missed, explained again before the question.
         tap(hasTestTag("start-session"))
-        compose.waitUntil(15_000) { shown(hasText(text(R.string.reason_mistake))) || shown(hasText(text(R.string.reason_deepen))) }
+        waitFor(hasText(text(R.string.reason_mistake_explained)))
         capture("44-session-$language")
-        if (shown(hasText(text(R.string.session_ready)))) tap(hasText(text(R.string.session_ready)))
+        tap(hasText(text(R.string.session_ready)))
         answer("session")
         capture("45-session-correction-$language")
         tap(hasContentDescription(text(R.string.back)))

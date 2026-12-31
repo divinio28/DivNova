@@ -36,7 +36,7 @@ val levelNames = listOf(
 @Composable
 private fun levelColor(level: Int): Color {
     val colors = MaterialTheme.colorScheme
-    return if (level == 0) colors.surfaceVariant else lerp(colors.primaryContainer, colors.primary, (level - 1) / 4f)
+    return if (level == 0) colors.surfaceVariant else lerp(colors.primaryContainer, colors.primary, level / 5f)
 }
 
 /** How many notions are at each level: a bar, then the same thing in words. */

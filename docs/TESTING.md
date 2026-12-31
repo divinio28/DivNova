@@ -7,7 +7,7 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 110 réussis sur 110 |
+| Tests Rust | 111 réussis sur 111 |
 | Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 19 réussis sur 19 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |

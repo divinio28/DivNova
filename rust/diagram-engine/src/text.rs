@@ -142,7 +142,7 @@ fn meaning(r: &Relation, language: Language) -> String {
         }
         RelationKind::Association => say!(
             language,
-            "Les classes {a} et {b} sont liées par l'association « {label} ».",
+            "Les classes {a} et {b} sont liées par l'association «\u{a0}{label}\u{a0}».",
             "The classes {a} and {b} are linked by the association “{label}”."
         ),
     }
@@ -230,12 +230,12 @@ pub fn explain(mistake: &Difference, language: Language) -> String {
         }
         Difference::MissingMember { class, member } => say!(
             language,
-            "Il manque « {member} » dans {class}.",
+            "Il manque «\u{a0}{member}\u{a0}» dans {class}.",
             "“{member}” is missing from {class}."
         ),
         Difference::ExtraMember { class, member } => say!(
             language,
-            "L'énoncé ne place pas « {member} » dans {class}.",
+            "L'énoncé ne place pas «\u{a0}{member}\u{a0}» dans {class}.",
             "The text does not put “{member}” in {class}."
         ),
         Difference::MissingRelation(r) => {

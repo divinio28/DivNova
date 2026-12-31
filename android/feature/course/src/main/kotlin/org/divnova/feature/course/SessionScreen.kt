@@ -35,10 +35,10 @@ import org.divnova.core.engine.ffi.StepReason
 private val SessionMode.title: Int
     get() = if (this == SessionMode.DIAGNOSTIC) R.string.session_diagnostic else R.string.session_adaptive
 
-private val StepReason.explanation: Int
-    get() = when (this) {
+private val SessionStep.why: Int
+    get() = when (reason) {
         StepReason.DIAGNOSTIC -> R.string.reason_diagnostic
-        StepReason.MISTAKE -> R.string.reason_mistake
+        StepReason.MISTAKE -> if (before?.definition != null) R.string.reason_mistake_explained else R.string.reason_mistake
         StepReason.REVIEW -> R.string.reason_review
         StepReason.NEW -> R.string.reason_new
         StepReason.DEEPEN -> R.string.reason_deepen
@@ -136,7 +136,7 @@ private fun Header(step: SessionStep) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     // The notion is the answer of most questions: it is not named here.
-    Text(stringResource(step.reason.explanation), style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(step.why), style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

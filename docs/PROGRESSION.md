@@ -29,7 +29,7 @@ Un chapitre, un cours ou une matière a le niveau atteint par au moins six notio
 ### Difficulté, explications, révisions
 
 - **Exercices**, du plus facile au plus difficile : vrai ou faux et association, choix, texte à compléter, terme à écrire de mémoire. Une petite faute de frappe est acceptée et signalée.
-- **Explications** : une notion nouvelle ou manquée est présentée d'abord, avec les notions dont elle dépend. Plus le niveau monte, moins l'aide vient avant la question. Tout est une phrase exacte du cours, avec sa page si le document en a.
+- **Explications** : une notion nouvelle, ou manquée sans avoir jamais été acquise, est présentée d'abord, avec les notions dont elle dépend. Une notion déjà connue puis manquée est d'abord redemandée autrement, puis expliquée en entier. Plus le niveau monte, moins l'aide vient avant la question. Tout est une phrase exacte du cours, avec sa page si le document en a.
 - **Erreur** : la notion revient plus loin dans la séance, plus facile.
 - **Révision** : après une bonne réponse, l'écart grandit ; après une erreur, il se réduit. Une réponse trouvée par chance compte moins (un vrai ou faux vaut la moitié).
 
@@ -64,7 +64,7 @@ A level is proved by the hardest question answered **and** by how long the notio
 | Level | Question answered | Estimated memory |
 |---|---|---|
 | Discovery | Met, not mastered yet | – |
-| Basics | Recognise it | 1 day |
+| Fundamentals | Recognise it | 1 day |
 | Intermediate | Tell it apart from close notions | 3 days |
 | Advanced | Complete it in context | 10 days |
 | Expertise | Recall it without help, on 3 different days | 45 days |
@@ -74,7 +74,7 @@ A chapter, course or subject has the level reached by at least six notions in te
 ### Difficulty, explanations, reviews
 
 - **Exercises**, easiest first: true or false and matching, choice, fill in the blanks, writing the term from memory. A small typing mistake is accepted and pointed out.
-- **Explanations**: a new or missed notion is shown first, with the notions it relies on. As the level rises, less help comes before the question. Everything is an exact sentence of the course, with its page when the document has pages.
+- **Explanations**: a new notion, or one missed and never mastered, is shown first, with the notions it relies on. A notion once known and then missed is first asked another way, then fully explained. As the level rises, less help comes before the question. Everything is an exact sentence of the course, with its page when the document has pages.
 - **Mistake**: the notion comes back later in the session, easier.
 - **Review**: the gap grows after a right answer and shrinks after a mistake. An answer that luck could give counts for less (true or false counts for half).
 
