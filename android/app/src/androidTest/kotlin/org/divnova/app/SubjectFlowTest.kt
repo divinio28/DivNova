@@ -12,7 +12,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
-import org.divnova.core.data.CourseRepository
+import org.divnova.core.data.Storage
 import org.divnova.core.design.R
 import org.divnova.core.engine.CourseEngine
 import org.junit.After
@@ -76,7 +76,7 @@ class SubjectFlowTest {
         waitFor(choice)
 
         // Another analysis of the same course does not undo it.
-        val again = CourseRepository.create(compose.activity.applicationContext, CourseEngine())
+        val again = Storage(compose.activity.applicationContext).courses(CourseEngine())
         runBlocking {
             again.open(course.id).close()
             val stored = again.find(course.id)!!
