@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -97,7 +98,7 @@ class SubjectFlowTest {
 
         // Same choice inside the course, and after the screen is built again.
         // Touch the title: the middle of the card is the subject itself.
-        compose.onAllNodes(hasText(title)).onFirst().performTouchInput { click(topLeft + Offset(48f, 48f)) }
+        compose.onAllNodes(hasText(title)).onFirst().performTouchInput { click(Offset(28.dp.toPx(), 28.dp.toPx())) }
         waitFor(hasText(text(R.string.course_tab_understand)))
         waitFor(corrected)
         capture("24-subject-course")
