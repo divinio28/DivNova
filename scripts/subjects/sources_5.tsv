@@ -1,0 +1,32 @@
+# Fifth set: the subjects least tested so far, chosen by title after the vocabulary had been widened. Cut by passages.py.
+# subject	language	repository	commit	path pattern
+agriculture	en	GITenberg/ABC-of-Gardening_45946	0014af9877	*.[th][xt][tm]*
+agriculture	en	GITenberg/Manual-of-Gardening-Second-Edition-A-Practical-Guide-to-the-Making-of-Home-Grounds-and-the-Gro__9550	6d1bafff56	*.[th][xt][tm]*
+agriculture	en	GITenberg/The-Children-s-Book-of-Gardening_47616	5c427ddef4	*.[th][xt][tm]*
+agriculture	en	GITenberg/Sheep-Swine-and-Poultryetc._39205	29272b6744	*.[th][xt][tm]*
+agriculture	en	GITenberg/Pratt-s-Practical-Pointers-on-the-Care-of-Livestock-and-Poultry_16744	e590cc2646	*.[th][xt][tm]*
+agriculture	en	GITenberg/Profitable-poultry-b-Their-management-in-health-and-disease_74875	82add7d9a6	*.[th][xt][tm]*
+agriculture	en	GITenberg/What-I-know-of-farming-agriculture-as-an-art-based-upon-science_35696	2dfd8fede9	*.[th][xt][tm]*
+literature	en	GITenberg/A-Study-of-Shakespeare_16412	c09d02417f	*.[th][xt][tm]*
+literature	en	GITenberg/Shakespeare-Study-Programs--The-Comedies_14699	7878d4e55c	*.[th][xt][tm]*
+literature	en	GITenberg/Brief-History-of-English-and-American-Literature_21090	a090d169dd	*.[th][xt][tm]*
+literature	en	GITenberg/Essays-in-English-Literature-1780-1860_30455	adb129c144	*.[th][xt][tm]*
+literature	en	GITenberg/History-of-English-Literature-From-Beowulf-to-Swinburne_56613	1fbee4437d	*.[th][xt][tm]*
+literature	en	GITenberg/Our-Catholic-Heritage-in-English-Literature-of-Pre-Conquest-Days_16785	256851d316	*.[th][xt][tm]*
+technology	en	GITenberg/Mechanical-Devices-in-the-Home_46836	12b2d44911	*.[th][xt][tm]*
+technology	en	GITenberg/Mechanical-Drawing-Self-Taught--13-Comprising-instructions-in-the-selection-and-preparation-o__23319	34888e6a8a	*.[th][xt][tm]*
+technology	en	GITenberg/The-Engineer-s-Sketch-Book-Of-Mechanical-Movements-Devices-Appliances-Contrivances-And-Detail__58391	ce0201399a	*.[th][xt][tm]*
+technology	en	GITenberg/Engineering-Bulletin-No-1--Boiler-and-Furnace-Testing_20146	7d82ffde21	*.[th][xt][tm]*
+technology	en	GITenberg/Self-Help-Mechanical-Drawing-An-Educational-Treatise_67166	49cc6a0240	*.[th][xt][tm]*
+social-sciences	en	GITenberg/Psychology--A-Study-Of-Mental-Life_31382	dda91be939	*.[th][xt][tm]*
+social-sciences	en	GITenberg/Psychology-and-Social-Sanity_25006	199a2f3ae5	*.[th][xt][tm]*
+social-sciences	en	GITenberg/The-Psychology-of-the-Emotions_67585	f840f7003c	*.[th][xt][tm]*
+social-sciences	en	GITenberg/The-Psychology-of-Arithmetic_39300	53e253e8d5	*.[th][xt][tm]*
+agriculture	fr	GITenberg/La-vie-des-abeilles_38527	0ce7b5db72	*.[th][xt][tm]*
+literature	fr	GITenberg/Cours-familier-de-Litterature-Volume-23-Un-entretien-par-mois_49397	f11f0a3eec	*.[th][xt][tm]*
+literature	fr	GITenberg/Cours-familier-de-Litterature-Volume-25-Un-entretien-par-mois_49399	9f45412677	*.[th][xt][tm]*
+literature	fr	GITenberg/Le-massacre-des-amazones-etudes-critiques-sur-deux-cents-bas-bleus-contemporains_47479	ccbd71b233	*.[th][xt][tm]*
+literature	fr	GITenberg/Corneille-expliqu--aux-enfants_41769	8cbdb2eacf	*.[th][xt][tm]*
+literature	fr	GITenberg/Moliere-et-Shakespeare_51505	7b8d97c413	*.[th][xt][tm]*
+literature	fr	GITenberg/Vie-de-Moliere_3644	7b9f62ea70	*.[th][xt][tm]*
+agriculture	fr	GITenberg/Histoire-des-legumes_66715	10585f5bad	*.[th][xt][tm]*
