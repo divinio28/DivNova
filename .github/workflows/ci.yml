@@ -63,6 +63,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Device tests on Android 14
+        timeout-minutes: 15 # an emulator sometimes never starts
         uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
         with:
           api-level: 34
@@ -71,6 +72,7 @@ jobs:
           working-directory: android
           script: ../scripts/device-check.sh /tmp/screens/android-14
       - name: Device tests on Android 8, the oldest supported
+        timeout-minutes: 15 # an emulator sometimes never starts
         uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
         with:
           api-level: 26
