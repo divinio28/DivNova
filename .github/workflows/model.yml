@@ -1,0 +1,121 @@
+# Dataset checks, small CPU trainings, evaluations and reports. Free standard runners only.
+# Commits nothing but reports, and only on phase-1/foundations.
+name: Modèle
+
+on:
+  push:
+    branches: [phase-1/foundations]
+    paths: ["models/**", ".github/workflows/model.yml"]
+  workflow_dispatch:
+    inputs:
+      experiment:
+        description: Nom d'une configuration de models/training/configs
+        required: true
+      interrupt_at:
+        description: Pas où la première session s'arrête ; la seconde reprend au checkpoint distant
+        default: "1500"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-${{ github.event_name }}
+  cancel-in-progress: false
+
+env:
+  EXPERIMENT: ${{ inputs.experiment }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  GH_TOKEN: ${{ github.token }}
+
+defaults:
+  run:
+    working-directory: models/training
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Artifact storage before this run
+        run: python3 quota.py
+      - name: The dataset is rebuilt and must match its frozen fingerprint
+        run: python3 generate.py && python3 check_dataset.py
+      - run: &install python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q -r requirements.txt --index-url https://download.pytorch.org/whl/cpu
+      - run: /tmp/venv/bin/python -m unittest
+
+  train_first_session:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/phase-1/foundations'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: *install
+      - run: python3 generate.py
+      - env:
+          INTERRUPT_AT: ${{ inputs.interrupt_at }}
+        run: /tmp/venv/bin/python train.py "$EXPERIMENT" --stop-after "$INTERRUPT_AT" --max-minutes 300
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checkpoint-${{ inputs.experiment }}
+          path: models/checkpoints/${{ inputs.experiment }}
+          retention-days: 7
+          if-no-files-found: error
+
+  train_second_session:
+    needs: train_first_session
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: *install
+      - run: python3 generate.py
+      - name: Resume from the remote checkpoint
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "checkpoint-$EXPERIMENT" --dir "../checkpoints/$EXPERIMENT"
+      - run: /tmp/venv/bin/python train.py "$EXPERIMENT" --max-minutes 300
+      - run: /tmp/venv/bin/python evaluate.py "$EXPERIMENT" --output "../checkpoints/$EXPERIMENT/metrics.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: model-${{ inputs.experiment }}
+          path: |
+            models/checkpoints/${{ inputs.experiment }}/best.pt
+            models/checkpoints/${{ inputs.experiment }}/training.json
+            models/checkpoints/${{ inputs.experiment }}/metrics.json
+          retention-days: 90
+          if-no-files-found: error
+
+  report:
+    if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/phase-1/foundations'
+    needs: [verify, train_first_session, train_second_session]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: phase-1/foundations
+      - name: Success
+        if: needs.train_second_session.result == 'success'
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "model-$EXPERIMENT" --dir /tmp/model
+          python3 report.py --metrics /tmp/model/metrics.json --code "$GITHUB_SHA" --run "$RUN_URL"
+      - name: Failure, recorded too
+        if: needs.train_second_session.result != 'success'
+        run: python3 report.py --failed "Entraînement de l'expérience $EXPERIMENT" --code "$GITHUB_SHA" --run "$RUN_URL"
+      - name: Commit the report as the author of the project
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add ../../docs
+          git commit -m "Record the results of model experiment $EXPERIMENT"
+          git pull --rebase origin phase-1/foundations
+          git push origin HEAD:refs/heads/phase-1/foundations

@@ -1,0 +1,71 @@
+{
+  "version": "v1",
+  "seed": 20261231,
+  "files": {
+    "train": {
+      "examples": 24000,
+      "sha256": "a6dde284036d89b3077a4e16cd13fe9b8ca9a37f7a6e5b8752c68937d89da3ff",
+      "families": {
+        "but": 2265,
+        "cause": 2262,
+        "definition": 3449,
+        "enumeration": 2265,
+        "incise": 3447,
+        "opposition": 2257,
+        "passif": 4538,
+        "retenue": 1183,
+        "sequence": 2334
+      }
+    },
+    "validation": {
+      "examples": 1000,
+      "sha256": "427800711e6c5f2942a40bb81f9a3dce26ac0ff2a57b17eff63e23052272e524",
+      "families": {
+        "but": 104,
+        "cause": 89,
+        "definition": 140,
+        "enumeration": 103,
+        "incise": 136,
+        "opposition": 102,
+        "passif": 190,
+        "retenue": 34,
+        "sequence": 102
+      }
+    },
+    "test_mots_inedits": {
+      "examples": 1000,
+      "sha256": "e20e58102e349781aa2601e6a6bcb09845b117abcb40312a19b54b47ad6c6918",
+      "families": {
+        "but": 102,
+        "cause": 95,
+        "definition": 145,
+        "enumeration": 93,
+        "incise": 153,
+        "opposition": 85,
+        "passif": 167,
+        "retenue": 51,
+        "sequence": 109
+      }
+    },
+    "test_gabarits_inedits": {
+      "examples": 1000,
+      "sha256": "2b408073a0feb01dd3546e78436c7db546b77815c7894a770e871d0f77131502",
+      "families": {
+        "but": 90,
+        "cause": 100,
+        "definition": 141,
+        "enumeration": 99,
+        "incise": 146,
+        "opposition": 100,
+        "passif": 212,
+        "sequence": 112
+      }
+    }
+  },
+  "nouns": {
+    "train": 293,
+    "validation": 59,
+    "test": 87
+  },
+  "verbs": 150
+}

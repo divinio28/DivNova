@@ -1,0 +1,8 @@
+{
+  "title": "Témoin : petit Transformer avec copie",
+  "hypothesis": "Un modèle d'environ deux millions de paramètres apprend les transformations de forme du dataset v1. Entraîné sans masquage, il risque de mal traiter les mots absents de son vocabulaire : cette expérience sert de témoin pour mesurer ce défaut.",
+  "changes": "Première expérience.",
+  "seed": 1,
+  "model": {"dim": 192, "heads": 6, "layers": 2, "feedforward": 768, "dropout": 0.1, "max_length": 160},
+  "training": {"steps": 3000, "batch": 64, "learning_rate": 0.001, "warmup": 300, "validate_every": 250, "hide_rate": 0.0}
+}
