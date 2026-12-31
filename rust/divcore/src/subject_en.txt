@@ -4,290 +4,267 @@
 # A word listed under several subjects also counts less for each.
 
 [mathematics]
-!mathematics !math !mathematician !algebra !geometry !trigonometry
-theorem ~proof ~prove equation inequality ~unknown polynomial quadratic discriminant
-square_root ~function derivative differentiate integral ~limit ~sequence recurrence convergence continuity
-asymptote ~axis coordinate vector matrix determinant ~scalar orthogonal triangle rectangle circle radius
-hypotenuse pythagorean ~angle cosine sine tangent algebraic arithmetic integer
-~rational real_number complex_number divisor divisible ~prime fraction numerator denominator ~factor simplify
-~solve ~evaluate ~sum ~product quotient probability random_variable ~variance standard_deviation median
-~statistics ~set lemma corollary conjecture axiom exponential exponent logarithm parallel perpendicular ~line
-segment polygon perimeter ~area ~proportion ~solution coefficient ~degree linear parabola ~slope intercept
-~interval ~increasing ~decreasing ~graph multiply ~divide subtract ~add decimal ~percent ~expression ~term
-~domain least_common_denominator whole_number mixed_number ordered_pair binomial trinomial monomial
-like_terms absolute_value ~addition subtraction multiplication ~division rounding number_line simplifying
-solving trigonometric logarithmic asymptotes ~ratio place_value perfect_square rational_expression graphing
-radical x-intercept y-intercept addend quotients distributive_property square_roots ~cube
-exercises_simplify linear_equation quadratic_equation standard_form ~square ~multiplying ~squares ~calculator
-~number ~inequality_sign rewrite ~round nearest_tenth ~sign ~substitute bijection inverse_function
-continuous_function matrices ~row ~column eigenvalue linear_combination hypothesis_test
+!mathematics !math !mathematician !statistics !calculus algebra geometry trigonometry theorem ~proof ~prove
+equation inequality ~unknown polynomial quadratic discriminant square_root ~function derivative differentiate
+integral ~limit ~sequence recurrence convergence continuity asymptote ~axis coordinate vector ~matrix
+determinant ~scalar orthogonal triangle rectangle ~circle radius hypotenuse pythagorean ~angle cosine sine
+tangent ~algebraic ~arithmetic integer ~rational real_number complex_number divisor divisible ~prime fraction
+numerator denominator ~factor simplify ~solve ~evaluate ~sum ~product quotient probability random_variable
+~variance standard_deviation median ~set lemma corollary conjecture axiom exponential exponent logarithm
+parallel perpendicular ~line segment polygon perimeter ~area ~proportion ~solution coefficient ~degree linear
+parabola ~slope intercept ~interval ~increasing ~decreasing ~graph ~multiply ~divide ~subtract ~add ~decimal
+~percent ~expression ~term ~domain least_common_denominator whole_number mixed_number ordered_pair binomial
+trinomial monomial like_terms absolute_value ~addition ~subtraction ~multiplication ~division rounding
+number_line simplifying solving trigonometric logarithmic asymptotes ~ratio place_value perfect_square
+rational_expression graphing radical x-intercept y-intercept addend quotients distributive_property
+square_roots ~cube exercises_simplify linear_equation quadratic_equation standard_form ~square ~multiplying
+~squares ~calculator ~number ~inequality_sign rewrite ~round nearest_tenth ~sign ~substitute bijection
+inverse_function continuous_function ~matrices ~row ~column eigenvalue linear_combination hypothesis_test
 confidence_interval normal_distribution sample_mean ~frequency_table z-score parabolas ~rate_of_change
-factorization vertex inscribed bisector congruent ~similar_triangle tangent_line
-maths ~calculate
+factorization vertex inscribed bisector congruent ~similar_triangle tangent_line maths ~calculate
 
 [physics-chemistry]
-~equation ~vector ~angle ~axis ~coordinate ~cosine ~sine
-!physics !chemistry !chemist !physicist
-~force newton ~mass acceleration velocity ~speed ~motion trajectory inertia gravity
-gravitational ~weight kinetic_energy potential_energy mechanical_energy momentum joule ~power ~watt ~work
-~pressure pascal voltage electric_current ~resistance ohm volt ampere circuit capacitor magnetic_field
-electric_field ~magnet electromagnetic electron proton neutron nucleus atom atomic molecule molecular ion
-ionic isotope radioactive radioactivity wave ~frequency wavelength ~light lens refraction ~reflection
-diffraction ~interference optics photon thermodynamics ~temperature ~heat entropy enthalpy gas liquid ~solid
-melting ~solution solute solvent ~concentration ~mole molar molar_mass stoichiometry chemical_reaction
-~reactant oxidation ~reduction redox acid ~base ph catalyst ~equilibrium covalent_bond ~bond periodic_table
-alkane ~alcohol ester electrolysis titration friction oscillation pendulum relativity quantum precipitate
-~orbital electron_configuration ~valence hydrogen oxygen chlorine sodium carbon_dioxide
-~compound ~formula aqueous solubility ~atmosphere ~sphere electrostatic ~charge kinetic thermal wavelengths
-~spectrum laser nuclear fission fusion ~fluid buoyant torque acceleration_due_to_gravity projectile ~chemical
-~element ~metal boiling_point intermolecular polymer electronegativity oxide acidic buffer
-substance magnitude particle anion chloride nitrate sulfate hydroxide sulfuric_acid ammonia ~reaction
-~mixture gaseous exothermic endothermic coulomb conservation_of_energy energy_level electric_charge electrons
-kelvin celsius net_force free-body ~acceleration_vector angular_momentum centripetal tension_force
-spring_constant harmonic simple_harmonic organic_compound carbonyl aldehyde ketone benzene nucleophile isomer
-substituent carbocation reagent galaxy star planet telescope orbit ~density ~displacement ~distance induced
-emf inductor dipole dielectric
+!physics !chemistry !chemist !physicist ~equation ~vector ~angle ~axis ~coordinate ~cosine ~sine ~force newton
+~mass acceleration velocity ~speed ~motion trajectory inertia gravity gravitational ~weight kinetic_energy
+potential_energy mechanical_energy momentum joule ~power ~watt ~work ~pressure pascal voltage electric_current
+~resistance ohm volt ampere circuit capacitor magnetic_field electric_field ~magnet electromagnetic ~electron
+proton neutron nucleus ~atom atomic ~molecule molecular ~ion ionic isotope radioactive radioactivity wave
+~frequency wavelength ~light ~lens refraction ~reflection diffraction ~interference optics photon
+thermodynamics ~temperature ~heat entropy enthalpy gas liquid ~solid melting ~solution solute solvent
+~concentration ~mole molar molar_mass stoichiometry ~chemical_reaction ~reactant oxidation ~reduction redox
+acid ~base ph catalyst ~equilibrium covalent_bond ~bond periodic_table alkane ~alcohol ester electrolysis
+titration friction oscillation pendulum relativity quantum precipitate ~orbital electron_configuration ~valence
+~hydrogen ~oxygen chlorine ~sodium carbon_dioxide ~compound ~formula ~aqueous solubility ~atmosphere ~sphere
+electrostatic ~charge kinetic thermal wavelengths ~spectrum laser nuclear fission fusion ~fluid buoyant torque
+acceleration_due_to_gravity projectile ~chemical ~element ~metal boiling_point intermolecular polymer
+electronegativity oxide acidic buffer substance magnitude particle anion chloride nitrate sulfate hydroxide
+sulfuric_acid ammonia ~reaction ~mixture gaseous exothermic endothermic coulomb conservation_of_energy
+energy_level electric_charge electrons kelvin celsius net_force free-body ~acceleration_vector angular_momentum
+centripetal tension_force spring_constant harmonic simple_harmonic organic_compound carbonyl aldehyde ketone
+benzene nucleophile isomer substituent carbocation reagent galaxy star planet telescope orbit ~density
+~displacement ~distance induced emf inductor dipole dielectric
 
 [biology]
-!biology !biologist !physiology !geology !geologist
-~cell cellular membrane ~nucleus cytoplasm mitochondria chloroplast photosynthesis
-chlorophyll respiration organism tissue ~organ dna rna gene genetic genome chromosome allele genotype
-phenotype heredity mutation mitosis meiosis gamete fertilization protein amino_acid enzyme glucose insulin
-hormone neuron synapse nerve ~muscle ~blood ~heart artery lung kidney liver digestion immune antibody antigen
-lymphocyte vaccine virus ~bacteria microorganism ~infection ~species ~evolution natural_selection phylogenetic
-common_ancestor biodiversity ecosystem food_chain food_web ~population ~plant ~root ~leaf ~leaves ~flower
-pollen ~seed ~animal vertebrate mammal fossil ~rock magma granite basalt lithosphere subduction
-tectonic_plate earthquake volcano mantle sediment human_body ~reproduction embryo nutrient metabolism anatomy
-~habitat predator prey fungi larva biological vesicle ribosome eukaryotic prokaryotic atp
-plasma_membrane cytoskeleton bacterium embryonic skeletal epithelial vascular_plant pollinator primate
-amphibian reptile ~insect vertebra lipids polypeptide transcription replication clade speciation symbiosis
-parasite pathogen ovary sperm ~egg respiratory circulatory digestive nervous_system spinal_cord biosphere
-algae
-multicellular macromolecule cell_division blood_cell homeostasis nucleic diploid haploid extracellular
-cytosol eukaryote prokaryote living_organism ~receptor ~disease ~tissue_culture vein capillary bone cartilage
-tendon ligament skull epithelium gland pituitary thyroid renal urine kidneys pancreas stomach intestine
-bacterial viral fungal pathogenic antibiotic microbe microbial gram-negative gram-positive leukocyte
-erythrocyte plasma hemoglobin lymph ~oxygen ~molecule ~organism_level pollination angiosperm gymnosperm
-mollusk arthropod trait dominant_allele recessive offspring coral xylem phloem stomata
+!biology !biologist !physiology !geology !geologist !neuroscience !neuroscientist !neurobiology ~cell cellular
+membrane ~nucleus cytoplasm mitochondria chloroplast photosynthesis chlorophyll respiration organism tissue
+~organ dna rna gene genetic genome chromosome allele genotype phenotype heredity mutation mitosis meiosis
+gamete fertilization protein amino_acid enzyme glucose insulin hormone neuron synapse nerve ~muscle ~blood
+~heart artery lung kidney liver digestion immune antibody antigen lymphocyte vaccine virus ~bacteria
+microorganism ~infection ~species ~evolution natural_selection phylogenetic common_ancestor biodiversity
+ecosystem food_chain food_web ~population ~plant ~root ~leaf ~leaves ~flower pollen ~seed ~animal vertebrate
+mammal fossil ~rock magma granite basalt lithosphere subduction tectonic_plate earthquake volcano mantle
+sediment human_body ~reproduction embryo nutrient metabolism anatomy ~habitat predator prey fungi larva
+biological vesicle ribosome eukaryotic prokaryotic atp plasma_membrane cytoskeleton bacterium embryonic
+skeletal epithelial vascular_plant pollinator primate amphibian reptile ~insect vertebra lipids polypeptide
+transcription replication clade speciation symbiosis parasite pathogen ovary sperm ~egg respiratory circulatory
+digestive nervous_system spinal_cord biosphere algae multicellular macromolecule cell_division blood_cell
+homeostasis nucleic diploid haploid extracellular cytosol eukaryote prokaryote living_organism ~receptor
+~disease ~tissue_culture vein capillary bone cartilage tendon ligament skull epithelium gland pituitary thyroid
+renal urine kidneys pancreas stomach intestine bacterial viral fungal pathogenic antibiotic microbe microbial
+gram-negative gram-positive leukocyte erythrocyte plasma hemoglobin lymph ~oxygen ~molecule ~organism_level
+pollination angiosperm gymnosperm mollusk arthropod trait dominant_allele recessive offspring coral xylem
+phloem stomata brain cortex hippocampus amygdala neurotransmitter neural cerebellum cerebral axon dendrite
+action_potential synaptic dopamine serotonin gaba glutamate glia myelin retina visual_cortex motor_cortex
+sensory_neuron ion_channel cranial_nerve ~cognition
 
 [computing]
-~integer ~function ~character
-!computing !programming !programmer !software
-~computer algorithm ~program ~code ~variable ~loop ~class ~object
-~method inheritance ~instance python java javascript ~html css compiler interpreter ~execute
-~execution ~file ~folder directory repository commit ~branch git ~command ~terminal operating_system linux
-~windows kernel processor ~memory byte bit binary hexadecimal ~disk database sql query ~table primary_key
-~server ~client ~network ~protocol tcp ip ip_address router ~switch ~packet ethernet wifi dns
-~port firewall encryption cryptography ~password cybersecurity hacker ~data data_structure ~stack ~queue
-~list ~array ~dictionary ~tree recursive recursion sorting ~complexity boolean ~string ~parameter ~argument
-bug debugging api ~interface ~web browser ~internet ~user ~cloud artificial_intelligence ~url ssh script
-syntax tuple ~input ~output ~module expression_operator ~keyword integer_type float def print indentation
-~compile runtime exception ~developer ~website ~email dataset encoding programs ~statement ~iteration iterate
-~operator user_input for_loop while_loop if-else built-in docstring pandas numpy ~error ~line_of_code newline
-indexing nested data_type source_code spreadsheet word_processor desktop ~app hardware ~information_system
-it_system malware phishing virtual_machine big_data machine_learning neural_network dataframe ~digital
-~security cyberattack ~online agile devops blockchain erp ~user_interface
-open-source ~coding
+!computing !programming !programmer !cybersecurity ~integer ~function ~character ~software ~computer algorithm
+~program ~code ~variable ~loop ~class ~object ~method inheritance ~instance python java javascript ~html css
+compiler interpreter ~execute ~execution ~file ~folder directory repository commit ~branch git ~command
+~terminal operating_system linux ~windows kernel processor ~memory byte bit binary hexadecimal ~disk database
+sql query ~table primary_key ~server ~client ~network ~protocol tcp ip ip_address router ~switch ~packet
+ethernet wifi dns ~port firewall encryption cryptography ~password hacker ~data data_structure ~stack ~queue
+~list ~array ~dictionary ~tree recursive recursion sorting ~complexity boolean ~string ~parameter ~argument bug
+debugging api ~interface ~web browser ~internet ~user ~cloud artificial_intelligence ~url ssh script syntax
+tuple ~input ~output ~module expression_operator ~keyword integer_type float def print indentation ~compile
+runtime exception ~developer ~website ~email dataset encoding programs ~statement ~iteration iterate ~operator
+user_input for_loop while_loop if-else built-in docstring pandas numpy ~error ~line_of_code newline indexing
+nested data_type source_code spreadsheet word_processor desktop ~app hardware information_system it_system
+malware phishing virtual_machine big_data machine_learning neural_network dataframe ~digital ~security
+cyberattack ~online agile devops blockchain erp ~user_interface open-source ~coding boolean_algebra
 
 [technology]
-!electronics !robotics
-~technology electronic transistor diode capacitor resistor printed_circuit_board circuit_board
-microcontroller arduino sensor actuator ~motor ~engine ~controller automation robot signal analogue
-analog digital ~converter power_supply soldering solder wiring_diagram schematic ~component ~specification
-prototype machining lathe milling ~gear pulley ~belt bearing ~cylinder ~hydraulic pneumatic ~mechanical
-~material ~steel alloy ~concrete ~beam ~construction ~maintenance ~fault ~assembly ~manufacturing ~design cad
-technical_drawing ~tolerance ~engineer engineering ~transmission turbine boiler ~relay circuit_breaker wiring
-amplifier oscilloscope 3d_printing
-inductance voltage_regulator breadboard multimeter circuit led pwm op-amp opamp mosfet bjt logic_gate
-flip-flop ~voltage ~current ~resistance_value soldering_iron pcb microprocessor ~input ~output amplify
-rectifier inverter battery additive_manufacturing filament extruder ~printing ~layer thermoplastic cnc
-stepper servo actuators datasheet pinout oscillator ~frequency
-kirchhoff thevenin norton ammeter voltmeter series_circuit parallel_circuit rc_circuit ~circuit_diagram
-electronics_lab
+!electronics !robotics ~technology electronic transistor diode capacitor resistor printed_circuit_board
+circuit_board microcontroller arduino sensor actuator ~motor ~engine ~controller automation robot signal
+analogue analog digital ~converter power_supply soldering ~solder wiring_diagram schematic ~component
+~specification prototype machining lathe milling ~gear pulley ~belt bearing ~cylinder ~hydraulic pneumatic
+~mechanical ~material ~steel alloy ~concrete ~beam ~construction ~maintenance ~fault ~assembly ~manufacturing
+~design cad technical_drawing ~tolerance ~engineer engineering ~transmission turbine boiler ~relay
+circuit_breaker wiring amplifier oscilloscope 3d_printing inductance voltage_regulator breadboard multimeter
+circuit led pwm op-amp opamp mosfet bjt logic_gate flip-flop voltage ~current ~resistance_value soldering_iron
+pcb microprocessor ~input ~output amplify rectifier inverter battery additive_manufacturing filament extruder
+~printing ~layer thermoplastic cnc stepper servo actuators datasheet pinout oscillator ~frequency kirchhoff
+thevenin norton ammeter voltmeter series_circuit parallel_circuit rc_circuit ~circuit_diagram electronics_lab
+boolean_algebra truth_table digital_circuit karnaugh voltages current_source voltage_source resistors
+capacitors ohm analog_signal digital_signal semiconductor
 
 [agriculture]
-!agriculture !agronomy !agronomist
-~agricultural ~farmer ~farm farming ~crop cultivar cultivate livestock cattle
-~sheep ~goat ~pig poultry ~soil plough ploughing plow tillage harrowing sow sowing seed seedling harvest
+!agriculture !agronomy !agronomist ~agricultural ~farmer ~farm farming ~crop cultivar cultivate livestock
+cattle ~sheep ~goat ~pig poultry ~soil plough ploughing plow tillage harrowing sow sowing seed seedling harvest
 yield hectare acre ~plot ~field fertiliser fertilizer manure compost ~nitrogen irrigation irrigate drainage
 paddy rice maize ~corn ~wheat cassava legume ~cereal orchard horticulture ~nursery transplant transplanting
 weeding ~weed pest pesticide herbicide insecticide fallow crop_rotation fodder pasture ~grazing tractor
-~fertility agroecology mulch ~cutting ~graft
-farmland agroforestry agribusiness smallholder silage dairy beekeeping aquaculture ~rainfed greenhouse
-seedbed planting ~planted ~water_table topsoil soil_erosion ~plant nutrient_management ph_of_the_soil
-potassium phosphorus sugarcane cotton_crop sorghum millet barley soybean tillering crops
+~fertility agroecology mulch ~cutting ~graft farmland agroforestry agribusiness smallholder silage dairy
+beekeeping aquaculture ~rainfed greenhouse seedbed planting ~planted ~water_table topsoil soil_erosion ~plant
+nutrient_management ph_of_the_soil potassium phosphorus sugarcane cotton_crop sorghum millet barley soybean
+tillering crops
 
 [history]
-~economy ~migration ~labor ~trade ~law ~continent ~king ~agriculture
-!historian
-~history ~historical ~century war battle army soldier empire emperor queen kingdom monarchy
-dynasty revolution revolutionary ~republic colony colonial colonist colonization decolonization ~independence
-treaty ~peace alliance armistice ~victory ~defeat conquest conquer invasion ~ancient medieval middle_ages
-renaissance feudal ~lord nobility ~noble clergy slavery ~slave enslaved nazi hitler stalin fascism fascist
-totalitarianism ~resistance genocide holocaust communism communist soviet cold_war napoleon ~reign ~archive
-crusade pope ~church islam ~muslim caliph ~christian athens rome ~roman ~greek egypt pharaoh ~trench
-~occupation ~regime coup ~president ~congress ~senate ~troop ~navy missionary civilization ottoman ~abolition
-civil_rights confederate settler ~tribe settlers expedition territories abolitionist plantation
-reconstruction ~immigrant ~union suffrage segregation new_deal enslavement mesopotamia archaeologist mongol
-~chinese persian ~imperial crusader world_war warfare militia ~general colonies conqueror ~artisan nomadic
-neolithic paleolithic dynasties ~trading nationalist ~nationalism uprising rebellion civil_war british_empire
-native_american ~indian president_roosevelt lincoln jefferson nixon reagan truman monarch ~ruler ~nation
-~democrat ~republican ~election vietnam ~japan ~germany ~britain
-armies ~military ~southern ~northern ~lands ~leader ~power fought fighting ~nineteenth_century
-eighteenth_century seventeenth_century sixteenth_century fifteenth_century ~soon ~spread ~defeated ~europe
-~european ~africa ~asia ~france ~spain ~italy ~russia ~elite throne ~royal naval campaign captured seized
-invaded siege loyalist patriot constantinople baghdad ming_dynasty qing han_dynasty safavid
-mughal ~silk_road byzantine crusades bolshevik mao kuomintang opium boxer_rebellion ~foreign_policy viceroy
-inca aztec maya columbus great_depression progressive_era gilded_age ~reform prime_minister allies
-axis_powers treaty_of_versailles
+!historian !historiography ~economy ~migration ~labor ~trade ~law ~continent ~king ~agriculture ~history
+~historical ~century war battle army soldier empire emperor queen kingdom monarchy dynasty revolution
+revolutionary ~republic colony colonial colonist colonization decolonization ~independence treaty ~peace
+alliance armistice ~victory ~defeat conquest conquer invasion ~ancient medieval middle_ages renaissance feudal
+~lord nobility ~noble clergy slavery ~slave enslaved nazi hitler stalin fascism fascist totalitarianism
+~resistance genocide holocaust communism communist soviet cold_war napoleon ~reign ~archive crusade pope
+~church islam ~muslim caliph ~christian athens rome ~roman ~greek egypt pharaoh ~trench ~occupation ~regime
+coup ~president ~congress ~senate ~troop ~navy missionary civilization ottoman ~abolition civil_rights
+confederate settler ~tribe settlers expedition territories abolitionist plantation reconstruction ~immigrant
+~union suffrage segregation new_deal enslavement mesopotamia archaeologist mongol ~chinese persian ~imperial
+crusader world_war warfare militia ~general colonies conqueror ~artisan nomadic neolithic paleolithic dynasties
+~trading nationalist ~nationalism uprising rebellion civil_war british_empire native_american ~indian
+president_roosevelt lincoln jefferson nixon reagan truman monarch ~ruler ~nation ~democrat ~republican
+~election vietnam ~japan ~germany ~britain armies ~military ~southern ~northern ~lands ~leader ~power fought
+fighting ~nineteenth_century eighteenth_century seventeenth_century sixteenth_century fifteenth_century ~soon
+~spread ~defeated ~europe ~european ~africa ~asia ~france ~spain ~italy ~russia ~elite throne ~royal naval
+campaign captured seized invaded siege loyalist patriot constantinople baghdad ming_dynasty qing han_dynasty
+safavid mughal ~silk_road byzantine crusades bolshevik mao kuomintang opium boxer_rebellion ~foreign_policy
+viceroy inca aztec maya columbus great_depression progressive_era gilded_age ~reform prime_minister allies
+axis_powers treaty_of_versailles ~colonial_era
 
 [geography]
-!geography !geographer
-territory territorial ~region ~relief landform ~mountain ~plain plateau ~coast coastal
+!geography !geographer territory territorial ~region ~relief landform ~mountain ~plain plateau ~coast coastal
 ~ocean ~sea ~river ~basin ~climate tropical temperate arid rainfall monsoon ~desert forest ~population
 demography demographic ~density ~settlement ~migration migrant rural_exodus urbanisation urbanization ~urban
 ~city metropolis suburb outskirts city_centre ~rural countryside globalisation globalization ~flow ~border
 continent hemisphere latitude longitude equator ~map cartography ~scale ~legend ~planning
 sustainable_development ~north ~south ~port industrial_area ~tourism ~resource natural_hazard vulnerability
-~country island archipelago inhabitant megalopolis
-urban_area human_geography cultural_landscape demographic_transition birth_rate death_rate fertility_rate
-carrying_capacity refugee diaspora ~agglomeration central_place megacity squatter gentrification edge_city
-central_business_district ~nation-state supranational devolution gerrymandering core-periphery periphery
-~developed_country developing_country less_developed gis remote_sensing map_projection topographic
-population_pyramid population_density ~agriculture ~industry distance_decay space-time_compression place_name
-toponym glacier erosion delta peninsula watershed tundra savanna
-atlas ~landscape ~capital_city
+~country island archipelago inhabitant megalopolis urban_area human_geography cultural_landscape
+demographic_transition birth_rate death_rate fertility_rate carrying_capacity refugee diaspora ~agglomeration
+central_place megacity squatter gentrification edge_city central_business_district ~nation-state supranational
+devolution gerrymandering core-periphery periphery ~developed_country developing_country less_developed gis
+remote_sensing map_projection topographic population_pyramid population_density ~agriculture ~industry
+distance_decay space-time_compression place_name toponym glacier erosion delta peninsula watershed tundra
+savanna atlas ~landscape ~capital_city
 
 [language]
-!essay ~idea
-!grammar !rhetoric
-conjugation ~conjugate spelling verb noun adjective adverb pronoun ~article determiner preposition
-conjunction ~subject direct_object ~object ~complement auxiliary past_participle participle subjunctive
-~indicative ~conditional ~imperative infinitive present_perfect past_tense ~tense ~future ~singular plural
-masculine feminine ~agreement ~sentence ~clause subordinate_clause syntax ~vocabulary synonym antonym
-homophone pronunciation vowel consonant syllable phonetics punctuation ~comma capital_letter ~language
-~english ~french ~spanish ~translate ~translation ~listening dictation ~word prefix suffix etymology
-~negation ~idiom ~writing ~writer ~write ~paragraph thesis_statement topic_sentence ~draft ~revise
-~audience rhetorical ~genre ~citation proofread proofreading ~thesis ~outline ~introduction
+!essay !grammar !rhetoric !rhetorical_analysis ~idea conjugation ~conjugate spelling verb noun adjective adverb
+pronoun ~article determiner preposition conjunction ~subject direct_object ~object ~complement auxiliary
+past_participle participle subjunctive ~indicative ~conditional ~imperative infinitive present_perfect
+past_tense ~tense ~future ~singular plural masculine feminine ~agreement ~sentence ~clause subordinate_clause
+syntax ~vocabulary synonym antonym homophone pronunciation vowel consonant syllable phonetics punctuation
+~comma capital_letter ~language ~english ~french ~spanish ~translate ~translation ~listening dictation ~word
+prefix suffix etymology ~negation ~idiom ~writing ~writer ~write ~paragraph ~thesis_statement topic_sentence
+~draft ~revise ~audience rhetorical ~genre ~citation proofread proofreading ~thesis ~outline ~introduction
 peer_review ~tone reflective ~style annotated_bibliography mla citation_style ~reader bibliography
 standard_english dialect ~editing linguistic quotation_mark verb_tense ~composition textual persuasive
-~evidence genres ~revision
-~convention your_writing writing_process your_audience annotated body_paragraph counterclaim memoir
-~multimodal ~anecdote ~topic quotation paraphrase plagiarism ~reading_comprehension phrasal_verb gerund
-modal_verb irregular_verb reported_speech passive_voice active_voice comparative superlative countable
-plural_noun possessive contraction semicolon apostrophe academic_writing sentence_structure first_draft
+~evidence genres ~revision ~convention your_writing writing_process your_audience annotated body_paragraph
+counterclaim ~memoir ~multimodal ~anecdote ~topic quotation paraphrase plagiarism ~reading_comprehension
+phrasal_verb gerund modal_verb irregular_verb reported_speech passive_voice active_voice comparative
+superlative countable plural_noun possessive contraction semicolon apostrophe academic_writing
+sentence_structure first_draft ~essay_topic writing_assignment ~first_person ~narrative ~literacy
 
 [literature]
-!literature !literary !poetry !poet !novelist
-~novel poem poetic verse stanza rhyme sonnet theatre theater tragedy
-comedy playwright ~play ~scene ~act narrator narration ~narrative ~story ~character hero protagonist ~author
-~writer ~reader ~passage ~plot denouement metaphor simile anaphora antithesis hyperbole ~irony allegory
+!literature !literary !poetry !poet !novelist ~novel poem poetic verse stanza rhyme sonnet theatre theater
+tragedy comedy playwright ~play ~scene ~act narrator narration ~narrative ~story ~character hero protagonist
+~author ~writer ~reader ~passage ~plot denouement metaphor simile anaphora antithesis hyperbole ~irony allegory
 personification ~imagery figure_of_speech point_of_view lyrical romanticism ~romantic ~realism ~realist
-naturalism ~symbolism ~fiction short_story fable ~tale autobiography ~essay shakespeare dickens austen
-~chapter ~book ~theme ~tone
-antagonist foreshadowing soliloquy iambic pentameter macbeth hamlet romeo gatsby odyssey novella epic_poem
-~setting motif climax satire gothic epistolary ~plot_summary ~tragic villain ~narrated bildungsroman couplet
-canto
+naturalism ~symbolism ~fiction short_story fable ~tale autobiography ~essay shakespeare dickens austen ~chapter
+~book ~theme ~tone antagonist foreshadowing soliloquy iambic pentameter macbeth hamlet romeo gatsby odyssey
+novella epic_poem ~setting motif climax satire gothic epistolary ~plot_summary ~tragic villain ~narrated
+bildungsroman couplet canto
 
 [philosophy]
-!philosophy !philosopher !philosophical
-~moral morality ~ethics ~ethical metaphysics ontology epistemology
-consciousness ~freedom free_will determinism ~truth ~reason ~reasoning ~judgment ~knowledge ~existence
-~essence ~being soul ~mind ~happiness ~duty virtue ~justice ~desire ~passion ~wisdom ~belief ~doubt
-skepticism empiricism rationalism existentialism stoicism utilitarianism plato socrates aristotle descartes
-kant hegel nietzsche spinoza sartre epicurus hume rousseau heidegger dialectic ~concept ~thesis ~argument
-~premise ~logic fallacy ~absolute transcendent categorical_imperative ~god human_nature confucius deontology
-aesthetics socratic metaphysical confucian buddhism buddhist daoism syllogism inference deductive inductive
-soundness epistemic phenomenology pragmatism marxism feminist consequentialism rawls locke hobbes mill
-aquinas avicenna enlightenment ~intuition cogito utilitarian counterexample ~valid invalid ~proposition
-normative
-~argue ~claim ~ought ~goodness thinker moral_theory virtue_ethics categorical epistemological ontological
-justified_belief ~human_being ~view ~inquiry vedas upanishad mohism ~conception ~idea ~intuitive ~objection
-utilitarianist dualism materialism idealism monism trolley_problem thought_experiment stoic plotinus
-neoplatonism ~the_good ~divine ~intellect ~perception moral_responsibility euthanasia abortion autonomy
-moral_philosophy relativism ~universal
+!philosophy !philosopher !philosophical ~moral morality ~ethics ~ethical metaphysics ontology epistemology
+consciousness ~freedom free_will determinism ~truth ~reason ~reasoning ~judgment ~knowledge ~existence ~essence
+~being soul ~mind ~happiness ~duty virtue ~justice ~desire ~passion ~wisdom ~belief ~doubt skepticism
+empiricism rationalism existentialism stoicism utilitarianism plato socrates aristotle descartes kant hegel
+nietzsche spinoza sartre epicurus hume rousseau heidegger dialectic ~concept ~thesis ~argument ~premise ~logic
+fallacy ~absolute transcendent categorical_imperative ~god human_nature confucius deontology aesthetics
+socratic metaphysical confucian buddhism buddhist daoism syllogism inference deductive inductive soundness
+epistemic phenomenology pragmatism marxism feminist consequentialism rawls locke hobbes mill aquinas avicenna
+enlightenment ~intuition cogito utilitarian counterexample ~valid invalid ~proposition normative ~argue ~claim
+~ought ~goodness thinker moral_theory virtue_ethics categorical epistemological ontological justified_belief
+~human_being ~view ~inquiry vedas upanishad mohism ~conception ~idea ~intuitive ~objection utilitarianist
+dualism materialism idealism monism trolley_problem thought_experiment stoic plotinus neoplatonism ~the_good
+~divine ~intellect ~perception moral_responsibility euthanasia abortion autonomy moral_philosophy relativism
+~universal
 
 [economics]
-!economist !microeconomics !macroeconomics
-~economy ~economic ~market ~supply ~demand ~price inflation deflation unemployment
-unemployed ~growth gdp productivity ~production ~consumption ~consumer ~saving ~investment ~invest ~investor
-~firm ~business ~company ~currency monetary ~bank central_bank federal_reserve ~credit interest_rate
-exchange_rate ~budget ~deficit public_debt ~tax ~wage ~employment ~labor ~labour ~competition monopoly
-oligopoly externality international_trade ~trade ~export ~import free_trade protectionism purchasing_power
-~household ~income ~profit ~revenue ~cost marginal_cost elasticity keynes keynesian capitalism
-monetary_policy fiscal_policy ~stock ~bond stock_market shareholder ~marketing ~management ~strategy
-~customer trade_balance ~value ~finance ~financial ~risk ~return ~portfolio ~cash_flow opportunity_cost
-equilibrium_price economists recession aggregate_demand aggregate_supply
-quantity_demanded market_equilibrium money_supply comparative_advantage ~utility indifference_curve tariff
-subsidy present_value net_present_value annuity capital_structure treasury ~securities yield_curve ipo
-mortgage ~loan bond_price beta discount_rate budget_constraint ~surplus scarcity antitrust
-macroeconomic supply_curve demand_curve labor_market quantity_supplied price_level government_spending
-~reserve marginal economies economic_growth inflation_rate aggregate producer ~spending ~output entrepreneur
-entrepreneurship startup venture_capital business_plan business_model swot stakeholder ~leadership ~planning
-~organizational human_resource supply_chain target_market market_segment brand branding pricing advertising
-~product promotion ~sales retailer wholesaler ~team ~employee corporate_social_responsibility
-mission_statement competitive_advantage market_share ~manager organizational_culture outsourcing
-multinational
+!economist !microeconomics !macroeconomics !entrepreneurship marketing finance ~economy ~economic ~market
+~supply ~demand ~price inflation deflation unemployment unemployed ~growth gdp productivity ~production
+~consumption ~consumer ~saving ~investment ~invest ~investor ~firm ~business ~company ~currency monetary ~bank
+central_bank federal_reserve ~credit interest_rate exchange_rate ~budget ~deficit public_debt ~tax ~wage
+~employment ~labor ~labour ~competition monopoly oligopoly externality international_trade ~trade ~export
+~import free_trade protectionism purchasing_power ~household ~income ~profit ~revenue ~cost marginal_cost
+elasticity keynes keynesian capitalism monetary_policy fiscal_policy ~stock ~bond stock_market shareholder
+~management ~strategy ~customer trade_balance ~value ~financial ~risk ~return ~portfolio cash_flow
+opportunity_cost equilibrium_price economists recession aggregate_demand aggregate_supply quantity_demanded
+market_equilibrium money_supply comparative_advantage ~utility indifference_curve tariff subsidy present_value
+net_present_value annuity capital_structure treasury ~securities yield_curve ipo mortgage ~loan bond_price beta
+discount_rate budget_constraint ~surplus scarcity antitrust macroeconomic supply_curve demand_curve
+labor_market quantity_supplied price_level government_spending ~reserve marginal economies economic_growth
+inflation_rate aggregate producer ~spending ~output entrepreneur startup venture_capital business_plan
+business_model swot stakeholder ~leadership ~planning organizational human_resource supply_chain target_market
+market_segment brand branding pricing advertising ~product ~promotion ~sales retailer wholesaler ~team
+~employee corporate_social_responsibility mission_statement competitive_advantage market_share ~manager
+organizational_culture outsourcing multinational balance_sheet income_statement financial_statement
+statement_of_cash_flows net_income accounts_receivable accounts_payable cost_of_goods_sold working_capital
+equity ~cash ~corporate ~software ~accountant ~accounting team_building venture time_value_of_money
+capital_budgeting irr payback
 
 [accounting]
-!accounting !accountant !bookkeeping
-~account debit ~credit balance_sheet ~asset ~liability ~depreciation depreciate
-~amortization ~provision ~inventory receivable accounts_receivable payable accounts_payable creditor
+!accounting !accountant !bookkeeping ~account debit ~credit balance_sheet ~asset ~liability ~depreciation
+depreciate ~amortization ~provision ~inventory receivable accounts_receivable payable accounts_payable creditor
 ~supplier ~equity stockholder income_statement ~expense ~revenue ~journal journal_entry ledger general_ledger
-trial_balance invoice vat sales_tax fiscal_year accounting_period ~cash retained_earnings
-~balance closing_entry adjusting_entry ~purchase ~sale ~merchandise ~discount ~audit break-even gaap ifrs
-double-entry ~overhead job_order cost_of_goods_sold ~budget ~variance financial_statement net_income
-~dividend ~manager ~managerial fifo overhead_cost activity-based_costing managerial_accounting cost_driver
-standard_cost variable_cost fixed_cost contribution_margin cost_accounting work_in_process finished_goods
-direct_labor direct_materials direct_material manufacturing_overhead internal_control bank_reconciliation
-notes_payable common_stock preferred_stock bad_debt accrual accrued lifo cost_center
-responsibility_accounting budgeted unearned_revenue stockholders_equity capital_expenditure
-statement_of_cash_flows
-transaction journal_entries ~record costing merchandiser operating_expense sales_revenue accounting_cycle
-accounting_system ~financial_information cost_object cost_of_goods ~labor_hour ~allocate ~allocation
-decision-making_cost liabilities long-term_asset ~sold ~month current_asset current_liability ~accountability
-working_capital cash_basis accrual_basis posting t-account unadjusted ~stakeholder nonprofit_accounting
-relevant_range break-even_point master_budget flexible_budget ~efficiency_variance price_variance irr payback
+trial_balance invoice vat sales_tax fiscal_year accounting_period ~cash retained_earnings ~balance
+closing_entry adjusting_entry ~purchase ~sale ~merchandise ~discount ~audit break-even gaap ifrs double-entry
+~overhead job_order cost_of_goods_sold ~budget ~variance financial_statement net_income ~dividend ~manager
+~managerial fifo overhead_cost activity-based_costing managerial_accounting cost_driver standard_cost
+variable_cost fixed_cost contribution_margin cost_accounting work_in_process finished_goods direct_labor
+direct_materials direct_material manufacturing_overhead internal_control bank_reconciliation notes_payable
+common_stock preferred_stock bad_debt accrual accrued lifo cost_center responsibility_accounting budgeted
+unearned_revenue stockholders_equity capital_expenditure statement_of_cash_flows ~transaction journal_entries
+~record costing merchandiser operating_expense sales_revenue accounting_cycle accounting_system
+~financial_information cost_object cost_of_goods ~labor_hour ~allocate ~allocation decision-making_cost
+liabilities long-term_asset ~sold ~month current_asset current_liability ~accountability working_capital
+cash_basis accrual_basis posting t-account unadjusted ~stakeholder nonprofit_accounting relevant_range
+break-even_point master_budget flexible_budget ~efficiency_variance price_variance irr payback
 capital_budgeting ethics_accounting sarbanes-oxley
 
 [law]
-!case_law !common_law !lawsuit !statute
-~law legal lawyer attorney ~court supreme_court ~judge jury tribunal precedent jurisdiction
-statutory ~legislation legislator legislature ~contract contractual ~obligation ~liability liable tort
-negligence ~damages ~breach ~clause ~party ~dispute litigation plaintiff defendant prosecutor ~crime
-~criminal ~offense felony misdemeanor ~penalty ~sentence ~civil constitution constitutional amendment
-~regulation ~directive ~parliament ~property ~owner lease inheritance heir ~marriage divorce legal_person
-~agency ~agent ~employer ~employee dismissal ~appeal due_process lawful unlawful ~consent ~arbitration
-mediation warranty uniform_commercial_code ~fraud offeror offeree ~remedy ucc
-statutes trademark copyright patent antitrust defamation ~battery strict_liability promissory ~consideration
-~acceptance enforceable ~void voidable merchant_law bankruptcy securities_law sherman_act restraint_of_trade
-ftc employment_law labor_law nlrb title_vii courts judicial administrative_law plaintiffs ~regulatory
-~prohibited ~prohibit ~violation treaty_law ~seller ~buyer
-unfair_trade remedies third_party administrative_agency federal_trade_commission state_law federal_law
-enforce ~enforcement ~proceeding litigant tortious burden_of_proof torts trade_secret infringement patentee
-~invention inventor fair_use license_agreement ~author copyrighted trade_dress uspto habeas_corpus
-justiciable specific_performance offer_and_acceptance indemnity bailment pledge minor_contract
-indian_contract_act writ high_court fundamental_rights
-intellectual_property patents
+!case_law !common_law !lawsuit !statute ~law legal lawyer attorney ~court supreme_court ~judge jury tribunal
+precedent jurisdiction statutory ~legislation legislator legislature ~contract contractual ~obligation
+~liability liable tort negligence ~damages ~breach ~clause ~party ~dispute litigation plaintiff defendant
+prosecutor ~crime ~criminal ~offense felony misdemeanor ~penalty ~sentence ~civil constitution constitutional
+amendment ~regulation ~directive ~parliament ~property ~owner lease inheritance heir ~marriage divorce
+legal_person ~agency ~agent ~employer ~employee dismissal ~appeal due_process lawful unlawful ~consent
+~arbitration mediation warranty uniform_commercial_code ~fraud offeror offeree ~remedy ucc statutes trademark
+copyright patent antitrust defamation ~battery strict_liability promissory ~consideration ~acceptance
+enforceable ~void voidable merchant_law bankruptcy securities_law sherman_act restraint_of_trade ftc
+employment_law labor_law nlrb title_vii courts judicial administrative_law plaintiffs ~regulatory ~prohibited
+~prohibit ~violation treaty_law ~seller ~buyer unfair_trade remedies third_party administrative_agency
+federal_trade_commission state_law federal_law enforce ~enforcement ~proceeding litigant tortious
+burden_of_proof torts trade_secret infringement patentee ~invention inventor fair_use license_agreement ~author
+copyrighted trade_dress uspto habeas_corpus justiciable specific_performance offer_and_acceptance indemnity
+bailment pledge minor_contract indian_contract_act writ high_court fundamental_rights intellectual_property
+patents ~patent_office
 
 [social-sciences]
-!psychotherapist ethnocentrism prejudice discriminate minority minority_group dominant_group ~neuron ~hormone ~cell
-!sociology !sociologist !sociological !psychology !psychologist !anthropology !anthropologist
-~social ~society socialization socialisation ~norm ~values deviance
-social_class stratification ~inequality social_mobility cultural_capital social_capital habitus bourdieu
-durkheim weber ~group ~individual ~institution ~family ~gender stereotype discrimination ~identity ~culture
-~cultural ethnography ~psychological ~behavior ~behaviour
-cognition cognitive ~memory ~learning ~motivation ~emotion ~personality ~perception ~conditioning freud
-piaget ~disorder therapy ~survey questionnaire ~interview ~sample ~participant ~integration ~exclusion
-~poverty ~religion ~education ~peer ~interaction social_status ~role ~attitude adolescent ~childhood ~race
-ethnicity ~researcher sociologists psychologists socioeconomic subculture ethnic racial
-functionalist functionalism conflict_theory symbolic_interactionism bureaucracy neurotransmitter
-schizophrenia ~depression anxiety psychotherapy ~symptom ~intelligence infant attachment reinforcement
-hypnosis ~sleep ~stress sexual_orientation sexuality marginalized demographics deviant ~symptoms
-mental_health ~brain ~experiment ~correlation cohort
-adult parent child children ~behavioral societal ~treatment ~emotional ~relationship ~conflict adulthood
-adolescence ~abuse psychiatric psychiatrist mental_disorder personality_trait social_psychology social_norm
-self-esteem ~research ~study ~participant_observation kinship ritual shaman ethnographic fieldwork
-~indigenous archaeology_and_anthropology ~human social_interaction social_structure social_group
-social_change developmental_stage caregiver toddler puberty aging erikson vygotsky skinner pavlov maslow
-amygdala hippocampus cortex ~cortical
+!psychotherapist !sociology !sociologist !sociological !psychology !psychologist !anthropology !anthropologist
+!ethnography !psychiatry ethnocentrism prejudice discriminate minority minority_group dominant_group ~neuron
+~hormone ~cell ~social ~society socialization socialisation ~norm ~values deviance social_class stratification
+~inequality social_mobility cultural_capital social_capital habitus bourdieu durkheim weber ~group ~individual
+~institution ~family ~gender stereotype ~discrimination ~identity ~culture ~cultural ~psychological ~behavior
+~behaviour ~cognition ~cognitive ~memory ~learning ~motivation ~emotion ~personality ~perception ~conditioning
+freud piaget ~disorder therapy ~survey questionnaire ~interview ~sample ~participant ~integration ~exclusion
+~poverty ~religion ~education ~peer ~interaction social_status ~role ~attitude ~adolescent ~childhood ~race
+ethnicity ~researcher sociologists psychologists socioeconomic subculture ethnic racial functionalist
+functionalism conflict_theory symbolic_interactionism bureaucracy ~neurotransmitter schizophrenia ~depression
+~anxiety psychotherapy ~symptom ~intelligence infant attachment reinforcement hypnosis ~sleep ~stress
+sexual_orientation sexuality ~marginalized demographics deviant ~symptoms mental_health ~brain ~experiment
+~correlation cohort ~adult ~parent ~child ~children ~behavioral ~societal ~treatment ~emotional ~relationship
+~conflict adulthood adolescence ~abuse psychiatric psychiatrist mental_disorder personality_trait
+social_psychology social_norm self-esteem ~research ~study ~participant_observation kinship ritual shaman
+ethnographic fieldwork ~indigenous archaeology_and_anthropology ~human social_interaction social_structure
+social_group social_change developmental_stage caregiver toddler puberty aging erikson vygotsky skinner pavlov
+maslow ~amygdala ~hippocampus ~cortex ~cortical

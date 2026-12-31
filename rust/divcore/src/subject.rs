@@ -5,10 +5,10 @@
 //! subject comes close. Otherwise the answer is "not identified": the learner is
 //! asked, never told something the text does not support.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::OnceLock;
 
-use text_engine::{clean, fold, is_stopword, stem, tokenize, Language, TokenKind};
+use text_engine::{clean, fold, is_stopword, stem, tokenize, Language, Token, TokenKind};
 
 /// Subjects DivNova can recognise.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -127,8 +127,11 @@ const MIN_WORDS: usize = 4;
 /// meets by chance.
 const MIN_STRENGTH: f64 = 0.2;
 /// How far the best subject must be above the second one.
-const MIN_LEAD: f64 = 1.5;
-const SURE_LEAD: f64 = 1.8;
+const MIN_LEAD: f64 = 1.6;
+/// The same between two subjects known to be mistaken for each other. Below it
+/// the learner is asked, with both names suggested.
+const NEIGHBOUR_LEAD: f64 = 2.2;
+const SURE_LEAD: f64 = 2.5;
 const SURE_WORDS: usize = 8;
 
 /// Value of an everyday word next to a characteristic one.
@@ -139,6 +142,32 @@ const NAME: f64 = 4.0;
 /// Value of each different past year for history, and how many are counted.
 const YEAR: f64 = 0.6;
 const MAX_YEARS: usize = 12;
+
+/// Subjects that share a large part of their vocabulary, seen in the errors of
+/// docs/benchmarks/SUBJECT_RECOGNITION.md. Mathematics is there often because
+/// many subjects calculate.
+const NEIGHBOURS: [(Subject, &[Subject]); 8] = {
+    use Subject::*;
+    [
+        (
+            Mathematics,
+            &[PhysicsChemistry, Economics, SocialSciences, Computing, Technology],
+        ),
+        (Biology, &[SocialSciences, PhysicsChemistry, Agriculture, Geography]),
+        (Technology, &[PhysicsChemistry, Computing]),
+        (Economics, &[Accounting, SocialSciences, Law, Computing]),
+        (SocialSciences, &[Philosophy, History, Law]),
+        (History, &[Geography, Law]),
+        (Language, &[Literature]),
+        (Literature, &[Philosophy]),
+    ]
+};
+
+fn neighbours(a: Subject, b: Subject) -> bool {
+    NEIGHBOURS
+        .iter()
+        .any(|(s, others)| (*s == a && others.contains(&b)) || (*s == b && others.contains(&a)))
+}
 
 struct Lexicon {
     /// Expression (stems joined by a space) to the subjects it points to, and
@@ -196,9 +225,9 @@ fn stems(text: &str, language: Language) -> Vec<String> {
 
 /// Longest expression of the lexicon, in words.
 const LONGEST: usize = 5;
-/// Past this length words are counted per page rather than in total: a whole
-/// book repeats the words of every subject.
-const REFERENCE: f64 = 6000.0;
+/// Past this many words a text is read in parts of about `PART` words.
+const LONG: usize = 3000;
+const PART: usize = 1500;
 /// Part of the evidence a subject named by the title must have in the text.
 const TITLE_SHARE: f64 = 0.15;
 
@@ -274,12 +303,55 @@ fn named_by(title: &str) -> Option<Subject> {
 /// Recognises the subject of a text written in `language`. The title, which may
 /// be empty, settles a doubt but never replaces the text.
 pub fn recognize(title: &str, text: &str, language: Language) -> Recognition {
-    let lexicon = Lexicon::of(language);
-    let tokens: Vec<_> = tokenize(text)
+    let tokens: Vec<Token> = tokenize(text)
         .into_iter()
         .filter(|t| t.kind != TokenKind::Symbol)
         .collect();
     let words: Vec<String> = tokens.iter().map(|t| stem(&t.folded, language)).collect();
+    if words.len() <= LONG {
+        let (mut candidates, total) = weigh(text, &tokens, &words, language);
+        let strength = total / (words.len().max(1) as f64).sqrt();
+        let subject = settle(title, &mut candidates, strength, MIN_LEAD, NEIGHBOUR_LEAD);
+        return Recognition { subject, candidates };
+    }
+    // A long course meets the words of every subject. It is read part by part,
+    // and each part speaks mostly for the subject it supports best.
+    let parts = words.len() / PART;
+    let size = words.len().div_ceil(parts);
+    let mut merged: BTreeMap<Subject, (f64, BTreeMap<String, usize>)> = BTreeMap::new();
+    let mut strength = 0.0;
+    for (tokens, words) in tokens.chunks(size).zip(words.chunks(size)) {
+        let (candidates, total) = weigh(text, tokens, words, language);
+        strength += total / (words.len() as f64).sqrt() / parts as f64;
+        let squares: f64 = candidates.iter().map(|c| c.share * c.share).sum();
+        for candidate in candidates {
+            let (share, found) = merged.entry(candidate.subject).or_default();
+            *share += candidate.share * candidate.share / squares / parts as f64;
+            for word in candidate.words.into_iter().take(SURE_WORDS) {
+                *found.entry(word).or_default() += 1;
+            }
+        }
+    }
+    let mut candidates: Vec<Candidate> = merged
+        .into_iter()
+        .map(|(subject, (share, found))| {
+            let mut found: Vec<_> = found.into_iter().collect();
+            found.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+            Candidate {
+                subject,
+                share,
+                words: found.into_iter().map(|(w, _)| w).collect(),
+            }
+        })
+        .collect();
+    candidates.sort_by(|a, b| b.share.total_cmp(&a.share).then(a.subject.cmp(&b.subject)));
+    let subject = settle(title, &mut candidates, strength, MIN_LEAD, MIN_LEAD);
+    Recognition { subject, candidates }
+}
+
+/// Evidence for each subject in a run of words, best first, and its total.
+fn weigh(text: &str, tokens: &[Token], words: &[String], language: Language) -> (Vec<Candidate>, f64) {
+    let lexicon = Lexicon::of(language);
     // Expression, how many times it occurs, and how it is first written.
     let mut counts: HashMap<&str, (usize, &str)> = HashMap::new();
     let mut i = 0;
@@ -301,14 +373,13 @@ pub fn recognize(title: &str, text: &str, language: Language) -> Recognition {
         }
     }
 
-    let scale = (REFERENCE / words.len().max(1) as f64).min(1.0);
     let mut evidence: HashMap<Subject, Vec<(f64, &str)>> = HashMap::new();
     for (key, (count, written)) in counts {
         let subjects = &lexicon.terms[key];
         // Repeating a word adds less and less; sharing it divides its value;
         // an expression says more than a single word.
         let expression = if key.contains(' ') { 1.5 } else { 1.0 };
-        let value = (count as f64 * scale).sqrt().min(4.0) * expression / subjects.len() as f64;
+        let value = (count as f64).sqrt().min(4.0) * expression / subjects.len() as f64;
         for (subject, weight) in subjects {
             evidence.entry(*subject).or_default().push((value * weight, written));
         }
@@ -332,11 +403,16 @@ pub fn recognize(title: &str, text: &str, language: Language) -> Recognition {
         .collect();
     candidates.sort_by(|a, b| b.share.total_cmp(&a.share).then(a.subject.cmp(&b.subject)));
 
-    let subject = settle(title, &mut candidates, total, words.len());
-    Recognition { subject, candidates }
+    (candidates, total)
 }
 
-fn settle(title: &str, candidates: &mut [Candidate], total: f64, length: usize) -> Option<(Subject, Confidence)> {
+fn settle(
+    title: &str,
+    candidates: &mut [Candidate],
+    strength: f64,
+    lead: f64,
+    neighbour_lead: f64,
+) -> Option<(Subject, Confidence)> {
     let named = named_by(title);
     if let Some(i) = candidates
         .iter()
@@ -351,8 +427,10 @@ fn settle(title: &str, candidates: &mut [Candidate], total: f64, length: usize) 
     }
     let best = candidates.first()?;
     let second = candidates.get(1).map_or(0.0, |c| c.share);
-    let strength = best.share * total / (length as f64).min(REFERENCE).sqrt();
-    if best.words.len() < MIN_WORDS || strength < MIN_STRENGTH || best.share < second * MIN_LEAD {
+    let close = candidates.get(1).is_some_and(|c| neighbours(best.subject, c.subject));
+    let lead = if close { neighbour_lead } else { lead };
+    let strength = best.share * strength;
+    if best.words.len() < MIN_WORDS || strength < MIN_STRENGTH || best.share < second * lead {
         return None;
     }
     let sure = best.share >= second * SURE_LEAD && best.words.len() >= SURE_WORDS;
