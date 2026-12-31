@@ -3,6 +3,8 @@ package org.divnova.app
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
@@ -42,7 +44,14 @@ class SubjectFlowTest {
 
     private fun shown(matcher: SemanticsMatcher) = compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
 
-    private fun waitFor(matcher: SemanticsMatcher) = compose.waitUntil(15_000) { shown(matcher) }
+    private fun waitFor(matcher: SemanticsMatcher) = try {
+        compose.waitUntil(15_000) { shown(matcher) }
+    } catch (late: ComposeTimeoutException) {
+        // Says what was on the screen instead: the screenshots are not always at hand.
+        val texts = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+            .map { node -> node.config[SemanticsProperties.Text].joinToString(" / ") }
+        throw AssertionError("${matcher.description} not found; shown: $texts", late)
+    }
 
     private fun tap(matcher: SemanticsMatcher) {
         waitFor(matcher)
@@ -83,6 +92,7 @@ class SubjectFlowTest {
         compose.onNodeWithTag("subject-list").performScrollToNode(hasTestTag("subject-economics"))
         tap(hasTestTag("subject-economics"))
         val corrected = hasText(text(R.string.subject_economics), substring = true)
+        compose.waitUntil(15_000) { !shown(hasTestTag("subject-list")) }
         waitFor(corrected)
 
         // Same choice inside the course, and after the screen is built again.
