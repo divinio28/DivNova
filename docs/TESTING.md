@@ -23,10 +23,10 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 |---|---|
 | Compilation Rust pour arm64, armv7 et x86-64, alignement 16 Ko | Réussie |
 | `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease` | Réussis |
-| Tests sur émulateur Android 14 et Android 8 | 9 sur 9 pour chacun |
+| Tests sur émulateur Android 14 et Android 8 | 12 sur 12 pour chacun ([exécution 52952213463](https://github.com/divinio28/DivNova/actions/runs/52952213463)) |
 | APK release non signé, arm64 / armv7 / universel | 4,8 / 4,0 / 10,1 Mo |
 
-Ils suivent un élève avec de vrais PDF : import, plan, leçon, réponse à une question, page citée, cinq exercices, résultat, erreurs retrouvées, notions, recherche, renommage, suppression. Un autre vérifie que la mise à jour conserve les cours.
+Ils suivent un élève avec de vrais PDF : import, plan, leçon, réponse à une question, page citée, cinq exercices, résultat, erreurs retrouvées, notions, recherche, renommage, suppression. Un autre vérifie que la mise à jour conserve les cours. Trois suivent la matière : reconnue en français et en anglais, mise en doute, corrigée, gardée après une nouvelle analyse. **L'interface de ces émulateurs est en anglais** ; ses textes français ne sont pas parcourus par un test.
 
 L'essai sur Android 8 a révélé un plantage du moteur, corrigé par l'option `java_8_compatible` d'UniFFI.
 
@@ -77,6 +77,8 @@ Bonnes réponses, corrections, résultat et numéros de page affichés. Un dicti
 |---|---|---|
 | 31 décembre 2026 | Expérience 001 : pas mieux que recopier la source sur les phrases réelles scellées | [Analyse](reports/ERROR_ANALYSIS.md), puis 002 |
 | 31 décembre 2026 | Test Android 14 `aLearnerUnderstandsAndPractises`, [exécution 52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042) : l'écran était construit hors du fil principal quand les préférences arrivaient d'un fil du disque | Défaut intermittent, corrigé dans `MainActivity` |
+| 31 décembre 2026 | Test Android 14 `aLearnerCorrectsTheSubjectAndItIsKept`, trois exécutions, dont [52944012382](https://github.com/divinio28/DivNova/actions/runs/52944012382) : le geste du test touchait la matière au lieu du titre du cours | Test corrigé, application inchangée |
+| 31 décembre 2026 | [Exécution 52946151835](https://github.com/divinio28/DivNova/actions/runs/52946151835) : l'émulateur Android 8 n'a jamais démarré | Attente limitée à 15 minutes, puis relance réussie |
 
 Les campagnes sur le modèle sont dans [reports/TEST_HISTORY.md](reports/TEST_HISTORY.md).
 

@@ -11,6 +11,9 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Une réplique de dialogue ou un titre de texte (« Marthe : Samedi prochain… », « Texte : … ») n'est plus pris pour une définition, donc plus transformé en exercice. Défaut trouvé sur un vrai téléphone avec un livret d'examens.
 - Les préférences sont lues sur le fil principal. Un test Android 14 échouait parfois avec « addObserver must be called on the main thread » (exécution [52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042)).
 
+**Modifié**
+- CI : les tests sur émulateur s'arrêtent au bout de 15 minutes, car un émulateur peut ne jamais démarrer.
+
 **Ajouté**
 - Matière d'un cours reconnue parmi 15, en français et en anglais, avec un degré de confiance et les mots repérés. L'élève peut la corriger depuis la bibliothèque ou le cours, et son choix est gardé. Sans certitude : « Matière non identifiée ». Les cours déjà importés sont conservés et analysés à leur prochaine ouverture.
 - Trois séries de vrais cours libres pour mesurer cette reconnaissance, [résultats et échecs](docs/benchmarks/SUBJECT_RECOGNITION.md) compris.
