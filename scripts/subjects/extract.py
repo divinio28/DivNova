@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Cuts open courses into extracts of about 400 words, half for tuning and half for testing.
 
+The documents the extracts come from are also written whole (up to 6,000 words), because that
+is what the application reads: OUTPUT/HALF/extracts and OUTPUT/HALF/documents.
+
     python3 extract.py CLONES OUTPUT
 
 CLONES holds one clone per repository of sources.tsv, named owner_repository. A file never
@@ -44,11 +47,13 @@ def main():
     for subject, language, repository, _, pattern in sources:
         root = clones / repository.replace("/", "_")
         found = {"tuning": [], "test": []}
+        whole = {"tuning": [], "test": []}
         files = [p for p in root.glob(pattern) if p.is_file() and not p.is_symlink() and ".git" not in p.parts]
         # The order depends on the name only, so it is stable and not chosen.
         for path in sorted(files, key=lambda p: hashlib.sha256(str(p.relative_to(root)).encode()).hexdigest()):
             extracts, current, size = [], [], 0
-            for line in prose(path):
+            lines = prose(path)
+            for line in lines:
                 current.append(line)
                 size += len(line.split())
                 if size >= WORDS:
@@ -61,16 +66,20 @@ def main():
             other = "en" if language == "fr" else "fr"
             extracts = [t for t in extracts if share(t, language) > 0.08 and share(t, language) > 2 * share(t, other)]
             half = min(found, key=lambda h: (len(found[h]), h))
+            if extracts:
+                whole[half].append(" ".join("\n\n".join(lines).split(" ")[:6000]))
             step = max(1, len(extracts) // PER_FILE)
             found[half] += [(path.relative_to(root), t) for t in extracts[::step][:PER_FILE]]
             if min(map(len, found.values())) >= PER_HALF:
                 break
-        for half, items in found.items():
-            for i, (_, text) in enumerate(items[:PER_HALF]):
-                target = output / half / language / subject
+        for kind, sets in (("extracts", {h: [t for _, t in found[h]][:PER_HALF] for h in found}), ("documents", whole)):
+            for half, texts in sets.items():
+                target = output / half / kind / language / subject
                 target.mkdir(parents=True, exist_ok=True)
-                (target / f"{repository.replace('/', '_')}-{i:02}.txt").write_text(text + "\n", encoding="utf-8")
-                counts[half, language, subject] = counts.get((half, language, subject), 0) + 1
+                for i, text in enumerate(texts):
+                    (target / f"{repository.replace('/', '_')}-{i:02}.txt").write_text(text + "\n", encoding="utf-8")
+                key = half, kind, language, subject
+                counts[key] = counts.get(key, 0) + len(texts)
     for key, n in sorted(counts.items()):
         print(*key, n)
 

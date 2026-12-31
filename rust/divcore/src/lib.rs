@@ -20,10 +20,12 @@ pub mod knowledge;
 pub mod model;
 pub mod outline;
 pub mod provenance;
+pub mod subject;
 
 pub use document::{BBox, Block, BlockKind, Document, Format, Line, Page, PageIssue};
 pub use engine::Engine;
 pub use error::DivError;
 pub use knowledge::*;
 pub use provenance::{Evidence, Provenance, SourceRef};
+pub use subject::{Confidence, Recognition, Subject};
 pub use text_engine::{Language, Span};

@@ -1,0 +1,216 @@
+# Words that point to a subject. `_` joins the words of an expression.
+# `~` marks an everyday word, or one that many subjects use: it counts much less.
+# `!` marks the name of the subject or of its specialists: it counts more.
+# A word listed under several subjects also counts less for each.
+
+[mathematics]
+!mathématiques !mathématicien !algèbre !géométrie !trigonométrie
+théorème ~démonstration ~démontrer équation inéquation ~inconnue polynôme polynomial
+discriminant racine_carrée ~fonction dérivée dérivable ~primitive intégrale ~limite ~suite récurrence
+convergence continuité asymptote abscisse ordonnée ~repère vecteur vectoriel colinéaire matrice ~déterminant
+scalaire orthogonal triangle rectangle cercle ~rayon hypoténuse pythagore thalès ~angle cosinus sinus
+tangente arithmétique ~entier ~rationnel ~réel ~complexe pgcd ppcm divisible
+diviseur ~premier ~fraction numérateur dénominateur factoriser factorisation ~développer ~calculer ~somme
+~produit quotient probabilité variable_aléatoire espérance ~variance écart-type médiane ~statistique
+~ensemble injection bijection lemme corollaire ~hypothèse conjecture axiome exponentielle logarithme
+parallèle perpendiculaire ~droite ~segment polygone périmètre ~aire proportionnalité ~solution ~résoudre
+~calcul ~coefficient ~degré affine linéaire parabole dénombrement combinatoire ~intervalle ~croissante
+~décroissante ~plan espace_vectoriel ~dimension ~noyau inégalité implication équivalence quantificateur
+bijectif injectif surjectif surjection ~application développement_limité théorème_de récurrente convergente
+divergente encadrement majorant minorant majoré minoré bornée diagonalisable valeur_propre vecteur_propre
+sous-espace base_orthonormée système_linéaire dérivation dérivées ~composition variations
+tableau_de_variation nombre_complexe nombre_premier congruence division_euclidienne isométrie ~courbe tangent
+identité_remarquable propriété_algébrique loi_binomiale équation_différentielle anneau sous-groupe entiers
+permutation
+
+[physics-chemistry]
+~équation ~vecteur ~angle ~axe ~repère
+!physique !chimie !chimiste !physicien
+~force newton ~masse accélération ~vitesse ~mouvement trajectoire référentiel inertie
+gravitation pesanteur ~poids énergie_cinétique énergie_potentielle énergie_mécanique joule ~puissance watt
+~travail ~pression pascal ~tension ~intensité courant_électrique ~résistance ohm volt ampère ~circuit
+condensateur bobine générateur champ_magnétique champ_électrique électromagnétique électron proton neutron
+~noyau atome atomique ~molécule moléculaire ion ionique isotope radioactivité radioactif ~onde ~fréquence
+longueur_d'onde ~lumière lentille réfraction ~réflexion diffraction ~interférence optique photon
+thermodynamique ~température ~chaleur entropie gaz liquide ~solide ~fusion ~solution soluté solvant
+~concentration mole molaire masse_molaire stoechiométrie ~avancement réaction_chimique réactif oxydation
+~réduction oxydant réducteur rédox ~acide ~base ph catalyseur équilibre_chimique liaison_covalente
+tableau_périodique alcane ~alcool ester électrolyse ~pile dosage titrage frottement oscillateur pendule
+~période relativité quantique précipité aluminium zinc sulfate chlorure sodium hydrogène oxygène cation anion
+solution_aqueuse dilution dilué absorbance spectre quantité_de_matière formule_brute équation_chimique
+réactif_limitant titrant ph-mètre indicateur_coloré cinétique vecteur_vitesse chute_libre signal_sonore
+force_électrique interaction_gravitationnelle radioactive désintégration champ_de_pesanteur
+transfert_thermique électronique constante_d'équilibre
+
+[biology]
+!biologie !biologiste !physiologie !géologie !géologue !svt
+cellule cellulaire ~membrane ~noyau cytoplasme mitochondrie chloroplaste photosynthèse chlorophylle
+respiration organisme ~tissu ~organe adn arn gène génétique génome chromosome allèle génotype phénotype
+hérédité mutation mitose méiose gamète fécondation protéine acide_aminé enzyme glucose glycémie insuline
+hormone neurone synapse nerveux ~muscle ~sang ~cœur artère poumon rein ~foie digestion immunitaire anticorps
+antigène lymphocyte vaccin virus bactérie microorganisme ~infection ~espèce ~évolution sélection_naturelle
+phylogénétique ancêtre_commun biodiversité écosystème chaîne_alimentaire ~population ~plante ~racine ~feuille
+~fleur pollen graine ~animal vertébré mammifère fossile ~roche magma granite basalte lithosphère
+asthénosphère subduction plaque_tectonique séisme sismique ~volcan ~manteau ~croûte sédiment métamorphisme
+corps_humain ~reproduction embryon nutriment métabolisme anatomie ~dérivé
+moléculaire_du_vivant phylogénie clade gène_codant codon transcription traduction_génétique arnm polypeptide
+anticorps_monoclonal immunité réaction_inflammatoire phagocytose leucocyte cellulaires ~séquence nucléotide
+~cancer tumeur antibiotique gonade ovaire testicule spermatozoïde ovocyte utérus océanique dorsale
+manteau_terrestre tectonique ~foyer gabbro péridotite stratigraphie paléontologie homo_sapiens hominidé
+primate brassage drépanocytose glucagon muqueuse microbiote sélectif
+
+[computing]
+~entier ~caractère
+!informatique !informaticien !programmation !logiciel
+~ordinateur algorithme ~programme ~programmer ~code ~variable ~boucle ~fonction
+~classe ~objet ~méthode ~héritage ~instance python java javascript html css compilateur interpréteur
+~exécuter ~exécution ~fichier ~dossier ~répertoire ~dépôt ~commit ~branche git ~commande terminal
+système_d'exploitation linux windows ~noyau processeur ~mémoire octet ~bit binaire hexadécimal ~disque
+base_de_données sql ~requête ~table clé_primaire ~serveur ~client ~réseau ~protocole tcp ip http https
+adresse_ip routeur commutateur ~paquet ethernet wifi dns ~port pare-feu chiffrement cryptographie
+mot_de_passe cybersécurité pirate ~donnée structure_de_données ~pile file ~liste ~tableau ~dictionnaire
+~arbre ~graphe récursif récursivité ~tri ~complexité booléen chaîne_de_caractères ~paramètre bug débogage api
+~interface ~web navigateur ~internet ~utilisateur cloud intelligence_artificielle ~url ssh ~script ~syntaxe
+tuple dépôts fusion_de_branche fusionner cloner ~github instantané ~version correctif développeur serveurs
+clé_ssh adresse_url base_de_registre exécutable télécharger logiciel_libre open_source ~configuration
+configurer ~installer hameçonnage
+
+[technology]
+!électronique !électrotechnique !robotique
+~technologie transistor diode condensateur ~résistance circuit_imprimé
+microcontrôleur arduino capteur actionneur ~moteur automate automatisme ~robot ~signal analogique
+numérique convertisseur ~alimentation soudure souder ~schéma ~composant cahier_des_charges prototype usinage
+~tour fraiseuse engrenage pignon courroie roulement vérin hydraulique pneumatique ~mécanique ~matériau ~acier
+alliage ~béton ~poutre ~construction ~maintenance ~panne ~assemblage ~montage ~fabrication ~conception cao
+dessin_technique cotation ~tolérance ~ingénieur ingénierie ~transmission turbine chaudière ~relais
+disjoncteur câblage amplificateur oscilloscope impression_3d chaîne_d'énergie chaîne_d'information
+
+[agriculture]
+!agronomie !agronome
+~agriculture ~agricole ~agriculteur ~culture ~cultivar ~cultiver élevage éleveur bétail
+bovin ovin caprin porcin ~volaille ~sol labour labourer semis semer semence semoir ~récolte récolter moisson
+~rendement hectare ~parcelle ~champ ~engrais fumier fumure compost ~azote irrigation irriguer drainage
+rizière ~riz ~blé manioc légumineuse ~céréale verger maraîchage pépinière repiquage repiquer sarclage
+désherbage mauvaise_herbe ravageur pesticide herbicide insecticide jachère rotation_des_cultures assolement
+~fourrage pâturage tracteur ~fertilité fertilisant agroécologie exploitation_agricole ~paysan ~bouture
+~greffe paillage
+
+[history]
+~économie ~religion ~marchand ~commerce
+!historien
+~histoire ~historique ~siècle ~guerre bataille ~armée soldat empire empereur ~roi reine royaume
+monarchie dynastie ~révolution révolutionnaire ~république colonie colonial colonisation décolonisation
+~indépendance ~traité ~paix ~alliance armistice ~victoire ~défaite conquête invasion ~antiquité moyen_âge
+médiéval renaissance féodal ~seigneur noblesse ~noble clergé bourgeoisie ~paysan esclavage ~esclave nazi
+nazisme hitler staline fascisme totalitarisme ~résistance déportation génocide shoah communisme soviétique
+guerre_froide napoléon louis_xiv ~chute ~règne régner ~archive chronologie croisade ~pape ~église ~islam
+calife ~chrétien ~athènes ~rome ~romain ~grec égypte pharaon tranchée ~front ~occupation ~régime putsch
+coup_d'état couronner succéder avant_jésus-christ colonie_française sultan byzantin chrétienté évêque
+abbaye vassal carolingien charlemagne mérovingien clovis capétien ottoman abbasside omeyyade bagdad
+jacobin girondin bonaparte bastille états_généraux première_guerre_mondiale seconde_guerre_mondiale vichy
+de_gaulle collaboration résistant_français république_française troisième_république tsar bolchevik ~allemand
+anglais_roi ~abolition ~colon hérésie concile pèlerinage principauté ~tribu conquérant
+
+[geography]
+!géographie !géographe
+~territoire territorial ~région ~relief montagne ~plaine plateau ~littoral océan ~mer
+~fleuve ~bassin ~climat climatique tropical tempéré aride précipitation mousson désert forêt ~population
+démographie démographique ~densité peuplement migration migrant exode_rural urbanisation ~urbain ~ville
+~métropole métropolisation banlieue périphérie centre-ville ~rural ~campagne ~mondialisation ~flux ~frontière
+~continent hémisphère latitude longitude équateur ~carte cartographie ~échelle ~légende ~aménagement
+~développement_durable ~nord ~sud ~port zone_industrielle ~tourisme ~ressource risque_naturel vulnérabilité
+~pays ~île archipel ~habitant espace_urbain mégalopole ~pib
+
+[language]
+!grammaire !orthographe !conjugaison
+conjuguer ~verbe ~nom ~adjectif adverbe pronom ~article ~déterminant
+préposition conjonction ~sujet complément_d'objet ~complément ~attribut ~auxiliaire participe_passé
+subjonctif ~indicatif ~conditionnel ~impératif infinitif passé_composé ~imparfait plus-que-parfait ~futur
+~présent ~singulier pluriel ~masculin ~féminin ~accord ~accorder ~phrase proposition_subordonnée subordonnée
+~syntaxe ~vocabulaire synonyme antonyme homophone prononciation voyelle consonne syllabe phonétique
+ponctuation ~virgule ~majuscule ~langue ~français ~anglais ~espagnol ~traduire ~traduction expression_écrite
+expression_orale compréhension_orale dictée ~mot ~lexique ~préfixe suffixe étymologie ~négation ~locution
+~verbal delf a1 a2 b1 pronominal verbes groupe_nominal pronom_relatif article_défini article_indéfini
+adverbes interrogatif démonstratif possessif passé_simple gérondif voix_passive discours_indirect grammatical
+
+[literature]
+!littérature !poésie !poète !romancier
+~littéraire ~roman poème poétique ~vers strophe rime alexandrin sonnet
+théâtre tragédie comédie dramaturge ~scène ~acte ~réplique narrateur narration ~récit ~personnage ~héros
+~auteur ~écrivain ~lecteur ~œuvre ~extrait incipit dénouement ~intrigue métaphore ~comparaison anaphore
+antithèse hyperbole ~ironie allégorie personnification champ_lexical figure_de_style point_de_vue
+focalisation registre_littéraire lyrique lyrisme romantisme romantique réalisme naturalisme surréalisme
+symbolisme classicisme baroque ~nouvelle ~conte ~fable ~fiction autobiographie ~dissertation ~commentaire
+baudelaire ~hugo molière ~racine zola flaubert balzac rimbaud ~chapitre poésies émancipation_créatrice
+parcours_littéraire lagarce rimbaldien abbé_prévost manon_lescaut les_fleurs_du_mal apollinaire oxymore
+périphrase euphémisme ~rejet enjambement hémistiche didascalie monologue tirade quiproquo
+lumières_littéraires romanesque théâtral
+
+[philosophy]
+~religion ~identité ~société ~individu
+!philosophie !philosophe !philosophique
+~morale ~moral éthique métaphysique ontologie épistémologie ~conscience
+inconscient ~liberté libre_arbitre déterminisme ~vérité ~raison ~raisonnement ~jugement ~connaissance
+~existence ~essence ~être ~âme ~esprit ~bonheur ~devoir ~vertu ~justice ~désir ~passion ~sagesse autrui
+~sujet ~croyance ~doute scepticisme empirisme rationalisme existentialisme stoïcisme utilitarisme platon
+socrate aristote descartes kant hegel nietzsche spinoza sartre épicure épictète hume ~rousseau heidegger
+dialectique ~concept ~thèse ~argument ~absolu ~transcendant impératif_catégorique ~dieu nature_humaine
+~problématique cogito ~phénomène philosopher philosophes conscience_de_soi moralité amour_de_soi ~illusion
+~opinion préjugé esclave_de désirs ataraxie hédonisme ascétisme contrat_social état_de_nature esthétique
+œuvre_d'art pascal bergson arendt foucault levinas merleau-ponty sartrien platonicien kantien cartésien
+allégorie_de_la_caverne maïeutique sophiste cynique stoïcien épicurien ~distinguer ~contradiction réfuter
+~paradoxe ~pensée ~penser
+
+[economics]
+!économiste !macroéconomie !microéconomie
+~économie ~économique ~marché ~offre ~demande ~prix inflation déflation chômage chômeur
+~croissance ~pib ~productivité ~production ~consommation ~consommateur ~épargne ~investissement ~investir
+~entreprise ~monnaie monétaire ~banque banque_centrale ~crédit taux_d'intérêt taux_de_change ~budget
+budgétaire ~déficit dette_publique ~impôt fiscalité ~salaire ~salarié ~emploi ~travail ~concurrence monopole
+oligopole externalité commerce_international ~exportation ~importation libre-échange protectionnisme
+pouvoir_d'achat ~ménage ~revenu ~profit ~coût coût_marginal rentabilité keynes keynésien libéralisme
+capitalisme politique_monétaire politique_budgétaire ~action ~obligation ~bourse actionnaire ~marketing
+~gestion ~stratégie ~management ~client balance_commerciale valeur_ajoutée
+gains_à_l'échange avantage_comparatif rendement_d'échelle ~innovation progrès_technique défaillance_de_marché
+bien_public bien_commun union_européenne zone_euro bce ~flexibilité ~qualification marché_du_travail
+salaire_minimum ~mondialisation firme_multinationale destruction_créatrice schumpeter ricardo facteur_travail
+facteur_capital
+
+[accounting]
+!comptabilité !comptable !expert-comptable
+~compte débit débiter débiteur ~crédit créditer créditeur ~bilan ~actif ~passif
+immobilisation amortissement amortir ~dotation ~provision ~stock ~créance ~dette ~fournisseur ~client
+capitaux_propres compte_de_résultat ~résultat ~charge ~produit ~écriture ~journal grand_livre ~balance
+~facture facturation tva hors_taxe ttc ~exercice plan_comptable trésorerie ~inventaire ~solde ~clôture
+régularisation ~achat ~vente ~marchandise ~acompte escompte lettrage ~audit
+seuil_de_rentabilité coût_de_revient ~marge ~budget partie_double rapprochement_bancaire liasse_fiscale ias
+ifrs balance_âgée écritures_comptables compte_de_charges contrôle_interne image_fidèle ~prudence
+~consolidation goodwill état_financier normes_comptables expertise_comptable
+
+[law]
+!juridique !jurisprudence !juridiction
+~droit ~juge juger tribunal ~cour cour_de_cassation conseil_d'état
+conseil_constitutionnel ~arrêt ~loi ~article code_civil code_pénal code_du_travail ~contrat
+contractuel ~obligation ~responsabilité responsabilité_civile ~faute préjudice ~dommage réparation nullité
+~clause ~partie litige ~procès ~procédure plaignant défendeur avocat magistrat infraction ~délit ~crime
+contravention ~peine pénal ~civil ~constitution constitutionnel ~décret ~règlement ~directive législateur
+législatif ~parlement ~norme hiérarchie_des_normes ~propriété ~propriétaire ~bail ~succession héritier
+~mariage ~divorce personne_morale personne_physique capacité_juridique licenciement ~employeur ~salarié
+~recours ~appel pourvoi ~légalité ~légal ~illégal légitime_défense ~consentement dol droits_fondamentaux
+principe_de_légalité constitutionnalité qpc cassation cjue cedh jurisprudentiel juridiquement
+énoncé_juridique licéité licite illicite loyauté_de_la_preuve ~preuve vie_privée non-lieu mise_en_demeure
+résiliation résolution_du_contrat rgpd cnil ~visa pourvoi_en_cassation magistrature garde_à_vue
+responsabilité_pénale droit_du_travail droit_public droit_privé séparation_des_pouvoirs suffrage
+
+[social-sciences]
+!sociologie !sociologue !sociologique !psychologie !psychologue !anthropologie !anthropologue !ethnologie
+~social ~société socialisation ~norme ~valeur déviance classe_sociale
+stratification ~inégalité mobilité_sociale capital_culturel capital_social habitus bourdieu durkheim weber
+lien_social ~groupe ~individu ~institution ~famille ~genre stéréotype ~discrimination ~identité ~culture
+~culturel ethnographie ~psychologique ~comportement
+cognition cognitif ~mémoire ~apprentissage ~motivation ~émotion ~personnalité ~perception ~conditionnement
+freud piaget ~trouble thérapie ~enquête ~questionnaire ~entretien ~échantillon ~intégration ~exclusion
+~pauvreté ~religion ~éducation ~pair ~interaction statut_social rôle_social ~réseau_social
+catégorie_socioprofessionnelle ~attitude ~organisation sociabilité homophilie liens_faibles liens_forts
+granovetter simmel réseau_de_relations sociogramme centralité interactionnisme goffman déclassement
+ascension_sociale tocqueville stigmate normes_sociales contrôle_social psychanalyse névrose névrosé
