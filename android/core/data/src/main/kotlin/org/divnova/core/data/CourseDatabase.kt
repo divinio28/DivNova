@@ -24,7 +24,20 @@ data class CourseEntity(
     val lastOpenedAt: Long? = null,
     /** Chapter opened last, to resume reading. */
     val lastChapter: Int? = null,
-)
+    /** 0: not identified, 1: likely, 2: sure. Null until the course has been analysed for it. */
+    val subjectLevel: Int? = null,
+    /** Subjects found in the text, best first, separated by commas. */
+    val subjectSuggestions: String? = null,
+    /** Words of the course behind the first suggestion, one per line. */
+    val subjectWords: String? = null,
+    /** Subject chosen by the learner. It always wins over the recognised one. */
+    val chosenSubject: String? = null,
+) {
+    val suggestions: List<String> get() = subjectSuggestions.orEmpty().split(',').filter { it.isNotEmpty() }
+
+    /** Subject to show and to use, or null when it is not identified. */
+    val subject: String? get() = chosenSubject ?: suggestions.firstOrNull()?.takeIf { (subjectLevel ?: 0) > 0 }
+}
 
 /** Answer given to an exercise. Stays on the phone and serves to choose the next exercises. */
 @Entity(tableName = "answers", indices = [Index("courseId")])
@@ -58,6 +71,9 @@ interface CourseDao {
     @Query("SELECT * FROM courses WHERE id = :id")
     suspend fun find(id: String): CourseEntity?
 
+    @Query("SELECT * FROM courses WHERE id = :id")
+    fun observe(id: String): Flow<CourseEntity?>
+
     @Insert
     suspend fun insert(course: CourseEntity)
 
@@ -70,11 +86,17 @@ interface CourseDao {
     @Query("UPDATE courses SET title = :title WHERE id = :id")
     suspend fun rename(id: String, title: String)
 
+    @Query("UPDATE courses SET subjectLevel = :level, subjectSuggestions = :suggestions, subjectWords = :words WHERE id = :id")
+    suspend fun saveSubject(id: String, level: Int, suggestions: String, words: String)
+
+    @Query("UPDATE courses SET chosenSubject = :subject WHERE id = :id")
+    suspend fun chooseSubject(id: String, subject: String?)
+
     @Query("DELETE FROM courses WHERE id = :id")
     suspend fun delete(id: String)
 }
 
-@Database(entities = [CourseEntity::class, AnswerEntity::class], version = 2)
+@Database(entities = [CourseEntity::class, AnswerEntity::class], version = 3)
 abstract class CourseDatabase : RoomDatabase() {
     abstract fun courses(): CourseDao
 
@@ -92,3 +114,15 @@ internal val ADD_ANSWERS = object : Migration(1, 2) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_answers_courseId` ON `answers` (`courseId`)")
     }
 }
+
+/** Adds the subject of a course. It is recognised when an older course is opened again. */
+internal val ADD_SUBJECT = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `courses` ADD COLUMN `subjectLevel` INTEGER")
+        for (column in listOf("subjectSuggestions", "subjectWords", "chosenSubject")) {
+            db.execSQL("ALTER TABLE `courses` ADD COLUMN `$column` TEXT")
+        }
+    }
+}
+
+internal val MIGRATIONS = arrayOf(ADD_ANSWERS, ADD_SUBJECT)

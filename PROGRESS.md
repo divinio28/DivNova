@@ -6,13 +6,14 @@ Mis à jour le 31 décembre 2026. Historique : [CHANGELOG.md](CHANGELOG.md). Pla
 |---|---|---|
 | Lecture des PDF, DivCore, exercices tirés du texte | Terminé et testé | Vérifier sur le livret d'examens que les répliques ne deviennent plus des questions |
 | Application Android | Implémenté, tests incomplets | Finir l'essai à la main des leçons |
+| Reconnaissance de la matière | Implémentée, **objectif de 90 % pas atteint** : 88 % (fr) et 86 % (en) des cours entiers jamais vus, 69 % et 64 % des chapitres isolés | Accord du mainteneur, puis progression par matière |
 | Diagrammes de classes UML | Dans l'application : trois exercices, deux langues | Essai à la main, puis autres diagrammes |
 | Autres diagrammes UML, graphiques, images des PDF | Planifié | Suivre l'[étude](docs/research/VISUAL_ARCHITECTURE.md) |
 | Petit modèle de reformulation | Expérimental, **pas prêt** | Adapter un modèle ouvert sur GPU |
-| Professeur multidisciplinaire | Audit terminé | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) à valider |
+| Professeur multidisciplinaire | Ordre des étapes validé, étape 2 présentée | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
 | Entraînement sur GPU (Kaggle) | Planifié | Attend les accès et l'accord du mainteneur |
 | Français et anglais partout | En développement, exigence permanente | [État par domaine](docs/ROADMAP.md) ; traduire les documents techniques |
-| Moteur mathématique | Planifié | Attend une validation |
+| Moteur mathématique | Planifié, validé | Après la progression |
 
 ## Modèle de reformulation
 
@@ -25,6 +26,6 @@ Mis à jour le 31 décembre 2026. Historique : [CHANGELOG.md](CHANGELOG.md). Pla
 
 ## Décisions en attente
 
-- Ordre des 13 étapes de la [feuille de route](docs/research/AUDIT_SUBJECTS.md).
+- Reconnaissance de la matière : accepter ce niveau, ou continuer à l'améliorer avant la progression ([mesures](docs/benchmarks/SUBJECT_RECOGNITION.md)).
 - Accès Kaggle et Hugging Face, à enregistrer dans les secrets du dépôt.
 - Relecture des datasets et des benchmarks par un enseignant, dans chaque langue.

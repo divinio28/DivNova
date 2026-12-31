@@ -12,6 +12,8 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Les préférences sont lues sur le fil principal. Un test Android 14 échouait parfois avec « addObserver must be called on the main thread » (exécution [52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042)).
 
 **Ajouté**
+- Matière d'un cours reconnue parmi 15, en français et en anglais, avec un degré de confiance et les mots repérés. L'élève peut la corriger depuis la bibliothèque ou le cours, et son choix est gardé. Sans certitude : « Matière non identifiée ». Les cours déjà importés sont conservés et analysés à leur prochaine ouverture.
+- Trois séries de vrais cours libres pour mesurer cette reconnaissance, [résultats et échecs](docs/benchmarks/SUBJECT_RECOGNITION.md) compris.
 - Expérience 003, bilingue, et mesures de fluidité, d'invention et de reprise des mots. Feuille de relecture humaine à l'aveugle.
 - Audit mesuré sur 12 matières et deux langues, feuille de route multidisciplinaire, méthode d'évaluation des reformulations.
 - Écran « Diagrammes UML » dans l'application : trois exercices sur les diagrammes de classes, six sujets, français ou anglais au choix, zoom, réponse par le dessin ou par une liste, correction visuelle expliquée.

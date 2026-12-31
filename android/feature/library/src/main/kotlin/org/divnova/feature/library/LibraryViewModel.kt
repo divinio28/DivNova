@@ -56,6 +56,10 @@ class LibraryViewModel(private val repository: CourseRepository) : ViewModel() {
         viewModelScope.launch { repository.rename(id, title) }
     }
 
+    fun chooseSubject(id: String, subject: String?) {
+        viewModelScope.launch { repository.chooseSubject(id, subject) }
+    }
+
     fun delete(id: String) {
         viewModelScope.launch { repository.delete(id) }
     }

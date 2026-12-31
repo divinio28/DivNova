@@ -6,11 +6,11 @@
 |---|---|---|
 | 1. Fondations | ✅ | Rust, UniFFI, documentation, compilation Android, CI avec émulateurs |
 | 2. Documents | 🟡 | ✅ PDF texte, TXT, pagination, colonnes, repérage des tableaux et formules · 🧪 import Android · ⬜ DOCX, OCR, contenu des images |
-| 3. DivCore | 🟡 | ✅ NLP, notions, relations, recherche lexicale · ⬜ recherche sémantique (exige un modèle) |
+| 3. DivCore | 🟡 | ✅ NLP, notions, relations, recherche lexicale · 🧪 matière reconnue et corrigeable, objectif de 90 % [pas encore atteint](benchmarks/SUBJECT_RECOGNITION.md) · ⬜ recherche sémantique (exige un modèle) |
 | 4. Compréhension | 🟡 | ✅ résumés, fiches, passages pour une question, leçons progressives · 🔬 petit modèle de reformulation, hors de l'application |
 | 5. Salle de classe | 🟡 | 🧪 Comprendre, Pratiquer, lecteur avec surlignage · ⬜ Observer, tableau interactif |
-| 6. Images, graphiques et diagrammes | 🟡 | 🔬 moteur de diagrammes de classes UML · ⬜ exercices visuels dans l'application, autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
-| 7. Mathématiques | ⬜ | Calcul exact, équations ; attend une validation |
+| 6. Images, graphiques et diagrammes | 🟡 | 🧪 diagrammes de classes UML : trois exercices avec correction visuelle dans l'application, deux langues · ⬜ autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
+| 7. Mathématiques | ⬜ | Calcul exact, équations ; validé, après la progression |
 | 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · ⬜ évaluations, XP, badges |
 | 9. Optimisation et sécurité | 🟡 | ✅ fichiers abîmés, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
 | 10. Publication | ⬜ | Signature et APK, sur autorisation uniquement |
@@ -28,9 +28,10 @@ Exigence permanente : chaque fonction, chaque test et chaque modèle vaut dans l
 | Domaine | Français | Anglais |
 |---|---|---|
 | Définitions, exercices et leçons tirés du texte | ✅ | ✅ |
-| Énoncés des diagrammes de classes | 🔬 | 🔬 |
+| Matière du cours | 🧪 | 🧪 |
+| Exercices sur les diagrammes de classes | 🧪 | 🧪 |
 | Dataset et benchmark de reformulation | 🔬 v1 et v2 | 🔬 v2 |
 | Réponse quand le cours ne contient pas l'information | ✅ mots absents signalés | ✅ mots absents signalés |
 | Documentation | ✅ | 🟡 README et guide de contribution |
 
-**Plan multidisciplinaire en 13 étapes, avec critères d'acceptation : [audit par matière](research/AUDIT_SUBJECTS.md).** Il attend la validation du mainteneur. Aucune matière n'est encore déclarée prise en charge.
+**Plan multidisciplinaire en 13 étapes, avec critères d'acceptation : [audit par matière](research/AUDIT_SUBJECTS.md).** Ordre validé le 31 décembre : reconnaissance de la matière, progression, calcul et chronologie, images et graphiques. Aucune matière n'est encore déclarée prise en charge.

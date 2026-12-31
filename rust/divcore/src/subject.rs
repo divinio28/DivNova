@@ -127,7 +127,7 @@ const MIN_WORDS: usize = 4;
 /// meets by chance.
 const MIN_STRENGTH: f64 = 0.2;
 /// How far the best subject must be above the second one.
-const MIN_LEAD: f64 = 1.3;
+const MIN_LEAD: f64 = 1.5;
 const SURE_LEAD: f64 = 1.8;
 const SURE_WORDS: usize = 8;
 

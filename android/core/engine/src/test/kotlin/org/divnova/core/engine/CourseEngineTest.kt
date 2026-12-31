@@ -18,6 +18,7 @@ import org.divnova.core.engine.ffi.LessonStep
 import org.divnova.core.engine.ffi.LinkKind
 import org.divnova.core.engine.ffi.PracticeRequest
 import org.divnova.core.engine.ffi.WordCoverage
+import org.divnova.core.engine.ffi.subjects
 
 /** Runs the real Rust library through the generated bindings, without any double. */
 class CourseEngineTest {
@@ -27,6 +28,21 @@ class CourseEngineTest {
         generateSequence(File("").absoluteFile) { it.parentFile }
             .map { File(it, "rust/document-parser/tests/fixtures/$name") }
             .first { it.exists() }
+
+    @Test
+    fun `recognises the subject in both languages and doubts`() = runBlocking {
+        val texts = File(fixture("cours_latex.pdf").parentFile, "../../../divcore/tests/subjects")
+        for ((name, expected) in listOf(
+            "accounting_fr_1" to "accounting", "technology_en_1" to "technology", "none_fr_1" to null, "none_en_1" to null,
+        )) {
+            engine.analyze(File(texts, "$name.txt").readText()).use { course ->
+                val guess = course.subject("")
+                assertEquals(expected, guess.subject, name)
+                assertTrue(guess.suggestions.size <= 3 && guess.words.size <= 6)
+            }
+        }
+        assertEquals(15, subjects().size)
+    }
 
     @Test
     fun `reads a PDF and cites its pages`() = runBlocking {

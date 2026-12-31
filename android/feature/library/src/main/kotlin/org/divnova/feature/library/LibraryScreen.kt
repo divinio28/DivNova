@@ -43,6 +43,7 @@ import org.divnova.core.design.IconAction
 import org.divnova.core.design.Message
 import org.divnova.core.design.R
 import org.divnova.core.design.Spacing
+import org.divnova.core.design.SubjectChoice
 import org.divnova.core.engine.ffi.CoreException
 
 private val acceptedTypes = arrayOf("application/pdf", "text/*")
@@ -125,6 +126,7 @@ fun LibraryScreen(
                         course = course,
                         onOpen = { onOpenCourse(course.id) },
                         onResume = course.lastChapter?.let { { onResume(course.id, it) } },
+                        onChooseSubject = { viewModel.chooseSubject(course.id, it) },
                         onRename = { toRename = course },
                         onDelete = { toDelete = course },
                     )
@@ -193,6 +195,7 @@ private fun CourseCard(
     course: CourseEntity,
     onOpen: () -> Unit,
     onResume: (() -> Unit)?,
+    onChooseSubject: (String?) -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -209,6 +212,16 @@ private fun CourseCard(
                     Text(
                         pluralStringResource(R.plurals.library_pages, course.pageCount, course.pageCount),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (course.subjectLevel != null) {
+                    SubjectChoice(
+                        subject = course.subject,
+                        chosen = course.chosenSubject != null,
+                        sure = course.subjectLevel == 2,
+                        suggestions = course.suggestions,
+                        words = course.subjectWords.orEmpty().lines().filter { it.isNotEmpty() },
+                        onChoose = onChooseSubject,
                     )
                 }
                 if (onResume != null) {

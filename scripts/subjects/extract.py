@@ -4,7 +4,7 @@
 The documents the extracts come from are also written whole (up to 6,000 words), because that
 is what the application reads: OUTPUT/HALF/extracts and OUTPUT/HALF/documents.
 
-    python3 extract.py CLONES OUTPUT [SOURCES]
+    python3 extract.py CLONES OUTPUT [SOURCES [--scripts]]
 
 CLONES holds one clone per repository of SOURCES (sources.tsv by default), named owner_repository. A file never
 gives extracts to both halves. Files are read as text: nothing they contain is executed.
@@ -21,12 +21,16 @@ COMMON = {"fr": set("le la les des est une dans que qui pour sur avec sont par d
           "en": set("the of and is that for with are by this from which as was be to".split())}
 
 
-def prose(path):
+def prose(path, scripts=False):
     kind = path.suffix
     if kind == ".pdf":
         text = subprocess.run(["pdftotext", "-q", str(path), "-"], capture_output=True).stdout.decode("utf-8", "replace")
     else:
         text = path.read_text(encoding="utf-8", errors="replace")
+    if scripts and kind == ".html":
+        # Some pages keep their course in a script: its sentences are read, never run.
+        strings = re.findall(r"""(["'`])((?:\\.|(?!\1).){20,}?)\1""", " ".join(re.findall(r"(?is)<script\b[^>]*>(.*?)</script>", text)))
+        text += "".join(f"<p>{s}</p>" for _, s in strings if not re.search(r"[{};=]", s))
     if kind in {".html", ".cnxml", ".ptx"}:
         text = re.sub(r"(?is)<(script|style|metadata|nav|head)\b.*?</\1>|<!--.*?-->", " ", text)
         text = re.sub(r"(?i)</?(p|para|li|item|div|h\d|title|br|tr|section|note)\b[^>]*>", "\n", text)
@@ -58,7 +62,7 @@ def main():
         # The order depends on the name only, so it is stable and not chosen.
         for path in sorted(files, key=lambda p: hashlib.sha256(str(p.relative_to(root)).encode()).hexdigest()):
             extracts, current, size = [], [], 0
-            lines = prose(path)
+            lines = prose(path, "--scripts" in sys.argv)
             for line in lines:
                 current.append(line)
                 size += len(line.split())

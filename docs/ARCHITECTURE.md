@@ -13,7 +13,7 @@
 | Crate | Rôle |
 |---|---|
 | `text-engine` | Normalisation, découpage en mots et phrases, TF-IDF, cosinus, TextRank |
-| `divcore` | Modèle de document, provenance, connaissances, recherche, point d'extension des modèles |
+| `divcore` | Modèle de document, provenance, connaissances, matière du cours, recherche, point d'extension des modèles |
 | `document-parser` | Fichier → document : caractères positionnés, lignes, colonnes, blocs |
 | `exercise-engine` | Exercices tirés du document et vérificateur indépendant |
 | `lesson-engine` | Leçons progressives |

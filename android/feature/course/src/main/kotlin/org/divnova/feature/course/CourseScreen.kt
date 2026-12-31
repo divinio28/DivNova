@@ -39,6 +39,7 @@ import org.divnova.core.design.Message
 import org.divnova.core.design.R
 import org.divnova.core.design.SectionTitle
 import org.divnova.core.design.Spacing
+import org.divnova.core.design.SubjectChoice
 import org.divnova.core.engine.ffi.Answer
 import org.divnova.core.engine.ffi.Source
 import org.divnova.core.engine.ffi.WordCoverage
@@ -74,6 +75,17 @@ fun CourseScreen(
     ) { padding ->
         LoadContent(overview, padding, viewModel::loadOverview) { course ->
             Column(Modifier.padding(padding)) {
+                val stored by viewModel.stored.collectAsStateWithLifecycle()
+                stored?.takeIf { it.subjectLevel != null }?.let {
+                    SubjectChoice(
+                        subject = it.subject,
+                        chosen = it.chosenSubject != null,
+                        sure = it.subjectLevel == 2,
+                        suggestions = it.suggestions,
+                        words = it.subjectWords.orEmpty().lines().filter { it.isNotEmpty() },
+                        onChoose = viewModel::chooseSubject,
+                    )
+                }
                 PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = Spacing.small) {
                     tabs.forEachIndexed { i, title ->
                         Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(title)) })

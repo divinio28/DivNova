@@ -1,0 +1,36 @@
+# Third set, never opened before the vocabulary and the thresholds were final.
+# subject	language	repository	commit	path pattern
+law	fr	sonorlana08-ux/DroitRevision	12d052821d	*.html
+law	fr	EssidYassine/DROIT	8e42e2bc71	*.html
+law	fr	edwrtt/r-visions-droit	47651f0551	*.html
+law	fr	nouroukimbaabdoulwahab92-hub/Revision-Droit	179e8b6807	*.html
+law	fr	nicopetremann/revision-droit	b80b58d617	*.html
+law	fr	THackSRT/revision-droit	f041214721	*.html
+law	fr	Valh654/droit-revision	1ccb3bcc93	*.html
+law	fr	natcohen937-rgb/revision-droit-social	defcd9f9be	*.html
+law	fr	Samfire2k2/revisions_droit	758e64c0f5	*.md
+history	fr	vaelordesign/atlas-hxv	a10e9a86cb	atlas-hxv.html
+philosophy	fr	La-caverne-de-Platon/cours_old	37de01a088	*/[0-9]*.*
+accounting	fr	lisondouphis-droid/comptabilite-approfondie	997afb9fd8	index.html
+accounting	fr	HarpeSaumon/cap-finances-emprunts	548bb765a3	index.html
+accounting	fr	tilio56richard-star/compta-approfondie	47dc522676	index.html
+physics-chemistry	fr	alexmick/chimie.spe	a0719dffb7	*.tex
+physics-chemistry	fr	mrizzello/chimie-generale	f6989d9b8e	**/*.tex
+physics-chemistry	fr	deniscyril/terminale	c576e9db17	_book/*.html
+physics-chemistry	fr	cratchon/supphysique-chimie	54de9a389b	*.html
+physics-chemistry	fr	RaphaJmnn/Cours-INSA-LYON	9002595974	Chimie/*.tex
+mathematics	fr	RaphaJmnn/Cours-INSA-LYON	9002595974	Maths/*.tex
+physics-chemistry	fr	cours-de-science/chimie_5	b43453faa2	chapitre*.html
+language	fr	hayssams/grammaire	6a95bbb898	francais.html
+geography	fr	hayssams/grammaire	6a95bbb898	geo*.html
+social-sciences	fr	scoavoux/SocioQuanti-Paris1	5a871adac2	**/*.pdf
+philosophy	fr	koffichristkouakou884-oss/Philo-Tle	bde8a3079d	README.md
+physics-chemistry	en	openstax/osbooks-astronomy	dff6acf8df	modules/**/*.cnxml
+biology	en	openstax/osbooks-neuroscience	6164a769d7	modules/**/*.cnxml
+economics	en	openstax/osbooks-entrepreneurship	2ac8635c07	modules/**/*.cnxml
+economics	en	openstax/osbooks-principles-of-management-bundle	f2b749648a	modules/**/*.cnxml
+mathematics	en	openstax/osbooks-contemporary-mathematics	2319ce2265	modules/**/*.cnxml
+mathematics	en	openstax/osbooks-statistics	7dea80ae28	modules/**/*.cnxml
+computing	en	openstax/osbooks-workplace-software-skills	4ec59c1868	modules/**/*.cnxml
+history	fr	hayssams/grammaire	6a95bbb898	histoire*.html
+mathematics	fr	hayssams/grammaire	6a95bbb898	maths*.html

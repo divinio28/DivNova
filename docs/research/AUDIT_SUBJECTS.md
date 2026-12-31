@@ -1,6 +1,6 @@
 # Audit : DivNova comme professeur multidisciplinaire
 
-31 décembre 2026. Audit demandé avant toute modification majeure. Coût des étapes proposées : 0 €.
+31 décembre 2026. Audit demandé avant toute modification majeure. Coût des étapes proposées : 0 €. Mis à jour après les étapes 1 et 2.
 
 ## Ce que DivNova fait aujourd'hui, par matière
 
@@ -31,14 +31,14 @@ Mesure : 24 petits cours écrits pour le projet, 12 matières, en français et e
 
 | Étape | État |
 |---|---|
-| Découvrir | Plan, chapitres et notions : terminé. Matière, niveau et objectifs : absents. Prérequis : ordre des notions seulement |
+| Découvrir | Plan, chapitres et notions : terminé. Matière : reconnue et corrigeable. Niveau et objectifs : absents. Prérequis : ordre des notions seulement |
 | Comprendre | Leçon par étapes avec les phrases du cours. Ni reformulation, ni analogie |
-| Observer | Absent. Les images sont signalées, pas comprises |
+| Observer | Diagrammes de classes dessinés, avec zoom, sur des sujets fournis. Les images d'un cours sont signalées, pas comprises |
 | Pratiquer | QCM, vrai ou faux, texte à compléter, associations, diagrammes de classes |
 | Corriger | Explication par la phrase du cours et sa page. Pas de réponse libre |
 | Évaluer | Résultat d'une série seulement. Ni examen blanc, ni note par compétence |
 | Consolider | Les exercices manqués reviennent. Ni fiche, ni carte mémoire, ni révision espacée |
-| Appliquer | Absent |
+| Appliquer | Construire un diagramme de classes à partir d'un énoncé ; rien pour les autres matières |
 
 | Autre besoin | État |
 |---|---|
@@ -68,9 +68,11 @@ cours → divcore → profil de matière → outils utiles
 
 Chaque outil suit la même règle : `repérer dans le cours → proposer un exercice → vérifier par un second calcul → corriger en citant la page`. Il a ses tests en français et en anglais. S'il n'est pas sûr, il ne propose rien.
 
-La matière est reconnue par des mots caractéristiques, avec un degré de certitude, et l'utilisateur peut la corriger. Aucun modèle par matière.
+La matière est reconnue par des mots caractéristiques, avec un degré de certitude, et l'utilisateur peut la corriger ([mesures](../benchmarks/SUBJECT_RECOGNITION.md)). Elle ne choisit pas encore les outils. Aucun modèle par matière.
 
 ## Feuille de route
+
+**État :** étape 1 faite (parcours réussi sur Android 8 et 14, deux langues). Limites : les sujets viennent de DivNova, les réponses ne comptent pas dans la progression, l'aspect de l'écran n'a pas été relu à l'œil. Étape 2 faite dans l'application, mais **son critère de 90 % n'est pas atteint**. Ordre validé ensuite : 3, puis 4 et 5 ; les étapes 7 et 8 restent prioritaires.
 
 | Étape | Contenu | Critère d'acceptation |
 |---|---|---|

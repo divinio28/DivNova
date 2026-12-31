@@ -6,9 +6,12 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.divnova.core.data.CourseEntity
 import org.divnova.core.data.CourseRepository
 import org.divnova.core.data.History
 import org.divnova.core.engine.ffi.LessonStep
@@ -58,6 +61,14 @@ data class ReaderSource(val file: File, val isPdf: Boolean, val course: Course, 
 
 /** Reads one course. Every screen of the course has its own instance; the analysis itself is shared. */
 class CourseViewModel(private val repository: CourseRepository, private val courseId: String) : ViewModel() {
+
+    /** The course as stored: its subject changes when the learner corrects it. */
+    val stored: StateFlow<CourseEntity?> =
+        repository.observe(courseId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun chooseSubject(subject: String?) {
+        viewModelScope.launch { repository.chooseSubject(courseId, subject) }
+    }
 
     private val _overview = MutableStateFlow<Load<CourseOverview>>(Load.Pending)
     val overview: StateFlow<Load<CourseOverview>> = _overview.asStateFlow()

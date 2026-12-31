@@ -186,6 +186,17 @@ impl KnowledgeBase {
         &self.classifier
     }
 
+    /// Subject recognised from the titles and sentences of the document. `title`
+    /// is the name of the course or of its file; it may be empty.
+    pub fn subject(&self, title: &str) -> crate::Recognition {
+        let titles = self
+            .sections
+            .iter()
+            .filter_map(|s| s.title.as_ref().map(|t| t.0.as_str()));
+        let text: Vec<&str> = titles.chain(self.sentences.iter().map(|s| s.text.as_str())).collect();
+        crate::subject::recognize(title, &text.join("\n"), self.language)
+    }
+
     /// Sections in reading order.
     pub fn sections(&self) -> &[Section] {
         &self.sections

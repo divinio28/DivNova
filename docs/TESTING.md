@@ -7,8 +7,8 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 85 réussis sur 85 |
-| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 16 réussis sur 16 |
+| Tests Rust | 90 réussis sur 90 |
+| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 17 réussis sur 17 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
 | Cours texte de 300 pages (6 000 phrases) | Lecture 4 ms, analyse 225 ms |
@@ -63,6 +63,10 @@ La largeur des textes est estimée, car la police du téléphone n'est pas connu
 
 24 petits cours, 12 matières, deux langues : 21 définitions attendues sur 33 trouvées dans chaque langue à la première mesure, 33 sur 33 après correction. Détail et prudence : [audit](research/AUDIT_SUBJECTS.md).
 
+### Matière du cours
+
+Sur 24 cours entiers jamais vus : 15 justes sur 17 en français, 6 sur 7 en anglais. Sur des chapitres isolés : 69 % et 64 %. L'objectif de 90 % n'est pas atteint. Méthode, échecs et limites : [SUBJECT_RECOGNITION.md](benchmarks/SUBJECT_RECOGNITION.md).
+
 ### Essai à la main sur un téléphone (31 décembre 2026)
 
 Bonnes réponses, corrections, résultat et numéros de page affichés. Un dictionnaire n'a donné aucun exercice, comme prévu. **Échec constaté :** dans un livret d'examens, « Texte Marthe : Samedi prochain… » et « Infirmier : Pour lutter contre… » étaient pris pour des définitions. Corrigé et testé ; la correction n'a pas encore été vérifiée sur ce livret.
@@ -106,6 +110,7 @@ La seconde colonne est **optimiste** : les règles ont été corrigées à parti
 - Langues écrites de droite à gauche non prises en charge.
 
 **Connaissances**
+- La matière est reconnue par le vocabulaire : deux matières voisines se confondent, et un renommage ne relance pas l'analyse.
 - Les exercices et les explications dépendent surtout des définitions. Un recueil de problèmes n'en contient presque pas : il a un plan, mais pas d'exercices.
 - Les explications organisent et relient les phrases du cours ; elles ne les reformulent pas.
 - Les définitions sont trouvées par tournures (« X est un… », « On appelle X… »). Les autres sont manquées.

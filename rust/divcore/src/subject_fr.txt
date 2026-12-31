@@ -80,7 +80,7 @@ maladie_génétique pathogène antibiotiques récepteur hypophyse hypothalamus o
 testostérone glycogène pancréas estomac intestin vaisseau_sanguin cardiaque globule_rouge globule_blanc
 hémoglobine os_du ~squelette articulation nerf moelle_épinière réflexe_myotatique influx_nerveux cerveau
 cortex motoneurone lignée adn_mitochondrial angiosperme pollinisation pollinisateur sève xylème phloème
-stomate ~biologique gaz_à_effet_de_serre paléoclimat glaciaire foraminifère isotopique calotte milankovitch
+stomate ~biologique paléoclimat glaciaire foraminifère isotopique calotte milankovitch
 crétacé quaternaire holocène glaciation vie_végétale
 
 [computing]
@@ -272,7 +272,7 @@ résultat_net résultat_d'exploitation soldes_intermédiaires_de_gestion valeur_
 amortissement_linéaire amortissement_dégressif prorata_temporis provisions stock_final variation_de_stock
 coûts_complets coûts_variables charges_fixes charges_variables centre_d'analyse prix_de_revient ohada
 syscohada pcg journal_des_achats effet_de_commerce lettre_de_change fonds_de_roulement bfr
-besoin_en_fonds_de_roulement ~capital_social commissaire_aux_comptes audit_comptable
+~capital_social commissaire_aux_comptes audit_comptable
 
 [law]
 !juridique !jurisprudence !juridiction

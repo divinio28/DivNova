@@ -21,11 +21,12 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 | Résumer avec des phrases du cours, retrouver un passage | Terminé et testé |
 | QCM, vrai ou faux, textes à compléter, associations, page à l'appui | Terminé et testé sur émulateur ; essayé sur un téléphone, qui a révélé un défaut corrigé depuis |
 | Leçons par étapes, lecteur avec surlignage, renommage | Implémenté, essais sur téléphone incomplets |
+| Reconnaître la matière d'un cours parmi 15, avec un degré de confiance ; vous pouvez la corriger, et le doute s'affiche « Matière non identifiée » | Implémenté, **objectif de 90 % pas encore atteint** sur des cours jamais vus : 88 % des cours entiers en français, 86 % en anglais, moins sur un chapitre isolé ([mesures](docs/benchmarks/SUBJECT_RECOGNITION.md)) |
 | Exercices sur les diagrammes de classes UML : trouver l'erreur, compléter, construire, avec correction visuelle, en français et en anglais. Sujets fournis par DivNova, pas tirés du cours | Implémenté, testé sur émulateurs Android 8 et 14, pas encore sur un téléphone |
 | Français et anglais : interface au choix, et cours analysé dans sa propre langue | Implémenté, tests incomplets |
 | Expliquer un cours dans une autre langue que la sienne | Planifié |
 | Petit modèle de reformulation, français et anglais | Expérimental, **pas prêt et pas dans l'application** : 32 % de réponses exactes en français et 12 % en anglais sur 25 phrases réelles |
-| Outils propres à chaque matière : calcul, chronologie, cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). Aucune matière n'est encore prise en charge pour elle-même |
+| Outils propres à chaque matière : calcul, chronologie, cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). La matière est reconnue, mais ne change pas encore les exercices |
 | Niveaux, progression, examens blancs, fiches | Planifié |
 | Autres diagrammes UML, graphiques, images des PDF, exercices visuels | Planifié : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
 | Calcul et équations, DOCX, OCR | Planifié |
@@ -89,11 +90,12 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | Summaries made of course sentences, passage search | Done and tested |
 | Multiple choice, true or false, fill in the blanks, matching, with page references | Done and tested on emulators; a phone trial revealed a defect, fixed since |
 | Step-by-step lessons, reader with highlighting, renaming | Implemented, phone testing incomplete |
+| Recognise the subject of a course among 15, with a degree of confidence; you can correct it, and a doubt is shown as "Subject not identified" | Implemented, **90% target not reached yet** on unseen courses: 88% of whole courses in French, 86% in English, less on a single chapter ([figures, in French](docs/benchmarks/SUBJECT_RECOGNITION.md)) |
 | UML class diagram exercises: find the mistake, complete, build, with visual correction, in French and English. Subjects come with DivNova, not from the course | Implemented, tested on Android 8 and 14 emulators, not on a phone yet |
 | French and English: choice of interface, each course analysed in its own language | Implemented, testing incomplete |
 | Explaining a course in a language other than its own | Planned |
 | Small rewording model, French and English | Experimental, **not ready and not in the app**: 32% exact answers in French and 12% in English on 25 real sentences |
-| Tools for each subject: calculation, timelines, maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). No subject has dedicated support yet |
+| Tools for each subject: calculation, timelines, maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). The subject is recognised but does not change the exercises yet |
 | Levels, progress tracking, mock exams, revision sheets | Planned |
 | Other UML diagrams, charts, PDF pictures, visual exercises | Planned: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
 | Calculation and equations, DOCX, OCR | Planned |

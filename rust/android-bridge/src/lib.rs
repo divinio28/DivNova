@@ -426,6 +426,25 @@ pub struct CourseInfo {
     pub classifier: String,
 }
 
+/// What the vocabulary of a course says about its subject.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SubjectGuess {
+    /// Stable name of the subject, or nothing when the course does not say enough.
+    pub subject: Option<String>,
+    /// Whether many words point to it and no other subject is close.
+    pub sure: bool,
+    /// Subjects with the most evidence, best first, to help the learner choose.
+    pub suggestions: Vec<String>,
+    /// Words of the course that point to the first suggestion.
+    pub words: Vec<String>,
+}
+
+/// Every subject the core knows, in the order to show them.
+#[uniffi::export]
+pub fn subjects() -> Vec<String> {
+    core::Subject::ALL.iter().map(|s| s.id().to_string()).collect()
+}
+
 /// Analysed course. Immutable, safe to share between threads.
 #[derive(uniffi::Object)]
 pub struct Course {
@@ -468,6 +487,25 @@ impl Course {
             sentence_count: self.knowledge.sentences().len() as u32,
             definition_count: self.knowledge.definitions().len() as u32,
             classifier: self.knowledge.classifier().to_string(),
+        }
+    }
+
+    /// Subject of the course, from its words and from the title given by the learner or the file.
+    pub fn subject(&self, title: String) -> SubjectGuess {
+        let found = self.knowledge.subject(&title);
+        SubjectGuess {
+            subject: found.subject.map(|(s, _)| s.id().to_string()),
+            sure: matches!(found.subject, Some((_, core::Confidence::Sure))),
+            suggestions: found
+                .candidates
+                .iter()
+                .take(3)
+                .map(|c| c.subject.id().to_string())
+                .collect(),
+            words: found
+                .candidates
+                .first()
+                .map_or_else(Vec::new, |c| c.words.iter().take(6).cloned().collect()),
         }
     }
 

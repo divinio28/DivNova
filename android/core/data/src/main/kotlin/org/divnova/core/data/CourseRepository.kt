@@ -48,6 +48,8 @@ class CourseRepository(
 
     suspend fun find(id: String): CourseEntity? = dao.find(id)
 
+    fun observe(id: String): Flow<CourseEntity?> = dao.observe(id)
+
     fun file(id: String): File = File(folder, id)
 
     /**
@@ -70,6 +72,7 @@ class CourseRepository(
                 importedAt = System.currentTimeMillis(),
             )
             dao.insert(entity)
+            recognise(id, entity.title, course)
             lock.withLock { opened = id to course }
             return entity
         } catch (failure: Throwable) {
@@ -80,8 +83,21 @@ class CourseRepository(
 
     /** Analysed course. The last one stays in memory, so moving between screens is immediate. */
     suspend fun open(id: String): Course = lock.withLock {
-        opened?.takeIf { it.first == id }?.second ?: engine.open(file(id)).also { opened = id to it }
+        opened?.takeIf { it.first == id }?.second ?: engine.open(file(id)).also { course ->
+            opened = id to course
+            // Courses imported before subjects existed get theirs now.
+            dao.find(id)?.takeIf { it.subjectLevel == null }?.let { recognise(id, it.title, course) }
+        }
     }
+
+    private suspend fun recognise(id: String, title: String, course: Course) {
+        val guess = engine.read(course) { subject(title) }
+        val level = if (guess.subject == null) 0 else if (guess.sure) 2 else 1
+        dao.saveSubject(id, level, guess.suggestions.joinToString(","), guess.words.joinToString("\n"))
+    }
+
+    /** Subject given by the learner; null goes back to the recognised one. */
+    suspend fun chooseSubject(id: String, subject: String?) = dao.chooseSubject(id, subject)
 
     suspend fun markOpened(id: String) = dao.markOpened(id, System.currentTimeMillis())
 
@@ -147,7 +163,7 @@ class CourseRepository(
         /** Repository backed by the database of the app. Create it once. */
         fun create(context: Context, engine: CourseEngine): CourseRepository {
             val database = Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db")
-                .addMigrations(ADD_ANSWERS)
+                .addMigrations(*MIGRATIONS)
                 .build()
             return CourseRepository(context, database.courses(), database.answers(), engine)
         }

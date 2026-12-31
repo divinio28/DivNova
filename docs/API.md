@@ -7,6 +7,7 @@ Version : `apiVersion()` = 2. Elle augmente à chaque changement incompatible. L
 | `openCourse(path, language?)` | Lit et analyse un fichier privé |
 | `analyzeText(text, language?)` | Analyse un texte saisi |
 | `Course.info()` | Langue, pages, nombre de phrases et de définitions |
+| `Course.subject(titre)`, `subjects()` | Matière reconnue ou rien, confiance, trois propositions, mots repérés ; liste des matières |
 | `Course.page(n)`, `pageText(n)` | Blocs et problèmes de lecture ; texte brut |
 | `Course.chapters()`, `chapterSentences(i)` | Plan ; phrases d'un chapitre |
 | `Course.summary(chapitre?, max)` | Phrases centrales |

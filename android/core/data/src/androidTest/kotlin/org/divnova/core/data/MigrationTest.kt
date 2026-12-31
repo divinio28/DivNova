@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -26,13 +27,23 @@ class MigrationTest {
             old.execSQL("INSERT INTO courses VALUES ('a', 'Mon cours', 1, 12, 1, 1000, NULL, 3)")
             old.version = 1
         }
-        val database = Room.databaseBuilder(context, CourseDatabase::class.java, name).addMigrations(ADD_ANSWERS).build()
+        val database = Room.databaseBuilder(context, CourseDatabase::class.java, name).addMigrations(*MIGRATIONS).build()
         try {
             assertEquals("Mon cours", database.courses().find("a")?.title)
             database.courses().rename("a", "Géographie")
             assertEquals("Géographie", database.courses().find("a")?.title)
             database.answers().insert(AnswerEntity(0, "a", "x", "relief", false, 1))
             assertEquals(listOf("relief"), historyOf(database.answers().of("a")).weakNotions)
+            // The subject is unknown until the course is opened; a choice of the learner is kept over a later analysis.
+            assertNull(database.courses().find("a")?.subjectLevel)
+            assertNull(database.courses().find("a")?.subject)
+            database.courses().chooseSubject("a", "geography")
+            database.courses().saveSubject("a", 2, "history,geography", "guerre\nroi")
+            assertEquals("geography", database.courses().find("a")?.subject)
+            database.courses().chooseSubject("a", null)
+            assertEquals("history", database.courses().find("a")?.subject)
+            database.courses().saveSubject("a", 0, "history,geography", "")
+            assertNull(database.courses().find("a")?.subject)
         } finally {
             database.close()
             context.deleteDatabase(name)
