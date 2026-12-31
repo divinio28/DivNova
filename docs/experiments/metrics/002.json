@@ -1,0 +1,1424 @@
+{
+ "name": "002",
+ "date": "2026-12-31 01:13",
+ "code": "9a13d90a759c9eed2ac162f19ddded66c8b8b683",
+ "run": "https://github.com/divinio28/DivNova/actions/runs/52872698934",
+ "experiment": "002",
+ "config": {
+  "title": "Masquage de mots pour obliger à copier",
+  "hypothesis": "L'expérience 001 récite les mots appris au lieu de copier ceux de la source. Remplacer 60 % des mots pleins communs à la source et à la cible par des mots inconnus, pendant l'entraînement, doit améliorer nettement les phrases à mots inédits et les phrases réelles. Le passif doit rester faible : il exige de conjuguer un verbe, ce que la copie ne permet pas.",
+  "changes": "Un seul changement par rapport à 001 : hide_rate passe de 0 à 0,6. Graine, architecture, données et nombre de pas identiques.",
+  "seed": 1,
+  "model": {
+   "dim": 192,
+   "heads": 6,
+   "layers": 2,
+   "feedforward": 768,
+   "dropout": 0.1,
+   "max_length": 160
+  },
+  "training": {
+   "steps": 3000,
+   "batch": 64,
+   "learning_rate": 0.001,
+   "warmup": 300,
+   "validate_every": 250,
+   "hide_rate": 0.6
+  }
+ },
+ "best_step": 3000,
+ "dataset": {
+  "version": "v1",
+  "train_sha256": "a6dde284036d89b3077a4e16cd13fe9b8ca9a37f7a6e5b8752c68937d89da3ff",
+  "sizes": {
+   "test_gabarits_inedits": 1000,
+   "test_mots_inedits": 1000,
+   "train": 24000,
+   "validation": 1000
+  }
+ },
+ "benchmark_sha256": "bd8b3b59af7b85a0bbf6d23dc1823dfb7cbb3e65d4a7317771288bb220bb7ff4",
+ "training": {
+  "log": [
+   {
+    "step": 250,
+    "loss": 0.4195,
+    "validation_loss": 0.2946,
+    "validation_exact": 0.2533
+   },
+   {
+    "step": 500,
+    "loss": 0.1425,
+    "validation_loss": 0.1307,
+    "validation_exact": 0.5767
+   },
+   {
+    "step": 750,
+    "loss": 0.1304,
+    "validation_loss": 0.1046,
+    "validation_exact": 0.6633
+   },
+   {
+    "step": 1000,
+    "loss": 0.1005,
+    "validation_loss": 0.0856,
+    "validation_exact": 0.68
+   },
+   {
+    "step": 1250,
+    "loss": 0.1009,
+    "validation_loss": 0.077,
+    "validation_exact": 0.7133
+   },
+   {
+    "step": 1500,
+    "loss": 0.0719,
+    "validation_loss": 0.0721,
+    "validation_exact": 0.74
+   },
+   {
+    "step": 1750,
+    "loss": 0.0574,
+    "validation_loss": 0.0612,
+    "validation_exact": 0.7733
+   },
+   {
+    "step": 2000,
+    "loss": 0.0314,
+    "validation_loss": 0.05,
+    "validation_exact": 0.8067
+   },
+   {
+    "step": 2250,
+    "loss": 0.0546,
+    "validation_loss": 0.042,
+    "validation_exact": 0.86
+   },
+   {
+    "step": 2500,
+    "loss": 0.0404,
+    "validation_loss": 0.0394,
+    "validation_exact": 0.8667
+   },
+   {
+    "step": 2750,
+    "loss": 0.0368,
+    "validation_loss": 0.0361,
+    "validation_exact": 0.88
+   },
+   {
+    "step": 3000,
+    "loss": 0.0292,
+    "validation_loss": 0.0359,
+    "validation_exact": 0.89
+   }
+  ],
+  "sessions": [
+   {
+    "from": 0,
+    "to": 1500,
+    "seconds": 891.9,
+    "cpus": 4
+   },
+   {
+    "from": 1500,
+    "to": 3000,
+    "seconds": 588.0,
+    "cpus": 4
+   }
+  ],
+  "steps": 3000,
+  "vocab": 2410,
+  "parameters": 2614657
+ },
+ "model": {
+  "sha256": "2e9bdd3950aa64cde4371628b902ead1b351c5bad47eb28b4b9d4959e7e1a1fc",
+  "bytes": 10518823
+ },
+ "latency_ms_one_thread": {
+  "median": 15.837335000014718,
+  "max": 32.62155100003383
+ },
+ "peak_memory_mb": 632.0859375,
+ "machine": {
+  "cpus": 4,
+  "system": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "torch": "2.16.0+cpu",
+  "gpu": false
+ },
+ "results": {
+  "mots_inedits": {
+   "examples": 1000,
+   "exact": 0.887,
+   "no_problem_detected": 0.943,
+   "useful": 0.943,
+   "undetected_differences": 56,
+   "problems": {
+    "oubli": 57,
+    "ajout": 48,
+    "nombre": 1
+   },
+   "words_per_sentence": {
+    "source": 12.4965,
+    "output": 6.4367833333333335
+   },
+   "families": {
+    "but": {
+     "exact": 87,
+     "examples": 102
+    },
+    "cause": {
+     "exact": 95,
+     "examples": 95
+    },
+    "definition": {
+     "exact": 143,
+     "examples": 145
+    },
+    "enumeration": {
+     "exact": 92,
+     "examples": 93
+    },
+    "incise": {
+     "exact": 121,
+     "examples": 153
+    },
+    "opposition": {
+     "exact": 84,
+     "examples": 85
+    },
+    "passif": {
+     "exact": 106,
+     "examples": 167
+    },
+    "retenue": {
+     "exact": 51,
+     "examples": 51
+    },
+    "sequence": {
+     "exact": 108,
+     "examples": 109
+    }
+   }
+  },
+  "gabarits_inedits": {
+   "examples": 1000,
+   "exact": 0.098,
+   "no_problem_detected": 0.191,
+   "useful": 0.188,
+   "undetected_differences": 93,
+   "problems": {
+    "ajout": 515,
+    "oubli": 505,
+    "nombre": 123,
+    "rôles inversés": 105,
+    "répétition": 90,
+    "négation": 10
+   },
+   "words_per_sentence": {
+    "source": 13.074666666666666,
+    "output": 7.906666666666667
+   },
+   "families": {
+    "but": {
+     "exact": 0,
+     "examples": 90
+    },
+    "cause": {
+     "exact": 0,
+     "examples": 100
+    },
+    "definition": {
+     "exact": 7,
+     "examples": 141
+    },
+    "enumeration": {
+     "exact": 0,
+     "examples": 99
+    },
+    "incise": {
+     "exact": 40,
+     "examples": 146
+    },
+    "opposition": {
+     "exact": 51,
+     "examples": 100
+    },
+    "passif": {
+     "exact": 0,
+     "examples": 212
+    },
+    "sequence": {
+     "exact": 0,
+     "examples": 112
+    }
+   }
+  },
+  "reel_analyse": {
+   "examples": 25,
+   "exact": 0.44,
+   "no_problem_detected": 0.72,
+   "useful": 0.72,
+   "undetected_differences": 7,
+   "problems": {
+    "oubli": 7,
+    "ajout": 1
+   },
+   "words_per_sentence": {
+    "source": 11.36,
+    "output": 5.938
+   },
+   "families": {
+    "but": {
+     "exact": 1,
+     "examples": 2
+    },
+    "cause": {
+     "exact": 1,
+     "examples": 3
+    },
+    "definition": {
+     "exact": 0,
+     "examples": 4
+    },
+    "enumeration": {
+     "exact": 2,
+     "examples": 2
+    },
+    "incise": {
+     "exact": 3,
+     "examples": 4
+    },
+    "opposition": {
+     "exact": 1,
+     "examples": 2
+    },
+    "passif": {
+     "exact": 1,
+     "examples": 4
+    },
+    "retenue": {
+     "exact": 1,
+     "examples": 2
+    },
+    "sequence": {
+     "exact": 1,
+     "examples": 2
+    }
+   }
+  },
+  "reel_scellee": {
+   "examples": 25,
+   "exact": 0.28,
+   "no_problem_detected": 0.64,
+   "useful": 0.64,
+   "undetected_differences": 9,
+   "problems": {
+    "oubli": 8,
+    "ajout": 2,
+    "répétition": 1,
+    "nombre": 1
+   },
+   "words_per_sentence": {
+    "source": 10.94,
+    "output": 6.163333333333334
+   },
+   "families": {
+    "but": {
+     "exact": 0,
+     "examples": 2
+    },
+    "cause": {
+     "exact": 1,
+     "examples": 3
+    },
+    "definition": {
+     "exact": 0,
+     "examples": 4
+    },
+    "enumeration": {
+     "exact": 2,
+     "examples": 2
+    },
+    "incise": {
+     "exact": 1,
+     "examples": 4
+    },
+    "opposition": {
+     "exact": 1,
+     "examples": 2
+    },
+    "passif": {
+     "exact": 1,
+     "examples": 4
+    },
+    "retenue": {
+     "exact": 1,
+     "examples": 2
+    },
+    "sequence": {
+     "exact": 0,
+     "examples": 2
+    }
+   }
+  }
+ },
+ "copy_baseline": {
+  "mots_inedits": {
+   "examples": 1000,
+   "exact": 0.051,
+   "no_problem_detected": 0.874,
+   "useful": 0.051,
+   "undetected_differences": 823,
+   "problems": {
+    "ajout": 126
+   },
+   "words_per_sentence": {
+    "source": 12.4965,
+    "output": 12.4965
+   },
+   "families": {
+    "but": {
+     "exact": 0,
+     "examples": 102
+    },
+    "cause": {
+     "exact": 0,
+     "examples": 95
+    },
+    "definition": {
+     "exact": 0,
+     "examples": 145
+    },
+    "enumeration": {
+     "exact": 0,
+     "examples": 93
+    },
+    "incise": {
+     "exact": 0,
+     "examples": 153
+    },
+    "opposition": {
+     "exact": 0,
+     "examples": 85
+    },
+    "passif": {
+     "exact": 0,
+     "examples": 167
+    },
+    "retenue": {
+     "exact": 51,
+     "examples": 51
+    },
+    "sequence": {
+     "exact": 0,
+     "examples": 109
+    }
+   }
+  },
+  "gabarits_inedits": {
+   "examples": 1000,
+   "exact": 0.0,
+   "no_problem_detected": 0.443,
+   "useful": 0.0,
+   "undetected_differences": 443,
+   "problems": {
+    "ajout": 557
+   },
+   "words_per_sentence": {
+    "source": 13.074666666666666,
+    "output": 13.074666666666666
+   },
+   "families": {
+    "but": {
+     "exact": 0,
+     "examples": 90
+    },
+    "cause": {
+     "exact": 0,
+     "examples": 100
+    },
+    "definition": {
+     "exact": 0,
+     "examples": 141
+    },
+    "enumeration": {
+     "exact": 0,
+     "examples": 99
+    },
+    "incise": {
+     "exact": 0,
+     "examples": 146
+    },
+    "opposition": {
+     "exact": 0,
+     "examples": 100
+    },
+    "passif": {
+     "exact": 0,
+     "examples": 212
+    },
+    "sequence": {
+     "exact": 0,
+     "examples": 112
+    }
+   }
+  },
+  "reel_analyse": {
+   "examples": 25,
+   "exact": 0.08,
+   "no_problem_detected": 1.0,
+   "useful": 0.08,
+   "undetected_differences": 23,
+   "problems": {},
+   "words_per_sentence": {
+    "source": 11.36,
+    "output": 11.36
+   },
+   "families": {
+    "but": {
+     "exact": 0,
+     "examples": 2
+    },
+    "cause": {
+     "exact": 0,
+     "examples": 3
+    },
+    "definition": {
+     "exact": 0,
+     "examples": 4
+    },
+    "enumeration": {
+     "exact": 0,
+     "examples": 2
+    },
+    "incise": {
+     "exact": 0,
+     "examples": 4
+    },
+    "opposition": {
+     "exact": 0,
+     "examples": 2
+    },
+    "passif": {
+     "exact": 0,
+     "examples": 4
+    },
+    "retenue": {
+     "exact": 2,
+     "examples": 2
+    },
+    "sequence": {
+     "exact": 0,
+     "examples": 2
+    }
+   }
+  },
+  "reel_scellee": {
+   "examples": 25,
+   "exact": 0.08,
+   "no_problem_detected": 1.0,
+   "useful": 0.08,
+   "undetected_differences": 23,
+   "problems": {},
+   "words_per_sentence": {
+    "source": 10.94,
+    "output": 10.94
+   },
+   "families": {
+    "but": {
+     "exact": 0,
+     "examples": 2
+    },
+    "cause": {
+     "exact": 0,
+     "examples": 3
+    },
+    "definition": {
+     "exact": 0,
+     "examples": 4
+    },
+    "enumeration": {
+     "exact": 0,
+     "examples": 2
+    },
+    "incise": {
+     "exact": 0,
+     "examples": 4
+    },
+    "opposition": {
+     "exact": 0,
+     "examples": 2
+    },
+    "passif": {
+     "exact": 0,
+     "examples": 4
+    },
+    "retenue": {
+     "exact": 2,
+     "examples": 2
+    },
+    "sequence": {
+     "exact": 0,
+     "examples": 2
+    }
+   }
+  }
+ },
+ "samples": {
+  "mots_inedits": {
+   "réussites": [
+    {
+     "input": "Le roi des villes désigne une machine qui détermine les élèves de la capitale.",
+     "instruction": "vocabulaire",
+     "output": "Roi des villes : machine qui détermine les élèves de la capitale.",
+     "expected": "Roi des villes : machine qui détermine les élèves de la capitale.",
+     "family": "definition",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les fractions ne cultivent pas l'école car les maladies remplacent naturellement les minerais des algues.",
+     "instruction": "simple",
+     "output": "Les maladies remplacent naturellement les minerais des algues. C'est pourquoi les fractions ne cultivent pas l'école.",
+     "expected": "Les maladies remplacent naturellement les minerais des algues. C'est pourquoi les fractions ne cultivent pas l'école.",
+     "family": "cause",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Le thermomètre est une période qui définit les poissons.",
+     "instruction": "simple",
+     "output": "Le thermomètre est une période. Cette période définit les poissons.",
+     "expected": "Le thermomètre est une période. Cette période définit les poissons.",
+     "family": "definition",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Le problème, qui filtre le poumon lent, entraîne la réponse dans certaines régions.",
+     "instruction": "resume",
+     "output": "Le problème entraîne la réponse dans certaines régions.",
+     "expected": "Le problème entraîne la réponse dans certaines régions.",
+     "family": "incise",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Le roman des poumons traverse toujours les poissons, mais la vitamine mesure 806 degrés.",
+     "instruction": "simple",
+     "output": "Le roman des poumons traverse toujours les poissons. Mais la vitamine mesure 806 degrés.",
+     "expected": "Le roman des poumons traverse toujours les poissons. Mais la vitamine mesure 806 degrés.",
+     "family": "opposition",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    }
+   ],
+   "erreurs": [
+    {
+     "input": "Le calcul de la lave est mélangé par le mélange.",
+     "instruction": "simple",
+     "output": "Le mélange le calcul de la lave.",
+     "expected": "Le mélange mélange le calcul de la lave.",
+     "family": "passif",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les vitamines remplissent les vitamines pour entourer l'offre.",
+     "instruction": "simple",
+     "output": "Les vitamines remplissent les vitamines. Le but est de entourer l'offre.",
+     "expected": "Les vitamines remplissent les vitamines. Le but est d'entourer l'offre.",
+     "family": "but",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les fractions sont accélérées par la maladie.",
+     "instruction": "simple",
+     "output": "La maladie modifie les fractions.",
+     "expected": "La maladie accélère les fractions.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les écoles, qui attirent toujours les soldats de la capitale, actionnent la galaxie des minerais.",
+     "instruction": "simple",
+     "output": "Les écoles attirent toujours les soldats de la capitale. Ils actionnent la galaxie des minerais.",
+     "expected": "Les écoles attirent toujours les soldats de la capitale. Elles actionnent la galaxie des minerais.",
+     "family": "incise",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les champignons sont libérés par la loi lente dès le début.",
+     "instruction": "simple",
+     "output": "La loi lente remplit les champignons dès le début.",
+     "expected": "La loi lente libère les champignons dès le début.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Pour améliorer le minerai, la syllabe du nerf fabrique les soldats de l'école.",
+     "instruction": "simple",
+     "output": "La syllabe du nerf fabrique les soldats de l'école. Le but est de améliorer le minerai.",
+     "expected": "La syllabe du nerf fabrique les soldats de l'école. Le but est d'améliorer le minerai.",
+     "family": "but",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les fruits des calculs ne déterminent pas la syllabe des algues afin de causer le mélange du tableau.",
+     "instruction": "simple",
+     "output": "Les fruits des calculs ne déterminent pas la syllabe des algues. Le but est de causer le causer du tableau.",
+     "expected": "Les fruits des calculs ne déterminent pas la syllabe des algues. Le but est de causer le mélange du tableau.",
+     "family": "but",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les fruits de la capitale sont rejetés par l'élève au même moment.",
+     "instruction": "simple",
+     "output": "L'élève les fruits de la capitale au même moment.",
+     "expected": "L'élève rejette les fruits de la capitale au même moment.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Le boulanger des lois construit naturellement la capitale de l'auteur pour évaporer l'électron.",
+     "instruction": "simple",
+     "output": "Le boulanger des lois construit naturellement la capitale de l'auteur. Le but est de évaporer l'électron.",
+     "expected": "Le boulanger des lois construit naturellement la capitale de l'auteur. Le but est d'évaporer l'électron.",
+     "family": "but",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Pour inventer les maladies, les vitamines attirent l'adverbe.",
+     "instruction": "simple",
+     "output": "Les vitamines attirent l'adverbe. Le but est de inventer les maladies.",
+     "expected": "Les vitamines attirent l'adverbe. Le but est d'inventer les maladies.",
+     "family": "but",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "La cellule de la capitale est votée par les vitamines.",
+     "instruction": "simple",
+     "output": "Les vitamines financent la cellule de la capitale.",
+     "expected": "Les vitamines votent la cellule de la capitale.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les algues denses, qui ne soignent pas l'électron, mesurent 28 heures.",
+     "instruction": "simple",
+     "output": "Les algues denses ne soignent pas l'électron. Ils mesurent 28 heures.",
+     "expected": "Les algues denses ne soignent pas l'électron. Elles mesurent 28 heures.",
+     "family": "incise",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "L'oiseau des réponses broie la révolution des ministres pour assembler l'algue.",
+     "instruction": "simple",
+     "output": "L'oiseau des réponses broie la révolution des ministres. Le but est de assembler l'algue.",
+     "expected": "L'oiseau des réponses broie la révolution des ministres. Le but est d'assembler l'algue.",
+     "family": "but",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Le poumon est vérifié par la chanson.",
+     "instruction": "simple",
+     "output": "La chanson remplit le poumon.",
+     "expected": "La chanson vérifie le poumon.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "L'avocat est provoqué par le médecin.",
+     "instruction": "simple",
+     "output": "Le médecin tire l'avocat.",
+     "expected": "Le médecin provoque l'avocat.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les romans ne gouvernent pas les algues de l'auteur pour envoyer les médecins rapides.",
+     "instruction": "simple",
+     "output": "Les romans ne gouvernent pas les algues de l'auteur. Le but est de envoyer les médecins rapides.",
+     "expected": "Les romans ne gouvernent pas les algues de l'auteur. Le but est d'envoyer les médecins rapides.",
+     "family": "but",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les nuages sont arrosés par la ville.",
+     "instruction": "simple",
+     "output": "La ville surveille les nuages.",
+     "expected": "La ville arrose les nuages.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les calculs denses sont structurés par les champignons de la capitale.",
+     "instruction": "simple",
+     "output": "Les champignons de la capitale améliorent les calculs denses.",
+     "expected": "Les champignons de la capitale structurent les calculs denses.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les ministres solides sont déplacés par le champignon stable.",
+     "instruction": "simple",
+     "output": "Le champignon stable 1. Mais le ministres stable sont les ministres solides.",
+     "expected": "Le champignon stable déplace les ministres solides.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "oubli",
+      "nombre"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les montagnes sont signalées par la lave des rois.",
+     "instruction": "simple",
+     "output": "La lave des rois signalent les montagnes.",
+     "expected": "La lave des rois signale les montagnes.",
+     "family": "passif",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    }
+   ]
+  },
+  "gabarits_inedits": {
+   "réussites": [
+    {
+     "input": "Le sel entraîne le cercle, tandis que le moteur des personnages est plus instable.",
+     "instruction": "simple",
+     "output": "Le sel entraîne le cercle. Mais le moteur des personnages est plus instable.",
+     "expected": "Le sel entraîne le cercle. Mais le moteur des personnages est plus instable.",
+     "family": "opposition",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les mammifères n'oxydent pas le sel de l'adjectif, tandis que le parasite des microbes éclaire la fièvre du télescope.",
+     "instruction": "simple",
+     "output": "Les mammifères n'oxydent pas le sel de l'adjectif. Mais le parasite des microbes éclaire la fièvre du télescope.",
+     "expected": "Les mammifères n'oxydent pas le sel de l'adjectif. Mais le parasite des microbes éclaire la fièvre du télescope.",
+     "family": "opposition",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "La religion exerce la légende dès le début, tandis que la levure de l'orage transforme parfois l'ion de la vague.",
+     "instruction": "simple",
+     "output": "La religion exerce la légende dès le début. Mais la levure de l'orage transforme parfois l'ion de la vague.",
+     "expected": "La religion exerce la légende dès le début. Mais la levure de l'orage transforme parfois l'ion de la vague.",
+     "family": "opposition",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les étudiants, lesquels limitent les images, ne ralentissent pas les artères.",
+     "instruction": "resume",
+     "output": "Les étudiants ne ralentissent pas les artères.",
+     "expected": "Les étudiants ne ralentissent pas les artères.",
+     "family": "incise",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "La frontière conduit les impôts, tandis que les bactéries pauvres détruisent la courbe des parasites.",
+     "instruction": "simple",
+     "output": "La frontière conduit les impôts. Mais les bactéries pauvres détruisent la courbe des parasites.",
+     "expected": "La frontière conduit les impôts. Mais les bactéries pauvres détruisent la courbe des parasites.",
+     "family": "opposition",
+     "exact": true,
+     "problems": [],
+     "useful": true
+    }
+   ],
+   "erreurs": [
+    {
+     "input": "Par les traditions, l'ingénieur est traversé à haute température.",
+     "instruction": "simple",
+     "output": "L'ingénieur détermine l'ingénieur à haute température.",
+     "expected": "Les traditions traversent l'ingénieur à haute température.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Par la question, les ions sont démontrés.",
+     "instruction": "simple",
+     "output": "Les ions sont la question.",
+     "expected": "La question démontre les ions.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les herbivores transmettent les ouvriers ; la masse visible coupe les langues légères ; les professeurs invisibles ne chauffent pas les océans.",
+     "instruction": "etapes",
+     "output": "1. Les herbivores transmettent les ouvriers ; la masse visible. 2. Les langues légères ne professeurs ne chauffent pas les océans visible.",
+     "expected": "1. Les herbivores transmettent les ouvriers. 2. La masse visible coupe les langues légères. 3. Les professeurs invisibles ne chauffent pas les océans.",
+     "family": "sequence",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "La dette, laquelle est lourde, montre les usines.",
+     "instruction": "simple",
+     "output": "La dette laquelle est lourde. Mais les usines montre les usines.",
+     "expected": "La dette est lourde. Elle montre les usines.",
+     "family": "incise",
+     "exact": false,
+     "problems": [
+      "ajout"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Le pronom est le nom donné à un système qui réfracte les déchets.",
+     "instruction": "vocabulaire",
+     "output": "Pronom : nom donné à système système.",
+     "expected": "Pronom : système qui réfracte les déchets.",
+     "family": "definition",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "C'est par la bactérie que les lecteurs sont exercés.",
+     "instruction": "simple",
+     "output": "Les lecteurs sont c'est c'est c'est pourquoi la lecteurs est c'est c'est c'est c'est c'.",
+     "expected": "La bactérie exerce les lecteurs.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "oubli",
+      "répétition",
+      "rôles inversés"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les graines comprennent quatre parties, à savoir le personnage, les virus, les reptiles et la méthode.",
+     "instruction": "etapes",
+     "output": "Les graines comprennent quatre parties à savoir savoir. 2. Le personnage 3. Les reptiles 4. La méthode.",
+     "expected": "Les graines comprennent quatre parties : 1. le personnage 2. les virus 3. les reptiles 4. la méthode",
+     "family": "enumeration",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli",
+      "nombre"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Les hormones, lesquelles mesurent le proton de la sculpture, observent l'océan.",
+     "instruction": "simple",
+     "output": "Les hormones lesquelles mesurent le proton de la sculpture. Mais l'océan.",
+     "expected": "Les hormones mesurent le proton de la sculpture. Elles observent l'océan.",
+     "family": "incise",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Étant donné que le lecteur présente les enzymes, les plantes ne polarisent pas les plantes.",
+     "instruction": "simple",
+     "output": "Le donné que le lecteur présente les enzymes. Mais les plantes ne polarisent pas les plantes.",
+     "expected": "Le lecteur présente les enzymes. C'est pourquoi les plantes ne polarisent pas les plantes.",
+     "family": "cause",
+     "exact": false,
+     "problems": [
+      "ajout"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Au début, les équations broient les aimants de la république, après cela l'océan fixe les marchands, pour finir les taxes mesurent 490 kilogrammes.",
+     "instruction": "etapes",
+     "output": "1. Les équations broient les aimants de la république. 2. Après cela l'océan fixe les marchands. 3. Finir les taxes mesurent 490 kilogrammes.",
+     "expected": "1. Les équations broient les aimants de la république. 2. L'océan fixe les marchands. 3. Les taxes mesurent 490 kilogrammes.",
+     "family": "sequence",
+     "exact": false,
+     "problems": [
+      "ajout"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Par la forêt, les océans rares sont déclenchés.",
+     "instruction": "simple",
+     "output": "Les océans rares sont la forêt.",
+     "expected": "La forêt déclenche les océans rares.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "La sculpture (elle mesure 64 euros) cause naturellement les ordinateurs stables.",
+     "instruction": "resume",
+     "output": "La sculpture (cause naturellement les ordinateurs stables.",
+     "expected": "La sculpture cause naturellement les ordinateurs stables.",
+     "family": "incise",
+     "exact": false,
+     "problems": [],
+     "useful": true
+    },
+    {
+     "input": "Les langues de l'expérience comprennent quatre éléments, à savoir les hypothèses, le laboratoire, le budget et la phrase.",
+     "instruction": "etapes",
+     "output": "1. Les langues de l'expérience comprennent quatre éléments. 2. Les hypothèses 3. Le laboratoire 4. La phrase la phrase.",
+     "expected": "Les langues de l'expérience comprennent quatre éléments : 1. les hypothèses 2. le laboratoire 3. le budget 4. la phrase",
+     "family": "enumeration",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "La vallée fragile est le nom donné à une machine qui défend facilement les règles.",
+     "instruction": "simple",
+     "output": "La vallée fragile est nom donné à machine machine machine machine. Elle défend facilement les règles.",
+     "expected": "La vallée fragile est une machine. Cette machine défend facilement les règles.",
+     "family": "definition",
+     "exact": false,
+     "problems": [
+      "ajout"
+     ],
+     "useful": false
+    },
+    {
+     "input": "C'est par la tradition que les forêts sont coupées au même moment.",
+     "instruction": "simple",
+     "output": "Les forêts sont c'est c'est pourquoi la tradition sont coupées au même moment.",
+     "expected": "La tradition coupe les forêts au même moment.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "rôles inversés"
+     ],
+     "useful": false
+    },
+    {
+     "input": "L'ombre lente importe la plante, étant donné que l'agriculture des graines détruit les professeurs visibles.",
+     "instruction": "simple",
+     "output": "L'ombre lente importe la plante. Mais l'donné des graines détruit les professeurs visibles.",
+     "expected": "L'agriculture des graines détruit les professeurs visibles. C'est pourquoi l'ombre lente importe la plante.",
+     "family": "cause",
+     "exact": false,
+     "problems": [
+      "ajout",
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Par les arbres, la bactérie est remplacée.",
+     "instruction": "simple",
+     "output": "La bactérie est les arbres.",
+     "expected": "Les arbres remplacent la bactérie.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "L'orage est le nom donné à une période qui n'accélère pas l'économie.",
+     "instruction": "simple",
+     "output": "L'orage est nom donné à période période. Le but est d'n'accélère pas l'économie.",
+     "expected": "L'orage est une période. Cette période n'accélère pas l'économie.",
+     "family": "definition",
+     "exact": false,
+     "problems": [
+      "ajout"
+     ],
+     "useful": false
+    },
+    {
+     "input": "Par le vaccin, les circuits de la bibliothèque sont limités.",
+     "instruction": "simple",
+     "output": "Les circuits de la bibliothèque sont limités.",
+     "expected": "Le vaccin limite les circuits de la bibliothèque.",
+     "family": "passif",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    },
+    {
+     "input": "La plaque attaque les taxes ; le résultat lourd élargit les dettes ; les sédiments des gaz gouvernent le foie pendant la nuit.",
+     "instruction": "etapes",
+     "output": "1. La plaque attaque les taxes ; le résultat lourd. 2. Les dettes des gaz gouvernent le foie pendant la nuit. 3. La taxes.",
+     "expected": "1. La plaque attaque les taxes. 2. Le résultat lourd élargit les dettes. 3. Les sédiments des gaz gouvernent le foie pendant la nuit.",
+     "family": "sequence",
+     "exact": false,
+     "problems": [
+      "oubli"
+     ],
+     "useful": false
+    }
+   ]
+  },
+  "reel_analyse": [
+   {
+    "input": "La lumière est absorbée par la chlorophylle.",
+    "instruction": "simple",
+    "output": "La chlorophylle absorbe la lumière.",
+    "expected": "La chlorophylle absorbe la lumière.",
+    "family": "passif",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "L'oxygène est transporté par les globules rouges.",
+    "instruction": "simple",
+    "output": "Les globules rouges rouges rouges rouges rouges.",
+    "expected": "Les globules rouges transportent l'oxygène.",
+    "family": "passif",
+    "exact": false,
+    "problems": [
+     "oubli"
+    ],
+    "useful": false
+   },
+   {
+    "input": "Le pouvoir législatif est exercé par le Parlement.",
+    "instruction": "simple",
+    "output": "Le Le parlement législatif le pouvoir législatif.",
+    "expected": "Le Parlement exerce le pouvoir législatif.",
+    "family": "passif",
+    "exact": false,
+    "problems": [
+     "oubli"
+    ],
+    "useful": false
+   },
+   {
+    "input": "Les roches sont lentement transformées par la chaleur et la pression.",
+    "instruction": "simple",
+    "output": "La chaleur distribue lentement les roches.",
+    "expected": "La chaleur et la pression transforment lentement les roches.",
+    "family": "passif",
+    "exact": false,
+    "problems": [
+     "ajout",
+     "oubli"
+    ],
+    "useful": false
+   },
+   {
+    "input": "La photosynthèse est un processus qui permet aux plantes de fabriquer du glucose.",
+    "instruction": "simple",
+    "output": "La photosynthèse est un processus. Ce processus permet aux aux de fabriquer glucose.",
+    "expected": "La photosynthèse est un processus. Ce processus permet aux plantes de fabriquer du glucose.",
+    "family": "definition",
+    "exact": false,
+    "problems": [
+     "oubli"
+    ],
+    "useful": false
+   },
+   {
+    "input": "On appelle érosion un phénomène qui use les roches et les sols.",
+    "instruction": "simple",
+    "output": "Érosion est un phénomène. Ce phénomène use les roches et les sols.",
+    "expected": "L'érosion est un phénomène. Ce phénomène use les roches et les sols.",
+    "family": "definition",
+    "exact": false,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "L'évaporation est un changement d'état qui transforme un liquide en gaz.",
+    "instruction": "vocabulaire",
+    "output": "Évaporation : changement qui état qui transforme transforme liquide en gaz.",
+    "expected": "Évaporation : changement d'état qui transforme un liquide en gaz.",
+    "family": "definition",
+    "exact": false,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "Un verbe est un mot qui exprime une action ou un état.",
+    "instruction": "vocabulaire",
+    "output": "Verbe : mot qui exprime une action ou.",
+    "expected": "Verbe : mot qui exprime une action ou un état.",
+    "family": "definition",
+    "exact": false,
+    "problems": [
+     "oubli"
+    ],
+    "useful": false
+   },
+   {
+    "input": "Les feuilles sont vertes parce que la chlorophylle réfléchit la lumière verte.",
+    "instruction": "simple",
+    "output": "La chlorophylle réfléchit la lumière verte. C'est pourquoi les feuilles sont vertes.",
+    "expected": "La chlorophylle réfléchit la lumière verte. C'est pourquoi les feuilles sont vertes.",
+    "family": "cause",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "Le désert est aride parce que les pluies y sont très rares.",
+    "instruction": "simple",
+    "output": "Les pluies y sont très rares. C'est pourquoi le désert est aride.",
+    "expected": "Les pluies sont très rares dans le désert. C'est pourquoi le désert est aride.",
+    "family": "cause",
+    "exact": false,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "Comme la Terre tourne sur elle-même, le jour et la nuit se succèdent.",
+    "instruction": "simple",
+    "output": "La La terre tourne sur elle-même. C'est pourquoi le jour se se succèdent.",
+    "expected": "La Terre tourne sur elle-même. C'est pourquoi le jour et la nuit se succèdent.",
+    "family": "cause",
+    "exact": false,
+    "problems": [
+     "oubli"
+    ],
+    "useful": false
+   },
+   {
+    "input": "Les poumons, qui contiennent des millions d'alvéoles, permettent les échanges gazeux.",
+    "instruction": "resume",
+    "output": "Les poumons permettent les échanges gazeux.",
+    "expected": "Les poumons permettent les échanges gazeux.",
+    "family": "incise",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "L'estomac, qui se trouve sous le diaphragme, brasse les aliments.",
+    "instruction": "resume",
+    "output": "L'estomac brasse les aliments.",
+    "expected": "L'estomac brasse les aliments.",
+    "family": "incise",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "La Lune, qui tourne autour de la Terre, réfléchit la lumière du Soleil.",
+    "instruction": "simple",
+    "output": "La lune lune tourne autour de la terre. Elle réfléchit la lumière du soleil soleil.",
+    "expected": "La Lune tourne autour de la Terre. Elle réfléchit la lumière du Soleil.",
+    "family": "incise",
+    "exact": false,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "Le foie, qui pèse environ 1,5 kg, fabrique la bile.",
+    "instruction": "simple",
+    "output": "Le foie pèse environ 1,5 kg. Il fabrique la bile.",
+    "expected": "Le foie pèse environ 1,5 kg. Il fabrique la bile.",
+    "family": "incise",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "La fleur comprend quatre parties : les sépales, les pétales, les étamines et le pistil.",
+    "instruction": "etapes",
+    "output": "La fleur comprend quatre parties : 1. les sépales 2. les pétales 3. les étamines 4. le pistil",
+    "expected": "La fleur comprend quatre parties : 1. les sépales 2. les pétales 3. les étamines 4. le pistil",
+    "family": "enumeration",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "La matière existe sous trois états : l'état solide, l'état liquide et l'état gazeux.",
+    "instruction": "etapes",
+    "output": "La matière existe sous trois états : 1. l'état solide 2. l'état liquide 3. l'état gazeux",
+    "expected": "La matière existe sous trois états : 1. l'état solide 2. l'état liquide 3. l'état gazeux",
+    "family": "enumeration",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "D'abord les dents broient les aliments, puis l'estomac les brasse, enfin l'intestin absorbe les nutriments.",
+    "instruction": "etapes",
+    "output": "1. Les dents broient les aliments. 2. L'estomac brasse les brasse. 3. L'intestin absorbe les nutriments.",
+    "expected": "1. Les dents broient les aliments. 2. L'estomac les brasse. 3. L'intestin absorbe les nutriments.",
+    "family": "sequence",
+    "exact": false,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "D'abord la graine absorbe l'eau, puis la racine perce l'enveloppe, enfin la tige sort de terre.",
+    "instruction": "etapes",
+    "output": "1. La graine absorbe l'eau. 2. La racine perce l'enveloppe. 3. La tige sort de terre.",
+    "expected": "1. La graine absorbe l'eau. 2. La racine perce l'enveloppe. 3. La tige sort de terre.",
+    "family": "sequence",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "Les plantes ouvrent leurs stomates pour absorber le dioxyde de carbone.",
+    "instruction": "simple",
+    "output": "Les plantes ouvrent leurs stomates. Le but est de absorber le dioxyde de carbone.",
+    "expected": "Les plantes ouvrent leurs stomates. Le but est d'absorber le dioxyde de carbone.",
+    "family": "but",
+    "exact": false,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "Les banques prêtent de l'argent afin de financer les entreprises.",
+    "instruction": "simple",
+    "output": "Les banques prêtent de l'argent. Le but est de financer les entreprises.",
+    "expected": "Les banques prêtent de l'argent. Le but est de financer les entreprises.",
+    "family": "but",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "Le cuivre conduit l'électricité, mais le plastique ne conduit pas l'électricité.",
+    "instruction": "simple",
+    "output": "Le cuivre conduit l'électricité. Mais le plastique ne conduit pas l'électricité.",
+    "expected": "Le cuivre conduit l'électricité. Mais le plastique ne conduit pas l'électricité.",
+    "family": "opposition",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "Le son se propage dans l'air, mais il ne se propage pas dans le vide.",
+    "instruction": "simple",
+    "output": "Le son se propage dans l'air. Mais ne se propage pas le propage.",
+    "expected": "Le son se propage dans l'air. Mais il ne se propage pas dans le vide.",
+    "family": "opposition",
+    "exact": false,
+    "problems": [
+     "oubli"
+    ],
+    "useful": false
+   },
+   {
+    "input": "Les virus ne sont pas des cellules.",
+    "instruction": "simple",
+    "output": "Les virus ne sont pas des cellules.",
+    "expected": "Les virus ne sont pas des cellules.",
+    "family": "retenue",
+    "exact": true,
+    "problems": [],
+    "useful": true
+   },
+   {
+    "input": "La Révolution française commence en 1789.",
+    "instruction": "simple",
+    "output": "La révolution révolution française commence en 1789.",
+    "expected": "La Révolution française commence en 1789.",
+    "family": "retenue",
+    "exact": false,
+    "problems": [],
+    "useful": true
+   }
+  ]
+ }
+}
