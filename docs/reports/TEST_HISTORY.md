@@ -1,0 +1,7 @@
+# Historique des campagnes de test
+
+Les échecs sont conservés comme les réussites.
+
+| Date (UTC) | Objet | Résultat | Détail |
+|---|---|---|---|
+| 2026-12-31 00:41 | Évaluation de l'expérience 001 | améliorer | [rapport](../experiments/EXPERIMENT_001.md), https://github.com/divinio28/DivNova/actions/runs/52868730253 |
