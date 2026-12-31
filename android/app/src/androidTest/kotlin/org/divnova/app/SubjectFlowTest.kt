@@ -2,7 +2,9 @@ package org.divnova.app
 
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -83,7 +86,8 @@ class SubjectFlowTest {
         waitFor(corrected)
 
         // Same choice inside the course, and after the screen is built again.
-        tap(hasText(title))
+        // Touch the title: the middle of the card is the subject itself.
+        compose.onAllNodes(hasText(title)).onFirst().performTouchInput { click(topLeft + Offset(48f, 48f)) }
         waitFor(hasText(text(R.string.course_tab_understand)))
         waitFor(corrected)
         capture("24-subject-course")
