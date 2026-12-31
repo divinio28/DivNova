@@ -4,14 +4,15 @@
 The documents the extracts come from are also written whole (up to 6,000 words), because that
 is what the application reads: OUTPUT/HALF/extracts and OUTPUT/HALF/documents.
 
-    python3 extract.py CLONES OUTPUT
+    python3 extract.py CLONES OUTPUT [SOURCES]
 
-CLONES holds one clone per repository of sources.tsv, named owner_repository. A file never
+CLONES holds one clone per repository of SOURCES (sources.tsv by default), named owner_repository. A file never
 gives extracts to both halves. Files are read as text: nothing they contain is executed.
 """
 import hashlib
 import html
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -21,9 +22,12 @@ COMMON = {"fr": set("le la les des est une dans que qui pour sur avec sont par d
 
 
 def prose(path):
-    text = path.read_text(encoding="utf-8", errors="replace")
     kind = path.suffix
-    if kind in {".html", ".cnxml"}:
+    if kind == ".pdf":
+        text = subprocess.run(["pdftotext", "-q", str(path), "-"], capture_output=True).stdout.decode("utf-8", "replace")
+    else:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    if kind in {".html", ".cnxml", ".ptx"}:
         text = re.sub(r"(?is)<(script|style|metadata|nav|head)\b.*?</\1>|<!--.*?-->", " ", text)
         text = re.sub(r"(?i)</?(p|para|li|item|div|h\d|title|br|tr|section|note)\b[^>]*>", "\n", text)
         text = html.unescape(re.sub(r"(?s)<[^>]+>", " ", text))
@@ -41,11 +45,13 @@ def prose(path):
 
 
 def main():
+    listing = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(__file__).parent / "sources.tsv"
     clones, output = Path(sys.argv[1]), Path(sys.argv[2])
-    sources = [l.split("\t") for l in (Path(__file__).parent / "sources.tsv").read_text().splitlines() if l and l[0] != "#"]
+    sources = [l.split("\t") for l in listing.read_text().splitlines() if l and l[0] != "#"]
     counts = {}
     for subject, language, repository, _, pattern in sources:
         root = clones / repository.replace("/", "_")
+        name = re.sub(r"\W+", "_", f"{repository}_{pattern.split('/')[-1].split('.')[0]}").strip("_")
         found = {"tuning": [], "test": []}
         whole = {"tuning": [], "test": []}
         files = [p for p in root.glob(pattern) if p.is_file() and not p.is_symlink() and ".git" not in p.parts]
@@ -77,7 +83,7 @@ def main():
                 target = output / half / kind / language / subject
                 target.mkdir(parents=True, exist_ok=True)
                 for i, text in enumerate(texts):
-                    (target / f"{repository.replace('/', '_')}-{i:02}.txt").write_text(text + "\n", encoding="utf-8")
+                    (target / f"{name}-{i:02}.txt").write_text(text + "\n", encoding="utf-8")
                 key = half, kind, language, subject
                 counts[key] = counts.get(key, 0) + len(texts)
     for key, n in sorted(counts.items()):

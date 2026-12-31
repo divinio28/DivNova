@@ -16,12 +16,17 @@ diviseur ~premier ~fraction numérateur dénominateur factoriser factorisation ~
 parallèle perpendiculaire ~droite ~segment polygone périmètre ~aire proportionnalité ~solution ~résoudre
 ~calcul ~coefficient ~degré affine linéaire parabole dénombrement combinatoire ~intervalle ~croissante
 ~décroissante ~plan espace_vectoriel ~dimension ~noyau inégalité implication équivalence quantificateur
-bijectif injectif surjectif surjection ~application développement_limité théorème_de récurrente convergente
+bijectif injectif surjectif surjection ~application développement_limité récurrente convergente
 divergente encadrement majorant minorant majoré minoré bornée diagonalisable valeur_propre vecteur_propre
 sous-espace base_orthonormée système_linéaire dérivation dérivées ~composition variations
 tableau_de_variation nombre_complexe nombre_premier congruence division_euclidienne isométrie ~courbe tangent
 identité_remarquable propriété_algébrique loi_binomiale équation_différentielle anneau sous-groupe entiers
 permutation
+strictement continue réciproque nombre_réel ~coordonnée ~inverse inversible intersection infinité
+matrice_inversible symétrique symétrie ~constante gauss loi_normale échantillonnage ~sommet barycentre
+bissectrice médiatrice homothétie équation_du_second_degré inéquations suite_géométrique suite_arithmétique
+loi_de_probabilité tirage arbre_pondéré ~tableau_de_signe trinôme antécédent image_par fractions ~majorée
+calculatrice
 
 [physics-chemistry]
 ~équation ~vecteur ~angle ~axe ~repère
@@ -41,6 +46,14 @@ solution_aqueuse dilution dilué absorbance spectre quantité_de_matière formul
 réactif_limitant titrant ph-mètre indicateur_coloré cinétique vecteur_vitesse chute_libre signal_sonore
 force_électrique interaction_gravitationnelle radioactive désintégration champ_de_pesanteur
 transfert_thermique électronique constante_d'équilibre
+physique-chimie ~grandeur ~unité ~mesure conservation_de_l'énergie énergie_interne cinématique
+dynamique_newtonienne troisième_loi satellite orbite orbital kepler planète étoile galaxie télescope
+capacité_thermique gaz_parfait diagramme_de_phase vapeur ébullition vaporisation évaporation corps_pur
+mélange ~substance espèce_chimique schéma_de_lewis électronégativité isomère polymère ammoniac nitrate
+hydroxyde acide_chlorhydrique acide_sulfurique soude oxoniums oxonium cuivre dioxygène dihydrogène
+dioxyde_de_carbone tension_électrique dipôle loi_d'ohm loi_des_mailles ~signal_électrique décibel
+interférences induction bernoulli fluide polarisation viscosité réactif_en_excès solvatation ~charge
+champ_électrostatique
 
 [biology]
 !biologie !biologiste !physiologie !géologie !géologue !svt
@@ -58,6 +71,13 @@ anticorps_monoclonal immunité réaction_inflammatoire phagocytose leucocyte cel
 ~cancer tumeur antibiotique gonade ovaire testicule spermatozoïde ovocyte utérus océanique dorsale
 manteau_terrestre tectonique ~foyer gabbro péridotite stratigraphie paléontologie homo_sapiens hominidé
 primate brassage drépanocytose glucagon muqueuse microbiote sélectif
+~minéral minéraux gène_muté variation_génétique patrimoine_génétique êtres_vivants être_vivant ~maladie
+maladie_génétique pathogène antibiotiques récepteur hypophyse hypothalamus ovulation œstrogène progestérone
+testostérone glycogène pancréas estomac intestin vaisseau_sanguin cardiaque globule_rouge globule_blanc
+hémoglobine os_du ~squelette articulation nerf moelle_épinière réflexe_myotatique influx_nerveux cerveau
+cortex motoneurone lignée adn_mitochondrial angiosperme pollinisation pollinisateur sève xylème phloème
+stomate ~biologique gaz_à_effet_de_serre paléoclimat glaciaire foraminifère isotopique calotte milankovitch
+crétacé quaternaire holocène glaciation vie_végétale
 
 [computing]
 ~entier ~caractère
@@ -66,7 +86,7 @@ primate brassage drépanocytose glucagon muqueuse microbiote sélectif
 ~classe ~objet ~méthode ~héritage ~instance python java javascript html css compilateur interpréteur
 ~exécuter ~exécution ~fichier ~dossier ~répertoire ~dépôt ~commit ~branche git ~commande terminal
 système_d'exploitation linux windows ~noyau processeur ~mémoire octet ~bit binaire hexadécimal ~disque
-base_de_données sql ~requête ~table clé_primaire ~serveur ~client ~réseau ~protocole tcp ip http https
+base_de_données sql ~requête ~table clé_primaire ~serveur ~client ~réseau ~protocole tcp ip
 adresse_ip routeur commutateur ~paquet ethernet wifi dns ~port pare-feu chiffrement cryptographie
 mot_de_passe cybersécurité pirate ~donnée structure_de_données ~pile file ~liste ~tableau ~dictionnaire
 ~arbre ~graphe récursif récursivité ~tri ~complexité booléen chaîne_de_caractères ~paramètre bug débogage api
@@ -74,6 +94,10 @@ mot_de_passe cybersécurité pirate ~donnée structure_de_données ~pile file ~l
 tuple dépôts fusion_de_branche fusionner cloner ~github instantané ~version correctif développeur serveurs
 clé_ssh adresse_url base_de_registre exécutable télécharger logiciel_libre open_source ~configuration
 configurer ~installer hameçonnage
+~pousser pull merge fusion_git ligne_de_commande code_source ~option ~sha tête_de_branche algorithmique
+langage_python récursive piles_et_files base_de_données_relationnelle clé_étrangère jointure dichotomie
+programmation_orientée_objet processus_système ordonnancement interblocage système_sur_puce microprocesseur
+mémoire_vive processeurs arbre_binaire parcours_en_largeur parcours_en_profondeur routage rip ospf
 
 [technology]
 !électronique !électrotechnique !robotique
@@ -84,6 +108,10 @@ numérique convertisseur ~alimentation soudure souder ~schéma ~composant cahier
 alliage ~béton ~poutre ~construction ~maintenance ~panne ~assemblage ~montage ~fabrication ~conception cao
 dessin_technique cotation ~tolérance ~ingénieur ingénierie ~transmission turbine chaudière ~relais
 disjoncteur câblage amplificateur oscilloscope impression_3d chaîne_d'énergie chaîne_d'information
+inductance multimètre led ampli_op amplificateur_opérationnel mosfet bipolaire porte_logique bascule bascules
+oscillateur redresseur redressement onduleur régulateur ~tension ~courant ~fréquence électronicien
+microprocesseur plaque_d'essai platine datasheet fiche_technique fer_à_souder gain filtre passe-bas
+passe-haut ~circuits rétroaction hacheur transformateur potentiomètre électrovanne grafcet ~servomoteur
 
 [agriculture]
 !agronomie !agronome
@@ -94,6 +122,10 @@ rizière ~riz ~blé manioc légumineuse ~céréale verger maraîchage pépinièr
 désherbage mauvaise_herbe ravageur pesticide herbicide insecticide jachère rotation_des_cultures assolement
 ~fourrage pâturage tracteur ~fertilité fertilisant agroécologie exploitation_agricole ~paysan ~bouture
 ~greffe paillage
+terre_agricole agroforesterie agro-industrie serre semences_paysannes ensilage laitier vache_laitière
+apiculture aquaculture potassium phosphore canne_à_sucre sorgho mil orge soja tallage cultures_vivrières
+~plante monoculture polyculture érosion_du_sol humus lombric paille parasite_des_cultures arbre_fruitier
+élagage taille_des_arbres
 
 [history]
 ~économie ~religion ~marchand ~commerce
@@ -110,6 +142,15 @@ abbaye vassal carolingien charlemagne mérovingien clovis capétien ottoman abba
 jacobin girondin bonaparte bastille états_généraux première_guerre_mondiale seconde_guerre_mondiale vichy
 de_gaulle collaboration résistant_français république_française troisième_république tsar bolchevik ~allemand
 anglais_roi ~abolition ~colon hérésie concile pèlerinage principauté ~tribu conquérant
+~europe ~orient ~méditerranée louis comte ~prince trône couronne ~religieux catholique protestant protestants
+calvin luther ~humaniste humanisme imprimerie réforme_protestante chevalier château_fort ~capitale ~révolte
+~combattre ~dominer mosquée juif juifs constantinople venise soie épices charles_quint soliman
+philippe_auguste saint_louis féodalité ~siècles xvie_siècle xviie_siècle xviiie_siècle xixe_siècle xxe_siècle
+henri_iv françois_ier versailles ~monarque ~absolutisme ~chef ~militaire ~grande_guerre ~mondiale ~allemagne
+clemenceau verdun poincaré churchill roosevelt marshall otan mur_de_berlin
+perestroïka gorbatchev mao mai_1968 cinquième_république quatrième_république entre-deux-guerres
+front_populaire blum pétain débarquement libération merina radama ranavalona
+andrianampoinimerina
 
 [geography]
 !géographie !géographe
@@ -120,6 +161,12 @@ démographie démographique ~densité peuplement migration migrant exode_rural u
 ~continent hémisphère latitude longitude équateur ~carte cartographie ~échelle ~légende ~aménagement
 ~développement_durable ~nord ~sud ~port zone_industrielle ~tourisme ~ressource risque_naturel vulnérabilité
 ~pays ~île archipel ~habitant espace_urbain mégalopole ~pib
+changement_climatique réchauffement déforestation glacier ~environnement ~planète transition_démographique
+natalité mortalité espérance_de_vie ~afrique ~asie pays_en_développement pays_développés idh ~eau eau_douce
+~industrie ~agriculture inégalement ~mondial conteneur ~transport ~aéroport touristique touriste ~énergie
+bidonville étalement_urbain gentrification mégapole espace_rural espaces_maritimes zee détroit canal_de_suez
+interface_maritime delta savane cyclone inondation toundra sig télédétection antananarivo madagascar
+haute_terre
 
 [language]
 !grammaire !orthographe !conjugaison
@@ -132,6 +179,11 @@ ponctuation ~virgule ~majuscule ~langue ~français ~anglais ~espagnol ~traduire 
 expression_orale compréhension_orale dictée ~mot ~lexique ~préfixe suffixe étymologie ~négation ~locution
 ~verbal delf a1 a2 b1 pronominal verbes groupe_nominal pronom_relatif article_défini article_indéfini
 adverbes interrogatif démonstratif possessif passé_simple gérondif voix_passive discours_indirect grammatical
+~écrire ~écris ~règle terminaison radical_du_verbe participe infinitifs groupe_verbal premier_groupe
+deuxième_groupe troisième_groupe phrase_complexe connecteur_logique ~expression expression_idiomatique
+registre_de_langue registre_familier registre_soutenu ~traduis pronoms accord_du_participe
+proposition_relative concordance_des_temps accent_aigu accent_grave cédille homonyme paronyme ~oral ~nuance
+être_ou_avoir pluriel_des_noms
 
 [literature]
 !littérature !poésie !poète !romancier
@@ -145,6 +197,10 @@ baudelaire ~hugo molière ~racine zola flaubert balzac rimbaud ~chapitre poésie
 parcours_littéraire lagarce rimbaldien abbé_prévost manon_lescaut les_fleurs_du_mal apollinaire oxymore
 périphrase euphémisme ~rejet enjambement hémistiche didascalie monologue tirade quiproquo
 lumières_littéraires romanesque théâtral
+~poétiques ~héroïne parcours_associé bac_de_français explication_linéaire lecture_linéaire
+mouvement_littéraire vers_libre quatrain tercet chiasme allitération assonance oxymoron ~amour ~destin
+tragique comique ~résumé_du_livre antihéros protagoniste épistolaire camus proust stendhal maupassant
+verlaine corneille colette rabelais montaigne gouges la_bruyère la_fontaine ~passage ~page
 
 [philosophy]
 ~religion ~identité ~société ~individu
@@ -156,10 +212,16 @@ inconscient ~liberté libre_arbitre déterminisme ~vérité ~raison ~raisonnemen
 socrate aristote descartes kant hegel nietzsche spinoza sartre épicure épictète hume ~rousseau heidegger
 dialectique ~concept ~thèse ~argument ~absolu ~transcendant impératif_catégorique ~dieu nature_humaine
 ~problématique cogito ~phénomène philosopher philosophes conscience_de_soi moralité amour_de_soi ~illusion
-~opinion préjugé esclave_de désirs ataraxie hédonisme ascétisme contrat_social état_de_nature esthétique
+~opinion préjugé désirs ataraxie hédonisme ascétisme contrat_social état_de_nature esthétique
 œuvre_d'art pascal bergson arendt foucault levinas merleau-ponty sartrien platonicien kantien cartésien
 allégorie_de_la_caverne maïeutique sophiste cynique stoïcien épicurien ~distinguer ~contradiction réfuter
 ~paradoxe ~pensée ~penser
+~diaporama faut-il peut-on esprit_critique ~douter ~justification obstacle_épistémologique
+empiriste rationaliste ~idée ~idées ~l'homme ~humain ~nature aliénation ~travail
+~maîtriser ~interprétation leviathan hobbes locke tocqueville nécessité contingence
+impératif_hypothétique ~l'état pouvoir_politique volonté_générale ~art sublime
+intersubjectivité ~altérité tabula_rasa scientisme popper réfutabilité bachelard ~argumentation
+argument_d'autorité sophisme syllogisme
 
 [economics]
 !économiste !macroéconomie !microéconomie
@@ -175,6 +237,13 @@ gains_à_l'échange avantage_comparatif rendement_d'échelle ~innovation progrè
 bien_public bien_commun union_européenne zone_euro bce ~flexibilité ~qualification marché_du_travail
 salaire_minimum ~mondialisation firme_multinationale destruction_créatrice schumpeter ricardo facteur_travail
 facteur_capital
+ses macroéconomique ~producteur quantité quantité_offerte quantité_demandée prix_d'équilibre
+surplus_du_consommateur ~marginal marginale coûts dette ~financier financement ~capital taux_de_chômage
+taux_d'inflation croissance_économique mondialisation_de_la_production spécialisation chaîne_de_valeur
+délocalisation ~compétitivité droit_de_douane politique_économique politique_conjoncturelle zone_monétaire
+demande_globale sous-emploi chômage_structurel chômage_conjoncturel externalités quotas_d'émission taxe
+crise_de_1929 crise_financière subprimes bulle_spéculative ressources_humaines plan_marketing positionnement
+segmentation part_de_marché business_plan entrepreneur swot
 
 [accounting]
 !comptabilité !comptable !expert-comptable
@@ -186,6 +255,12 @@ régularisation ~achat ~vente ~marchandise ~acompte escompte lettrage ~audit
 seuil_de_rentabilité coût_de_revient ~marge ~budget partie_double rapprochement_bancaire liasse_fiscale ias
 ifrs balance_âgée écritures_comptables compte_de_charges contrôle_interne image_fidèle ~prudence
 ~consolidation goodwill état_financier normes_comptables expertise_comptable
+enregistrement_comptable ~enregistrer comptes_de_tiers emprunt charges_d'exploitation charges_externes
+résultat_net résultat_d'exploitation soldes_intermédiaires_de_gestion valeur_nette_comptable immobilisations
+amortissement_linéaire amortissement_dégressif prorata_temporis provisions stock_final variation_de_stock
+coûts_complets coûts_variables charges_fixes charges_variables centre_d'analyse prix_de_revient ohada
+syscohada pcg journal_des_achats effet_de_commerce lettre_de_change fonds_de_roulement bfr
+besoin_en_fonds_de_roulement ~capital_social commissaire_aux_comptes audit_comptable
 
 [law]
 !juridique !jurisprudence !juridiction
@@ -201,6 +276,13 @@ principe_de_légalité constitutionnalité qpc cassation cjue cedh jurisprudenti
 énoncé_juridique licéité licite illicite loyauté_de_la_preuve ~preuve vie_privée non-lieu mise_en_demeure
 résiliation résolution_du_contrat rgpd cnil ~visa pourvoi_en_cassation magistrature garde_à_vue
 responsabilité_pénale droit_du_travail droit_public droit_privé séparation_des_pouvoirs suffrage
+civile pénale force_majeure clause_pénale tribunal_correctionnel prud'hommes conseil_de_prud'hommes
+hiérarchie_des_lois référé astreinte ~verser dommages-intérêts dommages_et_intérêts droit_communautaire
+préposé commettant acte_authentique ~rembourser ~faits ~saisir ~loyer vote ~suffrage_universel
+premier_ministre chef_de_l'état ~président_de_la_république assemblée_nationale sénat député
+motion_de_censure ordonnance article_49 référendum constituant pouvoir_constituant régime_parlementaire
+régime_présidentiel séparation bloc_de_constitutionnalité ~ministre ~gouvernement
+~souveraineté état_unitaire état_fédéral montesquieu droits_de_l'homme
 
 [social-sciences]
 !sociologie !sociologue !sociologique !psychologie !psychologue !anthropologie !anthropologue !ethnologie
@@ -214,3 +296,8 @@ freud piaget ~trouble thérapie ~enquête ~questionnaire ~entretien ~échantillo
 catégorie_socioprofessionnelle ~attitude ~organisation sociabilité homophilie liens_faibles liens_forts
 granovetter simmel réseau_de_relations sociogramme centralité interactionnisme goffman déclassement
 ascension_sociale tocqueville stigmate normes_sociales contrôle_social psychanalyse névrose névrosé
+~sociales structure_sociale mobilité_intergénérationnelle table_de_mobilité catégorie_sociale pcs ouvrier
+cadres réseaux_sociaux liens_sociaux ~acteur sociologie_des_organisations crozier taylor taylorisme fordisme
+mintzberg ~bureaucratie organisation_du_travail ~pouvoir engagement_politique action_collective
+mouvement_social solidarité_mécanique solidarité_organique anomie psychique enfant
+~adolescent développement_cognitif vygotski attachement ~cerveau neuropsychologie stress

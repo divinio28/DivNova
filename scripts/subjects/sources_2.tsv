@@ -1,0 +1,44 @@
+# Second set, taken from other courses after the vocabulary had been corrected with the first one.
+# subject	language	repository	commit	path pattern
+biology	en	openstax/osbooks-anatomy-physiology	f273762340	modules/**/*.cnxml
+biology	en	openstax/osbooks-microbiology	ccd8e2339a	modules/**/*.cnxml
+physics-chemistry	en	openstax/osbooks-college-physics-bundle	66fcef2959	modules/**/*.cnxml
+physics-chemistry	en	openstax/osbooks-organic-chemistry	72cb625c8f	modules/**/*.cnxml
+mathematics	en	openstax/osbooks-calculus-bundle	a1d4e43b56	modules/**/*.cnxml
+mathematics	en	openstax/osbooks-introductory-statistics-bundle	24e9884724	modules/**/*.cnxml
+economics	en	openstax/osbooks-introduction-business	2a839877ab	modules/**/*.cnxml
+economics	en	openstax/osbooks-principles-marketing	d1a10f7b8f	modules/**/*.cnxml
+social-sciences	en	openstax/osbooks-introduction-anthropology	e466666414	modules/**/*.cnxml
+social-sciences	en	openstax/osbooks-lifespan-development	ebed4ae43c	modules/**/*.cnxml
+law	en	openstax/osbooks-introduction-intellectual-property	6dad5479f5	modules/**/*.cnxml
+law	en	MVMGAYATHRIDEVI/LLB-FRIEND-COMPLETE-NOTES	0a89bfc439	complete notes/*.pdf
+computing	en	openstax/osbooks-foundations-information-systems	057882c68a	modules/**/*.cnxml
+history	en	openstax/osbooks-life-liberty-and-pursuit-happiness	acb6fbe274	modules/**/*.cnxml
+history	en	jqChen1566/modern-chinese-history-review-notes	a3058ba98d	**/*.md
+geography	en	JamesAC42/APHGNotes	b627bb9dca	notes/**/*
+philosophy	en	PhilGeek/intro_moral	80576d5cff	**/*.tex
+philosophy	en	djstout/philosophy-of-plotinus	078fc2b826	**/*.md
+technology	en	OpenElectronics/openelectronics	f29ad8f671	book/**/*.asciidoc
+technology	en	dthuecks/ElectronicsTextbook	e348edaf22	**/*.ptx
+biology	fr	soufiane2403/COURS-SVT	ae390a08ed	**/*.html
+biology	fr	Flow4200/cours-svt	e97658f301	**/*.html
+physics-chemistry	fr	blotg/cours-psi	bc6373ddc8	Cours/**/*.pdf
+mathematics	fr	awkwy/mrpayet	053797a64c	static/fiches/maths/*-standard.pdf
+mathematics	fr	MAMZOI/iae-lyon-mamoun-s1	ffc2e2097c	Maths*.pdf
+law	fr	MAMZOI/iae-lyon-mamoun-s1	ffc2e2097c	Droit*.pdf
+economics	fr	MAMZOI/iae-lyon-mamoun-s1	ffc2e2097c	Macro*.pdf
+economics	fr	MAMZOI/iae-lyon-mamoun-s1	ffc2e2097c	ENT*.pdf
+accounting	fr	MAMZOI/iae-lyon-mamoun-s1	ffc2e2097c	chapitre[2-7]-*.pdf
+mathematics	fr	univers-adam-b/univers-adam-b.github.io	874ad53cd4	pdf/cm*-maths-*.pdf
+history	fr	univers-adam-b/univers-adam-b.github.io	874ad53cd4	pdf/cm*-histoire-*.pdf
+geography	fr	univers-adam-b/univers-adam-b.github.io	874ad53cd4	pdf/cm*-geo-*.pdf
+language	fr	univers-adam-b/univers-adam-b.github.io	874ad53cd4	pdf/cm*-francais-*.pdf
+language	fr	LdwS123/cours-francais	cb5533f051	**/*.html
+law	fr	Thelittlemeimei/revisions-droit-constitutionnel	b398e7a6cd	index.html
+social-sciences	fr	ahmedkabene-design/sociologie_des_organisations	9b0e78250d	contenu/syllabus
+philosophy	fr	jradissraa2008/bac-revision-materials	5cd56a31b7	philo.html
+mathematics	fr	jradissraa2008/bac-revision-materials	5cd56a31b7	maths-complexes.html
+computing	fr	jradissraa2008/bac-revision-materials	5cd56a31b7	sql.html
+computing	fr	jradissraa2008/bac-revision-materials	5cd56a31b7	algo-*.html
+language	fr	jradissraa2008/bac-revision-materials	5cd56a31b7	french-langue.html
+technology	fr	Kevin-Pottier/Electronique-Trois-Niveaux	bcb9efd02e	**/*.tex
