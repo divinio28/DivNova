@@ -1,7 +1,7 @@
 //! Measures subject recognition on a folder of texts: `FOLDER/{fr,en}/SUBJECT/*.txt`.
 //!
 //! ```text
-//! cargo run --release -p divcore --example subjects -- FOLDER [--errors]
+//! cargo run --release -p divcore --example subjects -- FOLDER [--errors] [--titles]
 //! ```
 
 use std::collections::BTreeMap;
@@ -24,9 +24,11 @@ fn sorted(folder: &Path) -> Vec<std::path::PathBuf> {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(folder) = args.first() else {
-        eprintln!("usage: subjects FOLDER [--errors]");
+        eprintln!("usage: subjects FOLDER [--errors] [--titles]");
         std::process::exit(2);
     };
+    // The file name stands for the title a learner would see.
+    let titles = args.iter().any(|a| a == "--titles");
     let errors = args.iter().any(|a| a == "--errors");
     for (code, language) in [("fr", Language::French), ("en", Language::English)] {
         let mut rows: BTreeMap<String, [usize; 4]> = BTreeMap::new();
@@ -36,7 +38,10 @@ fn main() {
                 let Ok(text) = std::fs::read_to_string(&path) else {
                     continue;
                 };
-                let result = recognize("", &text, language);
+                let result = {
+                    let name = path.file_stem().unwrap_or_default().to_string_lossy().to_string();
+                    recognize(if titles { &name } else { "" }, &text, language)
+                };
                 let found = result.subject.map(|(s, _)| s.id());
                 let row = rows.entry(expected.clone()).or_default();
                 row[0] += 1;

@@ -157,7 +157,7 @@ const NEIGHBOURS: [(Subject, &[Subject]); 8] = {
         (Technology, &[PhysicsChemistry, Computing]),
         (Economics, &[Accounting, SocialSciences, Law, Computing]),
         (SocialSciences, &[Philosophy, History, Law]),
-        (History, &[Geography, Law]),
+        (History, &[Geography, Law, Literature, Philosophy, Economics]),
         (Language, &[Literature]),
         (Literature, &[Philosophy]),
     ]
@@ -311,7 +311,7 @@ pub fn recognize(title: &str, text: &str, language: Language) -> Recognition {
     if words.len() <= LONG {
         let (mut candidates, total) = weigh(text, &tokens, &words, language);
         let strength = total / (words.len().max(1) as f64).sqrt();
-        let subject = settle(title, &mut candidates, strength, MIN_LEAD, NEIGHBOUR_LEAD);
+        let subject = settle(title, &mut candidates, strength);
         return Recognition { subject, candidates };
     }
     // A long course meets the words of every subject. It is read part by part,
@@ -345,7 +345,7 @@ pub fn recognize(title: &str, text: &str, language: Language) -> Recognition {
         })
         .collect();
     candidates.sort_by(|a, b| b.share.total_cmp(&a.share).then(a.subject.cmp(&b.subject)));
-    let subject = settle(title, &mut candidates, strength, MIN_LEAD, MIN_LEAD);
+    let subject = settle(title, &mut candidates, strength);
     Recognition { subject, candidates }
 }
 
@@ -406,13 +406,7 @@ fn weigh(text: &str, tokens: &[Token], words: &[String], language: Language) -> 
     (candidates, total)
 }
 
-fn settle(
-    title: &str,
-    candidates: &mut [Candidate],
-    strength: f64,
-    lead: f64,
-    neighbour_lead: f64,
-) -> Option<(Subject, Confidence)> {
+fn settle(title: &str, candidates: &mut [Candidate], strength: f64) -> Option<(Subject, Confidence)> {
     let named = named_by(title);
     if let Some(i) = candidates
         .iter()
@@ -428,7 +422,7 @@ fn settle(
     let best = candidates.first()?;
     let second = candidates.get(1).map_or(0.0, |c| c.share);
     let close = candidates.get(1).is_some_and(|c| neighbours(best.subject, c.subject));
-    let lead = if close { neighbour_lead } else { lead };
+    let lead = if close { NEIGHBOUR_LEAD } else { MIN_LEAD };
     let strength = best.share * strength;
     if best.words.len() < MIN_WORDS || strength < MIN_STRENGTH || best.share < second * lead {
         return None;
