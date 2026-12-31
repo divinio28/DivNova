@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
@@ -34,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -236,6 +239,9 @@ private fun Solution(part: MathPart) {
 @Composable
 private fun Question(exercise: MathExercise, index: Int, state: PartWork, viewModel: MathViewModel) {
     val part = exercise.parts[index]
+    val focus = LocalFocusManager.current
+    // The keyboard would hide the correction.
+    LaunchedEffect(state.verdict) { if (state.verdict != null) focus.clearFocus() }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
         if (exercise.parts.size > 1) {
             Text(
@@ -302,7 +308,9 @@ private fun Correction(verdict: MathVerdict) {
         is MathVerdict.Unreadable -> R.string.math_unreadable to verdict.message
     }
     val color = if (verdict is MathVerdict.Wrong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("math-verdict")) {
+    val view = remember { BringIntoViewRequester() }
+    LaunchedEffect(verdict) { view.bringIntoView() }
+    Column(Modifier.bringIntoViewRequester(view).semantics { liveRegion = LiveRegionMode.Polite }.testTag("math-verdict")) {
         Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = color)
         if (message != null) Text(message, style = MaterialTheme.typography.bodyLarge)
     }

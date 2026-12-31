@@ -203,7 +203,7 @@ pub fn math_next(
     let chosen = engine::Skill::ALL[choice.topic];
     // A new draw for each exercise; never one already answered in this session.
     let seen: Vec<&str> = records.iter().rev().take(200).map(|a| a.exercise.as_str()).collect();
-    let language = language.into();
+    let language: Language = language.into();
     let exercise = (0..50)
         .filter_map(|i| {
             let seed = seed.wrapping_add(u64::from(answered) * 1000 + i);
@@ -220,13 +220,40 @@ pub fn math_next(
         _ => false,
     };
     Some(MathTurn {
-        example: explained.then(|| engine::similar(&exercise)).flatten().map(Into::into),
+        example: explained
+            .then(|| solved_example(&exercise, seed, language))
+            .flatten()
+            .map(Into::into),
         exercise: exercise.into(),
         reason: choice.reason.into(),
         level: choice.level.into(),
         position: choice.position as u32,
         length: choice.length as u32,
     })
+}
+
+/// A solved example. Its draw is far from the others, so that "similar exercise" never
+/// gives back what has just been read with its solution.
+fn solved_example(exercise: &engine::Exercise, seed: u64, language: Language) -> Option<engine::Exercise> {
+    const FAR: u64 = 1 << 40;
+    // The exercise itself and the next similar ones.
+    let near: Vec<engine::Exercise> = std::iter::successors(Some(exercise.clone()), engine::similar)
+        .take(6)
+        .collect();
+    let same = |a: &engine::Exercise, b: &engine::Exercise| {
+        a.context == b.context
+            && a.parts.len() == b.parts.len()
+            && a.parts
+                .iter()
+                .zip(&b.parts)
+                .all(|(a, b)| a.question == b.question && a.formula == b.formula)
+    };
+    (0..50)
+        .filter_map(|i| {
+            let seed = (seed ^ FAR).wrapping_add(i);
+            engine::generate(exercise.skill, exercise.difficulty, seed, language)
+        })
+        .find(|e| !near.iter().any(|n| same(n, e)))
 }
 
 /// Another exercise of the same skill and difficulty, with other numbers.

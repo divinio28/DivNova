@@ -49,6 +49,15 @@ class MathEngineTest {
             assertNotNull(turns.first().example)
             assertNotEquals(turns.first().exercise.id, turns.first().example!!.id)
             assertTrue(turns.any { it.exercise.difficulty > 1u })
+            // "Similar exercise" never gives back the example that was just solved.
+            turns.filter { it.example != null }.forEach { turn ->
+                val example = turn.example!!.run { context to parts.map { it.question to it.formula } }
+                var next = turn.exercise
+                repeat(3) {
+                    next = runBlocking { engine.similar(next.id) }!!
+                    assertNotEquals(example, next.context to next.parts.map { it.question to it.formula })
+                }
+            }
             assertEquals(turns.size, turns.map { it.exercise.id }.distinct().size)
             val skills = runBlocking { engine.skills(past, language) }
             assertTrue(skills.any { it.level != MasteryLevel.NOT_STARTED } && skills.any { it.level == MasteryLevel.NOT_STARTED })

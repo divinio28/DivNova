@@ -365,8 +365,10 @@
     <string name="time_solution">What the course says, in order</string>
     <string name="time_done_title">Nothing else to ask</string>
     <string name="time_done_text">This course holds no other certain order to work on for now.</string>
+    <string name="time_million_years">about %1$s million years later</string>
+    <string name="time_billion_years">about %1$s billion years later</string>
     <plurals name="time_years">
-        <item quantity="one">%1$d year later</item>
-        <item quantity="other">about %1$d years later</item>
+        <item quantity="one">%1$s year later</item>
+        <item quantity="other">about %1$s years later</item>
     </plurals>
 </resources>

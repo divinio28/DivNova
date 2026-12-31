@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +45,8 @@ import org.divnova.core.design.R
 import org.divnova.core.design.SectionTitle
 import org.divnova.core.design.Spacing
 import org.divnova.core.design.levelNames
+import org.divnova.core.engine.YearUnit
+import org.divnova.core.engine.approximateYears
 import org.divnova.core.engine.ffi.CourseTimeline
 import org.divnova.core.engine.ffi.MasteryLevel
 import org.divnova.core.engine.ffi.OpenDate
@@ -51,6 +54,7 @@ import org.divnova.core.engine.ffi.Source
 import org.divnova.core.engine.ffi.TimeEvent
 import org.divnova.core.engine.ffi.TimeLinkKind
 import org.divnova.core.engine.ffi.UnplacedDate
+import java.text.NumberFormat
 
 private val OpenDate.reason: Int
     get() = when (this) {
@@ -175,10 +179,9 @@ private fun Event(
             }
         }
         Column(Modifier.weight(1f).padding(vertical = Spacing.small)) {
-            val years = event.yearsSincePrevious.toInt()
-            if (years > 0) {
+            if (event.yearsSincePrevious > 0u) {
                 Text(
-                    pluralStringResource(R.plurals.time_years, years, years),
+                    elapsed(event.yearsSincePrevious.toLong()),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -193,6 +196,18 @@ private fun Event(
                 QuoteItem(event.quote, paginated, onOpenSource)
             }
         }
+    }
+}
+
+/** "about 4.4 billion years later": large gaps are rounded, never cut. */
+@Composable
+private fun elapsed(years: Long): String {
+    val gap = approximateYears(years)
+    val number = NumberFormat.getInstance(LocalConfiguration.current.locales[0]).format(gap.number)
+    return when (gap.unit) {
+        YearUnit.YEARS -> pluralStringResource(R.plurals.time_years, gap.number.toInt(), number)
+        YearUnit.MILLIONS -> stringResource(R.string.time_million_years, number)
+        YearUnit.BILLIONS -> stringResource(R.string.time_billion_years, number)
     }
 }
 

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -25,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -84,7 +86,11 @@ fun TimeExerciseScreen(viewModel: TimeViewModel, onBack: () -> Unit, onOpenSourc
 @Composable
 private fun Work(work: TimeWork, viewModel: TimeViewModel, modifier: Modifier, onOpenSource: (Source) -> Unit) {
     val exercise = work.exercise
+    // Each question, then its correction, is read from the top.
+    val list = rememberLazyListState()
+    LaunchedEffect(exercise.id, work.verdict) { list.scrollToItem(0) }
     LazyColumn(
+        state = list,
         modifier = modifier.testTag("time-exercise"),
         contentPadding = PaddingValues(Spacing.medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),

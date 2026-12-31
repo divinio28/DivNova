@@ -69,6 +69,17 @@ class TimelineTest {
         }
     }
 
+    /** The gap from the formation of the Earth to the dinosaurs does not fit in 32 bits. */
+    @Test
+    fun geologicalGapsAreNotCut(): Unit = runBlocking {
+        engine.analyze("The Earth formed 4.5 billion years ago. The dinosaurs died out 66 million years ago. In 1669, Nicolas Steno described the layers of rock.").use { course ->
+            val gaps = engine.read(course) { timeline() }.events.map { approximateYears(it.yearsSincePrevious.toLong()) }
+            assertEquals(listOf("0 YEARS", "4.4 BILLIONS", "66 MILLIONS"), gaps.map { "${it.number.toPlainString()} ${it.unit}" })
+        }
+        assertEquals(listOf("9999", "10000", "13000"), listOf(9_999L, 10_004L, 12_600L).map { approximateYears(it).number.toPlainString() })
+        assertEquals(YearUnit.MILLIONS, approximateYears(999_999).unit)
+    }
+
     @Test
     fun aCourseWithoutDatesSaysSo(): Unit = runBlocking {
         engine.analyze("La cellule est l'unité du vivant. Le noyau contient l'ADN.").use { course ->

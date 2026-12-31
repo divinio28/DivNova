@@ -372,9 +372,11 @@
     <string name="time_solution">Ce que dit le cours, dans l\'ordre</string>
     <string name="time_done_title">Rien d\'autre à demander</string>
     <string name="time_done_text">Ce cours ne contient pas d\'autre ordre certain à travailler pour le moment.</string>
+    <string name="time_million_years">environ %1$s millions d\'années plus tard</string>
+    <string name="time_billion_years">environ %1$s milliards d\'années plus tard</string>
     <plurals name="time_years">
-        <item quantity="one">%1$d an plus tard</item>
-        <item quantity="many">environ %1$d ans plus tard</item>
-        <item quantity="other">environ %1$d ans plus tard</item>
+        <item quantity="one">%1$s an plus tard</item>
+        <item quantity="many">environ %1$s ans plus tard</item>
+        <item quantity="other">environ %1$s ans plus tard</item>
     </plurals>
 </resources>

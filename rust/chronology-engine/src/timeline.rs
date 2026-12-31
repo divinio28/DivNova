@@ -156,11 +156,20 @@ impl Timeline {
     }
 
     /// Whole years that surely separate two events in a row, 0 when there may be fewer.
+    /// From 10,000 years on, the distance between the middles of the two dates.
     pub fn years_between(&self, earlier: usize, later: usize) -> u64 {
         let span = |i: usize| self.events.get(i).and_then(Event::span);
         match (span(earlier), span(later)) {
             (Some(a), Some(b)) if a.is_before(b) => {
-                u64::try_from((year_of(b.first) - year_of(a.last)).max(0)).unwrap_or(0)
+                let surely = year_of(b.first) - year_of(a.last);
+                let middle = |s: Interval| s.first + (s.last - s.first) / 2;
+                // "66 million years ago" is itself rounded: its middle is what the text says.
+                let gap = if surely < 10_000 {
+                    surely
+                } else {
+                    year_of(middle(b)) - year_of(middle(a))
+                };
+                u64::try_from(gap).unwrap_or(0)
             }
             _ => 0,
         }
