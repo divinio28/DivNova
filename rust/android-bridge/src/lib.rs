@@ -14,8 +14,10 @@ use exercise_engine::{self as exercises, Body, Exercise};
 use std::sync::Arc;
 
 mod diagram;
+mod progress;
 
 pub use diagram::*;
+pub use progress::*;
 
 uniffi::setup_scaffolding!();
 
@@ -258,6 +260,19 @@ pub enum ExerciseKind {
     TrueFalse,
     FillBlanks,
     Matching,
+    Recall,
+}
+
+impl From<ExerciseKind> for exercises::Kind {
+    fn from(kind: ExerciseKind) -> Self {
+        match kind {
+            ExerciseKind::Choice => Self::Choice,
+            ExerciseKind::TrueFalse => Self::TrueFalse,
+            ExerciseKind::FillBlanks => Self::FillBlanks,
+            ExerciseKind::Matching => Self::Matching,
+            ExerciseKind::Recall => Self::Recall,
+        }
+    }
 }
 
 /// Sentence with a gap, and the full sentence that proves the answer.
@@ -302,6 +317,14 @@ pub enum ExerciseContent {
         clues: Vec<Clue>,
         answers: Vec<u32>,
     },
+    /// The term is written. Its first letter and its number of words are given, so
+    /// that a synonym is not mistaken for ignorance.
+    Recall {
+        clue: Clue,
+        answer: AnswerTerm,
+        first_letter: String,
+        words: u32,
+    },
 }
 
 /// Exercise whose answer is in the course.
@@ -311,7 +334,7 @@ pub struct ExerciseItem {
     pub id: String,
     /// Notions practised.
     pub notions: Vec<String>,
-    /// From 1 to 3.
+    /// From 1 (recognise) to 4 (recall without help).
     pub difficulty: u8,
     /// Content.
     pub content: ExerciseContent,
@@ -630,16 +653,10 @@ impl Course {
     /// Exercises for one learner. Fewer than asked, or none, when the course does
     /// not guarantee more answers.
     pub fn practice(&self, request: PracticeRequest) -> PracticeSet {
-        let kind = |k: &ExerciseKind| match k {
-            ExerciseKind::Choice => exercises::Kind::Choice,
-            ExerciseKind::TrueFalse => exercises::Kind::TrueFalse,
-            ExerciseKind::FillBlanks => exercises::Kind::FillBlanks,
-            ExerciseKind::Matching => exercises::Kind::Matching,
-        };
         let request = exercises::Request {
             section: request.chapter.map(|c| c as usize),
             concept: request.concept.map(|c| c as usize),
-            kinds: request.kinds.iter().map(kind).collect(),
+            kinds: request.kinds.iter().map(|k| (*k).into()).collect(),
             count: request.count as usize,
             weak: request.weak_notions,
             seen: request.seen,
@@ -757,6 +774,12 @@ impl Course {
                     terms: terms.into_iter().map(term).collect(),
                     clues: clues.into_iter().map(clue).collect(),
                     answers: indexes(answers),
+                },
+                Body::Recall { clue: c, answer } => ExerciseContent::Recall {
+                    clue: clue(c),
+                    first_letter: answer.label.chars().next().map_or_else(String::new, |c| c.to_string()),
+                    words: answer.label.split_whitespace().count() as u32,
+                    answer: term(answer),
                 },
             },
         }

@@ -45,7 +45,7 @@ fn read(bytes: &[u8]) -> (Document, KnowledgeBase) {
 
 fn clues(e: &Exercise) -> Vec<&Masked> {
     match &e.body {
-        Body::Choice { clue, .. } | Body::TrueFalse { clue, .. } => vec![clue],
+        Body::Choice { clue, .. } | Body::TrueFalse { clue, .. } | Body::Recall { clue, .. } => vec![clue],
         Body::FillBlanks { clues, .. } | Body::Matching { clues, .. } => clues.iter().collect(),
     }
 }
@@ -216,6 +216,11 @@ fn tampered_exercises_are_caught() {
             Body::TrueFalse { .. } => change(&|b| {
                 if let Body::TrueFalse { clue, .. } = b {
                     clue.sentence += 1
+                }
+            }),
+            Body::Recall { .. } => change(&|b| {
+                if let Body::Recall { answer, .. } = b {
+                    answer.label = "licorne".into()
                 }
             }),
             Body::FillBlanks { .. } => change(&|b| {

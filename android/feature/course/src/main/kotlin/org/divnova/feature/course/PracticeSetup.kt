@@ -50,6 +50,7 @@ internal fun ExerciseKind.label(): Int = when (this) {
     ExerciseKind.TRUE_FALSE -> R.string.kind_true_false
     ExerciseKind.FILL_BLANKS -> R.string.kind_blanks
     ExerciseKind.MATCHING -> R.string.kind_matching
+    ExerciseKind.RECALL -> R.string.kind_recall
 }
 
 /** The learner chooses what to practise; the course says what it can offer. */

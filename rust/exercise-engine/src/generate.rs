@@ -249,6 +249,15 @@ pub fn pool(document: &Document, kb: &KnowledgeBase, seed: u64) -> (Vec<Exercise
     for (i, lead) in leads.iter().enumerate() {
         out.extend(definition_choice(lead, &leads, &rivals[i], &mut random));
         out.extend(true_or_false(lead, &leads, &rivals[i], &mut random));
+        // Without a list to choose from, a definition that also fits another notion
+        // would refuse a right answer.
+        let near = i.saturating_sub(NEIGHBOURS)..(i + NEIGHBOURS + 1).min(leads.len());
+        if near
+            .into_iter()
+            .all(|b| b == i || !pairs.could_complete(lead.clue.sentence, lead.concept, leads[b].concept))
+        {
+            out.push(recall(lead));
+        }
     }
     out.extend(matching(&leads, &rivals, &mut random));
     let blanks = blanks(kb);
@@ -317,6 +326,18 @@ fn true_or_false(lead: &Lead, leads: &[Lead], rivals: &[usize], random: &mut Ran
             answer: lead.term.clone(),
         },
     })
+}
+
+fn recall(lead: &Lead) -> Exercise {
+    Exercise {
+        id: identifier(&["recall", &lead.clue.before, &lead.clue.hidden, &lead.clue.after]),
+        concepts: vec![lead.concept],
+        difficulty: 4,
+        body: Body::Recall {
+            clue: lead.clue.clone(),
+            answer: lead.term.clone(),
+        },
+    }
 }
 
 fn matching(leads: &[Lead], rivals: &[Vec<usize>], random: &mut Random) -> Vec<Exercise> {

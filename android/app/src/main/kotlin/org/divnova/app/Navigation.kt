@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import org.divnova.core.engine.ffi.ExerciseKind
+import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.Source
 import org.divnova.feature.course.ConceptScreen
 import org.divnova.feature.course.CourseScreen
@@ -20,10 +21,14 @@ import org.divnova.feature.course.LessonScreen
 import org.divnova.feature.course.PracticeChoice
 import org.divnova.feature.course.PracticeScreen
 import org.divnova.feature.course.ReaderScreen
+import org.divnova.feature.course.SessionScreen
+import org.divnova.feature.course.SessionViewModel
 import org.divnova.feature.diagram.DiagramScreen
 import org.divnova.feature.diagram.DiagramViewModel
 import org.divnova.feature.library.LibraryScreen
 import org.divnova.feature.library.LibraryViewModel
+import org.divnova.feature.library.ProgressScreen
+import org.divnova.feature.library.ProgressViewModel
 import org.divnova.feature.settings.SettingsScreen
 import org.divnova.feature.settings.SettingsViewModel
 
@@ -37,6 +42,8 @@ private fun readerRoute(id: String, source: Source? = null) =
 private fun practiceRoute(id: String, choice: PracticeChoice) =
     "course/$id/practice?chapter=${choice.chapter ?: -1}&concept=${choice.concept ?: -1}&count=${choice.count}" +
         "&mistakes=${choice.mistakesFirst}&kinds=${choice.kinds.joinToString(",") { it.name }}"
+
+private fun sessionRoute(id: String, mode: SessionMode, chapter: Int?) = "course/$id/session/${mode.name}?chapter=${chapter ?: -1}"
 
 private fun NavBackStackEntry.practiceChoice() = PracticeChoice(
     chapter = int("chapter").takeIf { it >= 0 },
@@ -72,6 +79,7 @@ fun DivNovaNavigation(container: AppContainer) {
                     navigation.navigate(lessonRoute(id, chapter))
                 },
                 onOpenDiagrams = { navigation.navigate("diagrams") },
+                onOpenProgress = { navigation.navigate("progress") },
                 onOpenSettings = { navigation.navigate("settings") },
             )
         }
@@ -79,6 +87,13 @@ fun DivNovaNavigation(container: AppContainer) {
             DiagramScreen(
                 viewModel = viewModel(factory = viewModelFactory { initializer { DiagramViewModel(container.diagrams) } }),
                 onBack = back,
+            )
+        }
+        composable("progress") {
+            ProgressScreen(
+                viewModel = viewModel(factory = viewModelFactory { initializer { ProgressViewModel(container.courses) } }),
+                onBack = back,
+                onOpenCourse = { navigation.navigate("course/$it") },
             )
         }
         composable("settings") {
@@ -97,7 +112,29 @@ fun DivNovaNavigation(container: AppContainer) {
                 onOpenLesson = { navigation.navigate(lessonRoute(id, it)) },
                 onOpenConcept = { navigation.navigate(conceptRoute(id, it)) },
                 onPractise = { navigation.navigate(practiceRoute(id, it)) },
+                onStartSession = { mode, chapter -> navigation.navigate(sessionRoute(id, mode, chapter)) },
                 onOpenDocument = { navigation.navigate(readerRoute(id)) },
+                onOpenSource = { navigation.navigate(readerRoute(id, it)) },
+            )
+        }
+        composable(
+            "course/{id}/session/{mode}?chapter={chapter}",
+            listOf(
+                courseArgument,
+                navArgument("mode") { type = NavType.StringType },
+                navArgument("chapter") { type = NavType.IntType; defaultValue = -1 },
+            ),
+        ) { entry ->
+            val id = entry.courseId()
+            val mode = SessionMode.valueOf(requireNotNull(entry.arguments?.getString("mode")))
+            val chapter = entry.int("chapter").takeIf { it >= 0 }
+            SessionScreen(
+                viewModel = viewModel(
+                    entry,
+                    factory = viewModelFactory { initializer { SessionViewModel(container.courses, id, mode, chapter) } },
+                ),
+                mode = mode,
+                onBack = back,
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
         }

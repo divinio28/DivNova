@@ -17,6 +17,7 @@
 | `document-parser` | Fichier → document : caractères positionnés, lignes, colonnes, blocs |
 | `exercise-engine` | Exercices tirés du document et vérificateur indépendant |
 | `lesson-engine` | Leçons progressives |
+| `progress-engine` | Niveaux, révisions et choix de l'exercice suivant, à partir des seules réponses ([règles](PROGRESSION.md)) |
 | `diagram-engine` | Diagrammes UML : structure, contrôle, dessin, correction. Exercices bilingues et explications |
 | `android-bridge` | Conversion de types pour Kotlin, sans logique |
 
@@ -52,6 +53,10 @@ S'il reste trop peu, l'application propose moins d'exercices, ou aucun.
 Un diagramme est une **structure**, jamais une image. `validate` applique les règles d'UML (héritage circulaire, partie partagée entre deux touts, multiplicité impossible…) et un diagramme faux n'est jamais dessiné. `layout` place les parents au-dessus des enfants et les touts au-dessus des parties, puis fait passer les liens entre les rangées, donc jamais à travers une classe. Le résultat est une `Scene` de formes simples, que Compose dessinera et que `to_svg` exporte.
 
 L'énoncé est écrit à partir de la même structure que la correction : ils ne peuvent pas se contredire. `compare` nomme chaque erreur d'une réponse, et `Highlights` la situe sur le dessin. `introduce_mistake` ne garde une erreur volontaire que si le correcteur la retrouve seule.
+
+## Progression
+
+Room conserve chaque réponse : c'est la seule source. `progress-engine` en déduit les niveaux et l'exercice suivant ; mêmes réponses et même moment donnent toujours la même suite. La table `skills` n'est qu'une copie calculée, pour afficher les matières sans rouvrir chaque cours.
 
 ## Accueillir la suite
 

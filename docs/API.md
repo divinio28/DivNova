@@ -15,6 +15,9 @@ Version : `apiVersion()` = 2. Elle augmente à chaque changement incompatible. L
 | `Course.ask(question, max)` | Passages, couverture des mots, mots absents |
 | `Course.lesson(chapitre, graine)` | Leçon par étapes |
 | `Course.practice(demande)` | Exercices choisis, et nombre disponible |
+| `Course.progress(réponses)` | Niveau de chaque notion, chapitre et du cours ; points à revoir |
+| `Course.nextStep(réponses, …)` | Exercice suivant, sa raison, et l'explication à montrer avant ou après ; rien quand la séance est finie |
+| `checkRecall(…)`, `overallLevel(…)` | Terme écrit de mémoire ; niveau d'un groupe de notions |
 | `Course.regions(source)` | Rectangles à surligner (fractions de page) |
 
 **Diagrammes.** `diagramExercise(tâche, langue, graine)` rend un `DiagramExercise` : `statement()`, `scene()`, `holes()`, `classNames()`, `linkNames()`, puis `checkTarget`, `checkChoices` ou `checkLinks` selon la tâche. `preview(liens)` dessine une réponse en cours ou explique pourquoi un lien est impossible. Le dessin est une `DiagramScene` de formes simples ; `wrong` marque ce qui est à revoir. Passer par `DiagramEngine`.

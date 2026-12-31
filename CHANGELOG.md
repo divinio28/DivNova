@@ -17,6 +17,9 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - CI : les tests sur émulateur s'arrêtent au bout de 15 minutes, car un émulateur peut ne jamais démarrer.
 
 **Ajouté**
+- Progression pédagogique, en français et en anglais : diagnostic, cinq niveaux par matière, chapitre et notion, séances dont la difficulté suit les réponses, explications selon le niveau, révisions espacées, points à revoir et historique. [Règles et limites](docs/PROGRESSION.md).
+- Exercice « écrire le terme de mémoire », avec tolérance aux petites fautes de frappe.
+- Base de données version 4 : les réponses gardent les notions manquées, le type d'exercice et sa difficulté. Les réponses précédentes sont conservées.
 - Matière d'un cours reconnue parmi 15, en français et en anglais, avec un degré de confiance et les mots repérés. L'élève peut la corriger depuis la bibliothèque ou le cours, et son choix est gardé. Sans certitude : « Matière non identifiée ». Les cours déjà importés sont conservés et analysés à leur prochaine ouverture.
 - Trois séries de vrais cours libres pour mesurer cette reconnaissance, [résultats et échecs](docs/benchmarks/SUBJECT_RECOGNITION.md) compris.
 - Expérience 003, bilingue, et mesures de fluidité, d'invention et de reprise des mots. Feuille de relecture humaine à l'aveugle.

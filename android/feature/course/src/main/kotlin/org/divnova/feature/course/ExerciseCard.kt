@@ -11,12 +11,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,12 +30,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import org.divnova.core.design.R
 import org.divnova.core.design.SectionTitle
@@ -66,6 +71,7 @@ internal fun ExerciseCard(
             is ExerciseContent.TrueFalse -> TruthBody(content, response, verdict, answer)
             is ExerciseContent.FillBlanks -> BlanksBody(exercise.id, content, response, verdict, answer)
             is ExerciseContent.Matching -> MatchingBody(content, response, verdict, answer)
+            is ExerciseContent.Recall -> RecallBody(content, response, verdict, answer) { book.check(exercise) }
         }
         if (verdict == null) {
             Button(onClick = { book.check(exercise) }, enabled = exercise.isComplete(response)) {
@@ -254,6 +260,7 @@ private fun BlanksBody(
                         active = content.clues.indices.firstOrNull { it !in next } ?: active
                     },
                     label = { Text(word, style = MaterialTheme.typography.bodyMedium) },
+                    modifier = Modifier.testTag("bank-$w"),
                 )
             }
         }
@@ -283,6 +290,7 @@ private fun MatchingBody(
                         // Each definition serves once.
                         onClick = { onAnswer(Response.Pairs(chosen.filterValues { it != c } + (t to c))) },
                         label = { Text(letter(c), style = MaterialTheme.typography.bodyMedium) },
+                        modifier = Modifier.testTag("match-$t-$c"),
                     )
                 }
             }
@@ -295,6 +303,37 @@ private fun MatchingBody(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun RecallBody(
+    content: ExerciseContent.Recall,
+    response: Response?,
+    verdict: Verdict?,
+    onAnswer: (Response) -> Unit,
+    onDone: () -> Unit,
+) {
+    Instruction(R.string.exercise_recall)
+    ClueCard(content.clue)
+    val words = content.words.toInt()
+    OutlinedTextField(
+        value = (response as? Response.Written)?.text.orEmpty(),
+        onValueChange = { onAnswer(Response.Written(it)) },
+        modifier = Modifier.fillMaxWidth().testTag("recall"),
+        enabled = verdict == null,
+        singleLine = true,
+        label = { Text(stringResource(R.string.exercise_recall_label)) },
+        supportingText = { Text(pluralStringResource(R.plurals.exercise_recall_hint, words, words, content.firstLetter)) },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+    )
+    if (verdict != null && (verdict.misspelt || !verdict.correct)) {
+        Text(
+            stringResource(if (verdict.misspelt) R.string.exercise_misspelt else R.string.exercise_expected, content.answer.label),
+            fontWeight = FontWeight.SemiBold,
+            color = if (verdict.misspelt) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+        )
     }
 }
 

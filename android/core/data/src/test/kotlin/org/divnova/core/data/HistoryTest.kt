@@ -1,5 +1,6 @@
 package org.divnova.core.data
 
+import java.util.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -13,6 +14,28 @@ class HistoryTest {
         assertEquals(History(listOf("relief", "plaine"), listOf("a", "b")), historyOf(first))
         val second = first + answer(3, "c", "relief", true)
         assertEquals(listOf("plaine"), historyOf(second).weakNotions)
+    }
+
+    @Test
+    fun `only the notions missed in an exercise become weak`() {
+        val partial = answer(1, "a", "relief\nplaine", false).copy(missed = "plaine")
+        assertEquals(listOf("plaine"), historyOf(listOf(partial)).weakNotions)
+        assertEquals(listOf("relief", "plaine"), partial.copy(missed = null).toAttempt().missed)
+        assertEquals(emptyList(), partial.copy(missed = "", correct = true).toAttempt().missed)
+    }
+
+    @Test
+    fun `days are cut at midnight where the learner lives, diagnostics apart`() {
+        val hour = 3_600_000L
+        val antananarivo = TimeZone.getTimeZone("Indian/Antananarivo")
+        // 20:00 and 22:00 UTC are 23:00 one day and 01:00 the next.
+        val answers = listOf(
+            answer(20 * hour, "a", "x", true), answer(22 * hour, "b", "x", false),
+            answer(23 * hour, "c", "x", true), answer(23 * hour, "d", "x", true).copy(diagnostic = true),
+        )
+        val days = daysOf(answers, antananarivo)
+        assertEquals(3, days.size)
+        assertEquals(listOf(1 to 2, 1 to 1), days.filter { !it.diagnostic }.map { it.right to it.total })
     }
 
     @Test

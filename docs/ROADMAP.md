@@ -11,7 +11,7 @@
 | 5. Salle de classe | 🟡 | 🧪 Comprendre, Pratiquer, lecteur avec surlignage · ⬜ Observer, tableau interactif |
 | 6. Images, graphiques et diagrammes | 🟡 | 🧪 diagrammes de classes UML : trois exercices avec correction visuelle dans l'application, deux langues · ⬜ autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
 | 7. Mathématiques | ⬜ | Calcul exact, équations ; validé, après la progression |
-| 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · ⬜ évaluations, XP, badges |
+| 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · 🧪 [progression adaptative](PROGRESSION.md) : diagnostic, cinq niveaux, révisions espacées · ⬜ évaluations, fiches |
 | 9. Optimisation et sécurité | 🟡 | ✅ fichiers abîmés, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
 | 10. Publication | ⬜ | Signature et APK, sur autorisation uniquement |
 
@@ -29,6 +29,7 @@ Exigence permanente : chaque fonction, chaque test et chaque modèle vaut dans l
 |---|---|---|
 | Définitions, exercices et leçons tirés du texte | ✅ | ✅ |
 | Matière du cours | 🧪 | 🧪 |
+| Progression pédagogique | 🧪 | 🧪 |
 | Exercices sur les diagrammes de classes | 🧪 | 🧪 |
 | Dataset et benchmark de reformulation | 🔬 v1 et v2 | 🔬 v2 |
 | Réponse quand le cours ne contient pas l'information | ✅ mots absents signalés | ✅ mots absents signalés |

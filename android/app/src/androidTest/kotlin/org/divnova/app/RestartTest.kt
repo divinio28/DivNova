@@ -7,6 +7,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.divnova.core.engine.Verdict
+import org.divnova.core.engine.ffi.SessionMode
+import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeNotNull
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +38,12 @@ class RestartTest {
             emptyLibrary()
             speak(language!!)
             openLibrary()
-            import("a.txt", Samples.FRENCH)
+            val course = importFile("digestion_fr.txt")
+            runBlocking {
+                val step = courses.nextStep(course.id, SessionMode.DIAGNOSTIC, null, 0, 1)!!
+                courses.recordAnswer(course.id, step.exercise, Verdict(1, 1), diagnostic = true)
+                courses.progress(course.id)
+            }
             tap(hasTestTag("subject"))
             compose.onNodeWithTag("subject-list").performScrollToNode(hasTestTag("subject-law"))
             tap(hasTestTag("subject-law"))
@@ -46,6 +56,11 @@ class RestartTest {
         assumeNotNull(language)
         // Nothing is set again: neither the language nor the course.
         learner.waitFor(choice)
+        // The answer given before still counts.
+        runBlocking {
+            val course = learner.courses.courses.first().single()
+            assertEquals(1, learner.courses.progress(course.id).notions.count { it.right > 0u })
+        }
         learner.capture("30-after-restart-$language")
     }
 }

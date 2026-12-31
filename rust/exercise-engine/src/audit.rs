@@ -110,6 +110,15 @@ fn check(auditor: &Auditor, exercise: &Exercise) -> Result<(), String> {
                 }
             }
         }
+        Body::Recall { clue, answer } => {
+            sentence(clue)?;
+            real(answer)?;
+            ensure(names(&clue.hidden, &answer.label), "the answer is not the hidden term")?;
+            ensure(
+                crate::recall::check(&answer.label, &answer.label) == crate::recall::Match::Exact,
+                "the term cannot be typed",
+            )?;
+        }
         Body::TrueFalse { clue, proposed, answer } => {
             sentence(clue)?;
             real(answer)?;

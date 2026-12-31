@@ -140,13 +140,27 @@ private fun LazyListScope.overview(notions: List<ConceptItem>) {
     }
 }
 
-/** One notion: what to know first, what it is, what the course adds, then a question. */
+/** One notion, then a question about it. */
 private fun LazyListScope.notion(
     lesson: NotionLesson,
     book: AnswerBook,
     paginated: Boolean,
     onSource: (Source) -> Unit,
 ) {
+    explanation(lesson, paginated, onSource)
+    item(key = "check-${lesson.concept.index}") {
+        SectionTitle(stringResource(R.string.notion_check))
+        val check = lesson.check
+        if (check == null) {
+            Note(R.string.notion_no_check)
+        } else {
+            ExerciseCard(check, book, paginated, onSource, canRetry = true)
+        }
+    }
+}
+
+/** What to know first, what the notion is, and what the course adds. */
+internal fun LazyListScope.explanation(lesson: NotionLesson, paginated: Boolean, onSource: (Source) -> Unit) {
     item {
         Text(
             lesson.concept.label.replaceFirstChar { it.uppercase() },
@@ -185,15 +199,6 @@ private fun LazyListScope.notion(
     if (lesson.examples.isNotEmpty()) {
         item { SectionTitle(stringResource(R.string.concept_examples)) }
         items(lesson.examples) { QuoteItem(it, paginated, onSource) }
-    }
-    item(key = "check-${lesson.concept.index}") {
-        SectionTitle(stringResource(R.string.notion_check))
-        val check = lesson.check
-        if (check == null) {
-            Note(R.string.notion_no_check)
-        } else {
-            ExerciseCard(check, book, paginated, onSource, canRetry = true)
-        }
     }
 }
 

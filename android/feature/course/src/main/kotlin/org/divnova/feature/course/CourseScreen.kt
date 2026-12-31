@@ -41,12 +41,14 @@ import org.divnova.core.design.SectionTitle
 import org.divnova.core.design.Spacing
 import org.divnova.core.design.SubjectChoice
 import org.divnova.core.engine.ffi.Answer
+import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.Source
 import org.divnova.core.engine.ffi.WordCoverage
 
 private val tabs = listOf(
     R.string.course_tab_understand,
     R.string.course_tab_practice,
+    R.string.course_tab_progress,
     R.string.course_tab_concepts,
     R.string.course_tab_ask,
 )
@@ -60,6 +62,7 @@ fun CourseScreen(
     onOpenLesson: (Int) -> Unit,
     onOpenConcept: (Int) -> Unit,
     onPractise: (PracticeChoice) -> Unit,
+    onStartSession: (SessionMode, Int?) -> Unit,
     onOpenDocument: () -> Unit,
     onOpenSource: (Source) -> Unit,
 ) {
@@ -94,7 +97,8 @@ fun CourseScreen(
                 when (tab) {
                     0 -> Chapters(course, onOpenLesson)
                     1 -> PracticeSetup(viewModel, course.chapters, onPractise)
-                    2 -> Concepts(course, onOpenConcept)
+                    2 -> ProgressTab(viewModel, course.chapters, onStartSession, onOpenConcept)
+                    3 -> Concepts(course, onOpenConcept)
                     else -> {
                         val answer by viewModel.answer.collectAsStateWithLifecycle()
                         Ask(answer, course.paginated, viewModel::ask, onOpenSource)

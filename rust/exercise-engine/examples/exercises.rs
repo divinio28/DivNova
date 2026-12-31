@@ -16,6 +16,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for e in exercises {
         println!("\n[{:?} {}]", e.kind(), e.difficulty);
         match e.body {
+            Body::Recall { clue, answer } => {
+                println!("{}____{}\n   = {}", clue.before, clue.after, answer.label);
+            }
             Body::Choice { clue, options, correct } => {
                 println!("  {}____{}", clue.before, clue.after);
                 options

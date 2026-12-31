@@ -3,6 +3,7 @@ package org.divnova.core.engine
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -19,6 +20,12 @@ import org.divnova.core.engine.ffi.LinkKind
 import org.divnova.core.engine.ffi.PracticeRequest
 import org.divnova.core.engine.ffi.WordCoverage
 import org.divnova.core.engine.ffi.subjects
+import org.divnova.core.engine.ffi.AttemptRecord
+import org.divnova.core.engine.ffi.MasteryLevel
+import org.divnova.core.engine.ffi.SessionMode
+import org.divnova.core.engine.ffi.SessionStep
+import org.divnova.core.engine.ffi.StepReason
+import org.divnova.core.engine.ffi.overallLevel
 
 /** Runs the real Rust library through the generated bindings, without any double. */
 class CourseEngineTest {
@@ -28,6 +35,61 @@ class CourseEngineTest {
         generateSequence(File("").absoluteFile) { it.parentFile }
             .map { File(it, "rust/document-parser/tests/fixtures/$name") }
             .first { it.exists() }
+
+    @Test
+    fun `marks a written term and names what was missed`() = runBlocking {
+        for ((name, article) in listOf("digestion_fr.txt" to "la ", "markets_en.txt" to "the ")) {
+            engine.open(fixture(name)).use { course ->
+                val all = ExerciseKind.entries.flatMap { kind ->
+                    course.practice(PracticeRequest(null, null, listOf(kind), 50u, emptyList(), emptyList(), 1u)).exercises
+                }
+                val recall = all.first { it.kind == ExerciseKind.RECALL }
+                val term = (recall.content as ExerciseContent.Recall).answer.label
+                assertTrue(recall.grade(Response.Written(article + term.uppercase())).correct, term)
+                val wrong = recall.grade(Response.Written("licorne"))
+                assertEquals(recall.notions, wrong.missed)
+                assertFalse(recall.isComplete(Response.Written(" ")))
+
+                val pairs = all.first { it.kind == ExerciseKind.MATCHING }
+                val answers = (pairs.content as ExerciseContent.Matching).answers.map { it.toInt() }
+                val swapped = answers.indices.associateWith { answers[if (it == 0) 1 else if (it == 1) 0 else it] }
+                val verdict = pairs.grade(Response.Pairs(swapped))
+                assertEquals(pairs.notions.take(2), verdict.missed, "only the two swapped notions are weak")
+            }
+        }
+    }
+
+    @Test
+    fun `a diagnostic then a session follow the answers in both languages`() = runBlocking {
+        for (name in listOf("digestion_fr.txt", "markets_en.txt")) {
+            engine.open(fixture(name)).use { course ->
+                val records = mutableListOf<AttemptRecord>()
+                fun play(mode: SessionMode, now: Long): List<SessionStep> {
+                    val steps = mutableListOf<SessionStep>()
+                    while (true) {
+                        val step = course.nextStep(mode, null, records, steps.size.toUInt(), now, 1u) ?: return steps
+                        steps += step
+                        val right = steps.size % 2 == 0
+                        records += AttemptRecord(
+                            step.exercise.id, step.exercise.notions, if (right) emptyList() else step.exercise.notions,
+                            step.exercise.kind, step.exercise.difficulty, mode == SessionMode.DIAGNOSTIC, now,
+                        )
+                    }
+                }
+                assertEquals(MasteryLevel.NOT_STARTED, course.progress(emptyList(), 0).level)
+                val first = play(SessionMode.DIAGNOSTIC, 1_000)
+                assertTrue(first.size in 5..12 && first.all { it.before == null })
+                val state = course.progress(records, 1_000)
+                assertTrue(state.notions.any { it.weak } && state.notions.any { it.level >= MasteryLevel.BASICS })
+                assertEquals(state.notions.size, state.counts.sumOf { it.toInt() })
+                val next = play(SessionMode.ADAPTIVE, 1_000 + 86_400_000L)
+                assertEquals(StepReason.MISTAKE, next.first().reason)
+                // Every exercise points to its place in the document.
+                next.flatMap { it.exercise.proof }.forEach { assertTrue(it.full.source.page >= 1u) }
+            }
+        }
+        assertEquals(MasteryLevel.ADVANCED, overallLevel(listOf(0u, 0u, 1u, 0u, 9u, 0u)))
+    }
 
     @Test
     fun `recognises the subject in both languages and doubts`() = runBlocking {
@@ -117,6 +179,7 @@ class CourseEngineTest {
                     is ExerciseContent.TrueFalse -> Response.Truth(c.truth) to Response.Truth(!c.truth)
                     is ExerciseContent.FillBlanks -> answers(c.answers)
                     is ExerciseContent.Matching -> answers(c.answers)
+                    is ExerciseContent.Recall -> Response.Written(c.answer.label) to Response.Written("licorne")
                 }
                 assertTrue(exercise.isComplete(right) && exercise.grade(right).correct)
                 assertTrue(!exercise.grade(wrong).correct)

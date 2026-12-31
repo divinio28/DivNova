@@ -6,10 +6,15 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.core.os.LocaleListCompat
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -38,7 +43,10 @@ class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<M
 
     fun tap(matcher: SemanticsMatcher) {
         waitFor(matcher)
-        compose.onAllNodes(matcher).onFirst().performClick()
+        val node = compose.onAllNodes(matcher).onFirst()
+        // Tabs and long cards may be partly outside a small screen.
+        runCatching { node.performScrollTo() }
+        node.performClick()
     }
 
     /** Shows the application in a language, "fr" or "en". An empty tag follows the phone again. */
@@ -63,10 +71,43 @@ class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<M
         courses.find(courses.import(Uri.fromFile(file)).id)!!
     }
 
+    /** Imports one of the course files used by the tests of the engine. */
+    fun importFile(asset: String): CourseEntity {
+        val content = InstrumentationRegistry.getInstrumentation().context.assets.open(asset).use { it.readBytes() }
+        return import(asset, content.decodeToString())
+    }
+
+    /** Answers the exercise on the screen, right or wrong, whatever its kind, and checks it. */
+    fun answer(list: String) {
+        val check = hasText(text(R.string.exercise_check))
+        fun reveal(matcher: SemanticsMatcher) {
+            waitFor(hasTestTag(list))
+            compose.onNodeWithTag(list).performScrollToNode(matcher)
+        }
+        waitFor(check)
+        when {
+            shown(hasTestTag("option-0")) -> { reveal(hasTestTag("option-0")); tap(hasTestTag("option-0")) }
+            shown(hasTestTag("recall")) -> compose.onNodeWithTag("recall").performTextInput("licorne")
+            shown(hasTestTag("bank-0")) -> repeat(4) { word ->
+                if (shown(hasTestTag("bank-$word"))) tap(hasTestTag("bank-$word"))
+            }
+            else -> repeat(4) { term ->
+                val pair = hasTestTag("match-$term-$term")
+                if (shown(pair)) tap(pair)
+            }
+        }
+        compose.waitForIdle()
+        reveal(check)
+        tap(check)
+        waitFor(hasText(text(R.string.exercise_proof)))
+    }
+
     fun emptyLibrary() = runBlocking { courses.courses.first().forEach { courses.delete(it.id) } }
 
     fun capture(name: String) {
         compose.waitForIdle()
+        // The tree is ready before the first image reaches the screen, on a slow phone.
+        Thread.sleep(1_000)
         val output = InstrumentationRegistry.getInstrumentation().uiAutomation
             .executeShellCommand("screencap -p /sdcard/Download/divnova-$name.png")
         ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }

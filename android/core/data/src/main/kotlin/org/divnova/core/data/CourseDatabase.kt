@@ -8,6 +8,7 @@ import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
@@ -49,7 +50,49 @@ data class AnswerEntity(
     val notions: String,
     val correct: Boolean,
     val answeredAt: Long,
+    /** Notions the learner got wrong, one per line. Null in answers older than the progression. */
+    val missed: String? = null,
+    /** Name of the kind of exercise. */
+    val kind: String? = null,
+    /** From 1 to 4. */
+    val difficulty: Int? = null,
+    /** Whether it was asked to find out what was already known. */
+    val diagnostic: Boolean? = null,
 )
+
+/**
+ * Where the learner stands on one notion, so that every subject can be shown without
+ * opening every course. Worked out again from the answers after each of them.
+ */
+@Entity(tableName = "skills", primaryKeys = ["courseId", "position"])
+data class SkillEntity(
+    val courseId: String,
+    /** Place of the notion in the course. */
+    val position: Int,
+    val notion: String,
+    /** 0 when never met, then the five levels. */
+    val level: Int,
+    val weak: Boolean,
+    val nextReview: Long?,
+)
+
+@Dao
+interface SkillDao {
+    @Query("SELECT * FROM skills ORDER BY courseId, position")
+    fun observeAll(): Flow<List<SkillEntity>>
+
+    @Insert
+    suspend fun insert(skills: List<SkillEntity>)
+
+    @Query("DELETE FROM skills WHERE courseId = :courseId")
+    suspend fun deleteOf(courseId: String)
+
+    @Transaction
+    suspend fun replace(courseId: String, skills: List<SkillEntity>) {
+        deleteOf(courseId)
+        insert(skills)
+    }
+}
 
 @Dao
 interface AnswerDao {
@@ -96,11 +139,13 @@ interface CourseDao {
     suspend fun delete(id: String)
 }
 
-@Database(entities = [CourseEntity::class, AnswerEntity::class], version = 3)
+@Database(entities = [CourseEntity::class, AnswerEntity::class, SkillEntity::class], version = 4)
 abstract class CourseDatabase : RoomDatabase() {
     abstract fun courses(): CourseDao
 
     abstract fun answers(): AnswerDao
+
+    abstract fun skills(): SkillDao
 }
 
 /** Adds the answers. Courses imported with version 1 are kept. */
@@ -125,4 +170,18 @@ internal val ADD_SUBJECT = object : Migration(2, 3) {
     }
 }
 
-internal val MIGRATIONS = arrayOf(ADD_ANSWERS, ADD_SUBJECT)
+/** Adds what the progression needs. Older answers are kept and still count. */
+internal val ADD_PROGRESS = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        for (column in listOf("`missed` TEXT", "`kind` TEXT", "`difficulty` INTEGER", "`diagnostic` INTEGER")) {
+            db.execSQL("ALTER TABLE `answers` ADD COLUMN $column")
+        }
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `skills` (`courseId` TEXT NOT NULL, `position` INTEGER NOT NULL, " +
+                "`notion` TEXT NOT NULL, `level` INTEGER NOT NULL, `weak` INTEGER NOT NULL, `nextReview` INTEGER, " +
+                "PRIMARY KEY(`courseId`, `position`))",
+        )
+    }
+}
+
+internal val MIGRATIONS = arrayOf(ADD_ANSWERS, ADD_SUBJECT, ADD_PROGRESS)

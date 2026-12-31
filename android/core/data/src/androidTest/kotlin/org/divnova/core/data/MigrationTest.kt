@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -34,6 +35,14 @@ class MigrationTest {
             assertEquals("Géographie", database.courses().find("a")?.title)
             database.answers().insert(AnswerEntity(0, "a", "x", "relief", false, 1))
             assertEquals(listOf("relief"), historyOf(database.answers().of("a")).weakNotions)
+            // An answer older than the progression still counts, against every notion it was about.
+            val old = database.answers().of("a").single().toAttempt()
+            assertEquals(listOf("relief"), old.missed)
+            assertEquals(1, old.difficulty.toInt())
+            val skill = SkillEntity("a", 0, "relief", 2, false, 5L)
+            database.skills().replace("a", listOf(skill))
+            database.skills().replace("a", listOf(skill.copy(level = 3)))
+            assertEquals(listOf(3), database.skills().observeAll().first().map { it.level })
             // The subject is unknown until the course is opened; a choice of the learner is kept over a later analysis.
             assertNull(database.courses().find("a")?.subjectLevel)
             assertNull(database.courses().find("a")?.subject)

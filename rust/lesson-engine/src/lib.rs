@@ -160,7 +160,7 @@ fn definition_of(kb: &KnowledgeBase, concept: usize) -> Option<usize> {
 }
 
 /// Defined notions that the definition of `concept` mentions.
-fn needs(kb: &KnowledgeBase, concept: usize) -> Vec<(usize, usize)> {
+pub fn needs(kb: &KnowledgeBase, concept: usize) -> Vec<(usize, usize)> {
     let Some(definition) = definition_of(kb, concept) else {
         return Vec::new();
     };
@@ -224,6 +224,11 @@ fn facts(kb: &KnowledgeBase, concept: usize, here: &HashSet<usize>) -> Vec<usize
             && is_self_contained(&sentence.text)
     });
     found
+}
+
+/// Everything the document says about one notion, wherever it says it.
+pub fn notion(kb: &KnowledgeBase, concept: usize) -> Notion {
+    explain(kb, concept, &(0..kb.sentences().len()).collect())
 }
 
 fn explain(kb: &KnowledgeBase, concept: usize, here: &HashSet<usize>) -> Notion {

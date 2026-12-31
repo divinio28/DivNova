@@ -15,6 +15,7 @@
 pub mod audit;
 pub mod distinct;
 mod generate;
+pub mod recall;
 pub mod select;
 
 pub use audit::{audit, Auditor};
@@ -35,6 +36,8 @@ pub enum Kind {
     FillBlanks,
     /// Terms to link with their definitions.
     Matching,
+    /// Term to write, without a list to choose from.
+    Recall,
 }
 
 /// Sentence of the document with a passage hidden.
@@ -101,6 +104,13 @@ pub enum Body {
         /// For each term, index of its definition.
         answers: Vec<usize>,
     },
+    /// Write the hidden term.
+    Recall {
+        /// Definition without its term.
+        clue: Masked,
+        /// Term to write.
+        answer: Term,
+    },
 }
 
 /// Exercise ready to be shown.
@@ -110,7 +120,7 @@ pub struct Exercise {
     pub id: String,
     /// Notions practised, as concept indexes.
     pub concepts: Vec<usize>,
-    /// 1 (recognise) to 3 (recall in context).
+    /// 1 (recognise), 2 (tell apart), 3 (place in context), 4 (recall without help).
     pub difficulty: u8,
     /// Content.
     pub body: Body,
@@ -124,13 +134,14 @@ impl Exercise {
             Body::TrueFalse { .. } => Kind::TrueFalse,
             Body::FillBlanks { .. } => Kind::FillBlanks,
             Body::Matching { .. } => Kind::Matching,
+            Body::Recall { .. } => Kind::Recall,
         }
     }
 
     /// Sentences that prove the answer, never empty.
     pub fn evidence(&self) -> Vec<usize> {
         match &self.body {
-            Body::Choice { clue, .. } | Body::TrueFalse { clue, .. } => vec![clue.sentence],
+            Body::Choice { clue, .. } | Body::TrueFalse { clue, .. } | Body::Recall { clue, .. } => vec![clue.sentence],
             Body::FillBlanks { clues, .. } | Body::Matching { clues, .. } => clues.iter().map(|c| c.sentence).collect(),
         }
     }

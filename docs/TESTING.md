@@ -7,8 +7,8 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 90 réussis sur 90 |
-| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 17 réussis sur 17 |
+| Tests Rust | 110 réussis sur 110 |
+| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 19 réussis sur 19 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
 | Cours texte de 300 pages (6 000 phrases) | Lecture 4 ms, analyse 225 ms |
@@ -40,6 +40,17 @@ L'essai sur Android 8 a révélé un plantage du moteur, corrigé par l'option `
 | 2 cours jamais vus par le moteur, 58 exercices relus à la main | Aucune mauvaise réponse, aucune question à double sens |
 
 La relecture a été faite sur des cours courts et bien écrits. Un cours confus ou mal extrait donnera moins d'exercices et peut encore produire une question maladroite.
+
+### Progression
+
+| Vérification | Résultat |
+|---|---|
+| Tests du moteur, élèves simulés en français et en anglais | Réussis : diagnostic réparti, difficulté qui suit, notion nouvelle expliquée d'abord, erreur qui revient plus facile, révision à temps |
+| Même question répétée dix fois en une minute | Aucun niveau gagné |
+| Choix de l'exercice suivant, long cours de 134 notions, sur serveur | 47 ms |
+| Mise à jour de la base, version 3 vers 4 | Réponses conservées |
+
+**Les élèves sont simulés.** Rien ne prouve encore que ces règles font mieux apprendre : il faut des essais avec de vrais élèves.
 
 ### Diagrammes de classes
 

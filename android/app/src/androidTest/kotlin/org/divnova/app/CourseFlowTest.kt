@@ -15,6 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -64,7 +65,10 @@ class CourseFlowTest {
 
     private fun tap(matcher: SemanticsMatcher) {
         waitFor(matcher)
-        compose.onAllNodes(matcher).onFirst().performClick()
+        val node = compose.onAllNodes(matcher).onFirst()
+        // Tabs and long cards may be partly outside a small screen.
+        runCatching { node.performScrollTo() }
+        node.performClick()
     }
 
     private fun back() = tap(hasContentDescription(text(R.string.back)))

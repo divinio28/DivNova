@@ -43,6 +43,7 @@ dependencies = [
  "document-parser",
  "exercise-engine",
  "lesson-engine",
+ "progress-engine",
  "text-engine",
  "uniffi",
 ]
@@ -732,6 +733,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00f528c9ee4b908f08eb962dc889d0131b4f10de6eecd9e83c18fbaee1bef229"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "progress-engine"
+version = "0.1.0"
+dependencies = [
+ "divcore",
+ "document-parser",
+ "exercise-engine",
+ "lesson-engine",
 ]
 
 [[package]]

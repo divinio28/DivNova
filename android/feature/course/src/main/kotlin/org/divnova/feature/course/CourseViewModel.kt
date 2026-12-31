@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import org.divnova.core.data.CourseEntity
 import org.divnova.core.data.CourseRepository
 import org.divnova.core.data.History
+import org.divnova.core.data.StudyDay
 import org.divnova.core.engine.ffi.LessonStep
 import org.divnova.core.engine.ffi.Answer
 import org.divnova.core.engine.ffi.Chapter
@@ -21,6 +22,7 @@ import org.divnova.core.engine.ffi.ConceptDetail
 import org.divnova.core.engine.ffi.ConceptItem
 import org.divnova.core.engine.ffi.CoreException
 import org.divnova.core.engine.ffi.Course
+import org.divnova.core.engine.ffi.CourseProgress
 import org.divnova.core.engine.ffi.ExerciseItem
 import org.divnova.core.engine.ffi.ExerciseKind
 import org.divnova.core.engine.ffi.PracticeRequest
@@ -55,6 +57,9 @@ data class PracticeChoice(
 /** What the course can offer for a chapter. */
 data class PracticeOffer(val available: Map<ExerciseKind, Int>, val weakNotions: List<String>)
 
+/** Progress in a course, and the days it comes from. */
+data class ProgressOverview(val progress: CourseProgress, val days: List<StudyDay>)
+
 data class Practice(val paginated: Boolean, val exercises: List<ExerciseItem>)
 
 data class ReaderSource(val file: File, val isPdf: Boolean, val course: Course, val pageCount: Int)
@@ -78,6 +83,9 @@ class CourseViewModel(private val repository: CourseRepository, private val cour
 
     private val _concept = MutableStateFlow<Load<ConceptSheet>>(Load.Pending)
     val concept: StateFlow<Load<ConceptSheet>> = _concept.asStateFlow()
+
+    private val _progress = MutableStateFlow<Load<ProgressOverview>>(Load.Pending)
+    val progress: StateFlow<Load<ProgressOverview>> = _progress.asStateFlow()
 
     private val _reader = MutableStateFlow<Load<ReaderSource>>(Load.Pending)
     val reader: StateFlow<Load<ReaderSource>> = _reader.asStateFlow()
@@ -155,6 +163,19 @@ class CourseViewModel(private val repository: CourseRepository, private val cour
                 val offer = practice(request(PracticeChoice(concept = index, count = 0)))
                 ConceptSheet(info().paginated, it, offer.available.toInt())
             } }
+    }
+
+    /** Read again each time: what was shown stays until the new state is ready. */
+    fun loadProgress() {
+        viewModelScope.launch {
+            _progress.value = try {
+                Load.Ready(ProgressOverview(repository.progress(courseId), repository.days(courseId)))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: CoreException) {
+                Load.Failed
+            }
+        }
     }
 
     fun loadReader(): Unit = start(_reader) { course ->

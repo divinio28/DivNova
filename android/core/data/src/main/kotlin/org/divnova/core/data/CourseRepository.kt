@@ -6,6 +6,7 @@ import android.provider.OpenableColumns
 import androidx.room.Room
 import java.io.File
 import java.io.IOException
+import java.util.TimeZone
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -16,9 +17,15 @@ import kotlinx.coroutines.withContext
 import org.divnova.core.engine.CourseEngine
 import org.divnova.core.engine.Verdict
 import org.divnova.core.engine.cleanTitle
+import org.divnova.core.engine.ffi.AttemptRecord
 import org.divnova.core.engine.ffi.CoreException
 import org.divnova.core.engine.ffi.Course
+import org.divnova.core.engine.ffi.CourseProgress
 import org.divnova.core.engine.ffi.ExerciseItem
+import org.divnova.core.engine.ffi.ExerciseKind
+import org.divnova.core.engine.ffi.SessionMode
+import org.divnova.core.engine.ffi.SessionStep
+import org.divnova.core.engine.kind
 import org.divnova.core.engine.titleFromFileName
 
 /** What past answers say about a learner, for one course. */
@@ -28,16 +35,45 @@ data class History(val weakNotions: List<String> = emptyList(), val seen: List<S
 internal fun historyOf(answers: List<AnswerEntity>): History {
     val last = LinkedHashMap<String, Boolean>()
     for (answer in answers) {
-        answer.notions.lines().filter { it.isNotEmpty() }.forEach { last[it] = answer.correct }
+        val missed = answer.missedNotions
+        answer.notions.names().forEach { last[it] = it !in missed }
     }
     return History(last.filterValues { !it }.keys.toList(), answers.map { it.exerciseId }.distinct())
 }
+
+private fun String.names(): List<String> = lines().filter { it.isNotEmpty() }
+
+/** An older wrong answer does not say which notion was missed: all of them are to see again. */
+private val AnswerEntity.missedNotions: List<String>
+    get() = missed?.names() ?: if (correct) emptyList() else notions.names()
+
+internal fun AnswerEntity.toAttempt() = AttemptRecord(
+    exercise = exerciseId,
+    notions = notions.names(),
+    missed = missedNotions,
+    kind = ExerciseKind.entries.firstOrNull { it.name == kind },
+    difficulty = (difficulty ?: 1).toUByte(),
+    diagnostic = diagnostic ?: false,
+    at = answeredAt,
+)
+
+/** Answers of one day. */
+data class StudyDay(val at: Long, val right: Int, val total: Int, val diagnostic: Boolean)
+
+/** Most recent day first. A diagnostic is kept apart: it measures, it is not practice. */
+internal fun daysOf(answers: List<AnswerEntity>, zone: TimeZone = TimeZone.getDefault()): List<StudyDay> =
+    answers.groupBy { (it.answeredAt + zone.getOffset(it.answeredAt)).floorDiv(DAY) to (it.diagnostic == true) }
+        .map { (key, group) -> StudyDay(group.maxOf { it.answeredAt }, group.count { it.correct }, group.size, key.second) }
+        .sortedByDescending { it.at }
+
+private const val DAY = 86_400_000L
 
 /** Courses stored on this phone. Nothing here uses the network. */
 class CourseRepository(
     private val context: Context,
     private val dao: CourseDao,
     private val answers: AnswerDao,
+    private val skillDao: SkillDao,
     val engine: CourseEngine,
 ) {
     private val folder = File(context.filesDir, "courses")
@@ -45,6 +81,9 @@ class CourseRepository(
     private var opened: Pair<String, Course>? = null
 
     val courses: Flow<List<CourseEntity>> = dao.observeAll()
+
+    /** Last known state of every notion of every course already worked on. */
+    val skills: Flow<List<SkillEntity>> = skillDao.observeAll()
 
     suspend fun find(id: String): CourseEntity? = dao.find(id)
 
@@ -108,7 +147,7 @@ class CourseRepository(
         cleanTitle(title)?.let { dao.rename(id, it) }
     }
 
-    suspend fun recordAnswer(courseId: String, exercise: ExerciseItem, verdict: Verdict) {
+    suspend fun recordAnswer(courseId: String, exercise: ExerciseItem, verdict: Verdict, diagnostic: Boolean = false) {
         answers.insert(
             AnswerEntity(
                 courseId = courseId,
@@ -116,15 +155,45 @@ class CourseRepository(
                 notions = exercise.notions.joinToString("\n"),
                 correct = verdict.correct,
                 answeredAt = System.currentTimeMillis(),
+                missed = verdict.missed.joinToString("\n"),
+                kind = exercise.kind.name,
+                difficulty = exercise.difficulty.toInt(),
+                diagnostic = diagnostic,
             ),
         )
     }
+
+    private suspend fun attempts(courseId: String) = answers.of(courseId).map { it.toAttempt() }
+
+    /** Where the learner stands in a course, worked out from every answer. */
+    suspend fun progress(courseId: String): CourseProgress {
+        val course = open(courseId)
+        val attempts = attempts(courseId)
+        val progress = engine.read(course) { progress(attempts, System.currentTimeMillis()) }
+        skillDao.replace(
+            courseId,
+            progress.notions.mapIndexed { i, n -> SkillEntity(courseId, i, n.notion, n.level.ordinal, n.weak, n.nextReview) },
+        )
+        return progress
+    }
+
+    /** Next exercise of a session, or null when it is over. */
+    suspend fun nextStep(courseId: String, mode: SessionMode, chapter: Int?, answered: Int, seed: Long): SessionStep? {
+        val course = open(courseId)
+        val attempts = attempts(courseId)
+        return engine.read(course) {
+            nextStep(mode, chapter?.toUInt(), attempts, answered.toUInt(), System.currentTimeMillis(), seed.toULong())
+        }
+    }
+
+    suspend fun days(courseId: String): List<StudyDay> = daysOf(answers.of(courseId))
 
     suspend fun history(courseId: String): History = historyOf(answers.of(courseId))
 
     suspend fun delete(id: String) {
         dao.delete(id)
         answers.deleteOf(id)
+        skillDao.deleteOf(id)
         lock.withLock { if (opened?.first == id) opened = null }
         withContext(Dispatchers.IO) { file(id).delete() }
     }
@@ -165,7 +234,7 @@ class CourseRepository(
             val database = Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db")
                 .addMigrations(*MIGRATIONS)
                 .build()
-            return CourseRepository(context, database.courses(), database.answers(), engine)
+            return CourseRepository(context, database.courses(), database.answers(), database.skills(), engine)
         }
 
         private const val MAX_BYTES = 64L * 1024 * 1024

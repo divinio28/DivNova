@@ -55,6 +55,7 @@ fun LibraryScreen(
     onOpenCourse: (String) -> Unit,
     onResume: (courseId: String, chapter: Int) -> Unit,
     onOpenDiagrams: () -> Unit,
+    onOpenProgress: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val courses by viewModel.courses.collectAsStateWithLifecycle()
@@ -116,6 +117,11 @@ fun LibraryScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.medium),
             ) {
+                item(key = "progress") {
+                    Button(onClick = onOpenProgress, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.progress_title))
+                    }
+                }
                 item(key = "diagrams") {
                     OutlinedButton(onClick = onOpenDiagrams, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.diagram_open))
