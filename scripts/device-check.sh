@@ -31,15 +31,17 @@ set -e
 adb install -r app/build/outputs/apk/debug/app-universal-debug.apk
 adb install -r "$(ls app/build/outputs/apk/androidTest/debug/*.apk | head -1)"
 runner=org.divnova.app.test/androidx.test.runner.AndroidJUnitRunner
-for language in fr en; do
-  for half in before after; do
-    result="$(adb shell am instrument -w -e restart $language -e class "org.divnova.app.RestartTest#$half" $runner)"
-    echo "$result"
-    echo "$result" | grep -q '^OK (1 test)' || { echo "error: restart, $language, $half" >&2; exit 1; }
-    adb shell am force-stop org.divnova.app
+for journey in RestartTest FormulaRestartTest; do
+  for language in fr en; do
+    for half in before after; do
+      result="$(adb shell am instrument -w -e restart $language -e class "org.divnova.app.$journey#$half" $runner)"
+      echo "$result"
+      echo "$result" | grep -q '^OK (1 test)' || { echo "error: $journey, $language, $half" >&2; exit 1; }
+      adb shell am force-stop org.divnova.app
+    done
   done
 done
-echo "Kept after a restart, in French and in English"
+echo "Answers and printed formulas kept after a restart, in French and in English"
 adb uninstall org.divnova.app.test
 adb shell pm clear org.divnova.app
 

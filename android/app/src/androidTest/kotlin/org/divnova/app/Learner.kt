@@ -4,10 +4,14 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -115,6 +119,34 @@ class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<M
         reveal(check)
         tap(check)
         waitFor(hasText(text(R.string.exercise_proof)))
+    }
+
+    /** Goes through the lesson of a chapter until a formula that may be misread, shown as printed. */
+    fun findPrintedFormula(chapter: String) {
+        tap(hasText(chapter))
+        waitFor(hasText(text(R.string.lesson_overview)))
+        val note = hasText(text(R.string.formula_to_check))
+        fun found(): Boolean {
+            runCatching { compose.onNode(hasScrollToNodeAction()).performScrollToNode(note) }
+            return shown(note)
+        }
+        var steps = 0
+        while (!found()) {
+            check(++steps < 12) { "the formula is nowhere in the lesson" }
+            tap(hasText(text(R.string.lesson_next)))
+            compose.waitForIdle()
+        }
+        waitFor(hasTestTag("original"))
+        runCatching { compose.onAllNodes(hasTestTag("original")).onFirst().performScrollTo() }
+        // The picture really holds something printed: dark signs on a white page.
+        val pixels = compose.onAllNodes(hasTestTag("original")).onFirst().captureToImage().toPixelMap()
+        var dark = 0
+        var white = 0
+        for (x in 0 until pixels.width) for (y in 0 until pixels.height) {
+            val light = pixels[x, y].luminance()
+            if (light < 0.2f) dark++ else if (light > 0.9f) white++
+        }
+        check(dark > 50 && white > dark) { "no formula in the picture: $dark dark, $white white of ${pixels.width}x${pixels.height}" }
     }
 
     fun emptyLibrary() = runBlocking { courses.courses.first().forEach { courses.delete(it.id) } }
