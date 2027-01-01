@@ -41,7 +41,7 @@ Un chapitre, un cours ou une matière a le niveau atteint par au moins six notio
 - Les seuils et les délais sont des **choix de DivNova**, inspirés des travaux publiés sur la répétition espacée. Ils n'ont pas été réglés ni validés avec de vrais élèves.
 - Une bonne réponse prouve que la notion est connue dans ce cours, pas une compétence générale dans la matière.
 - La progression par matière dépend de la matière du cours, que vous pouvez corriger. Un cours non identifié a sa propre carte.
-- Les exercices sur les diagrammes UML ne comptent pas encore. Le [calcul](CALCULATION.md) et la [chronologie](CHRONOLOGY.md) suivent les mêmes règles, avec leurs propres niveaux, à part des notions du cours.
+- Les [diagrammes UML](ARCHITECTURE.md), le [calcul](CALCULATION.md) et la [chronologie](CHRONOLOGY.md) suivent les mêmes règles, avec leurs propres niveaux, à part des notions du cours.
 
 Essayer avec un élève simulé (14 séances, une erreur toutes les 4 réponses) :
 
@@ -86,6 +86,6 @@ A chapter, course or subject has the level reached by at least six notions in te
 - Thresholds and delays are **choices made by DivNova**, inspired by published work on spaced repetition. They have not been tuned or validated with real learners.
 - A right answer shows that the notion is known in this course, not a general skill in the subject.
 - Progress by subject depends on the subject of the course, which you can correct. An unidentified course has its own card.
-- UML diagram exercises do not count yet. [Calculation](CALCULATION.md#english) and the [timeline](CHRONOLOGY.md#english) follow the same rules with their own levels, apart from the notions of the course.
+- UML diagrams, [calculation](CALCULATION.md#english) and the [timeline](CHRONOLOGY.md#english) follow the same rules with their own levels, apart from the notions of the course.
 
 The command above also works with an English course.

@@ -15,13 +15,16 @@
 | `text-engine` | Normalisation, découpage en mots et phrases, TF-IDF, cosinus, TextRank |
 | `divcore` | Modèle de document, provenance, connaissances, matière du cours, recherche, point d'extension des modèles |
 | `document-parser` | Fichier → document : caractères positionnés, lignes, colonnes, blocs |
+| `activity` | Contrat commun de tout exercice : compétences, difficulté, façon de répondre, preuve ; ce qu'une réponse laisse en mémoire |
 | `exercise-engine` | Exercices tirés du document et vérificateur indépendant |
 | `lesson-engine` | Leçons progressives |
 | `progress-engine` | Niveaux, révisions et choix de l'exercice suivant, à partir des seules réponses ([règles](PROGRESSION.md)) |
 | `math-engine` | Exercices de calcul exacts, solution, correction, second calcul ([règles](CALCULATION.md)) |
 | `chronology-engine` | Dates, événements, frise et exercices d'ordre ([règles](CHRONOLOGY.md)) |
 | `diagram-engine` | Diagrammes UML : structure, contrôle, dessin, correction. Exercices bilingues et explications |
-| `android-bridge` | Conversion de types pour Kotlin ; choisit encore l'exemple résolu et la séance de calcul, à déplacer |
+| `worksheet-engine` | Exercices et corrigés déjà écrits dans un document : retrouvés et associés, jamais réécrits ([règles](WORKSHEETS.md)) |
+| `android-bridge` | Conversion de types pour Kotlin ; choisit encore l'exemple résolu du calcul, à déplacer |
+| `validation` | Outil de contrôle, jamais livré : interroge le moteur et joue des élèves simulés ([méthode](VALIDATION.md)) |
 
 ## Règles qui ne se négocient pas
 
@@ -59,6 +62,14 @@ L'énoncé est écrit à partir de la même structure que la correction : ils ne
 ## Progression
 
 Room conserve chaque réponse : c'est la seule source. Une réponse renvoie au numéro d'une notion, jamais à son seul nom ([données de l'élève](LEARNER_DATA.md)). `progress-engine` en déduit les niveaux et l'exercice suivant ; mêmes réponses et même moment donnent toujours la même suite. La table `skills` n'est qu'une copie calculée, pour afficher les matières sans rouvrir chaque cours. La table `training` garde les réponses au calcul (sans cours) et à la chronologie (par cours) ; `next_topic` y applique les mêmes règles à une liste de compétences.
+
+## Le contrat « Activité »
+
+Une question de cours, un calcul, une frise et un diagramme n'ont rien de commun à l'écran. Chacun répond pourtant aux mêmes cinq questions (`activity::Activity`) : son nom stable, les compétences qu'il travaille, sa difficulté de 1 à 4, la façon de répondre, et ce qui prouve la réponse attendue. `defects` liste ce qui manque ; chaque moteur est testé avec.
+
+- **Une réponse** devient une trace par une seule fonction, `remember`. Kotlin la range sans rien décider. Une erreur peut nommer une faiblesse que l'exercice ne visait pas.
+- **Une seule règle de choix**, `progress_engine::choose` : erreurs, puis ce qui va être oublié, puis une nouveauté dont les bases sont connues, puis plus difficile. Un cours et un catalogue de compétences ne diffèrent que par `Supply`. La chronologie compose ses exercices à partir de plusieurs événements : elle partage l'ordre d'urgence et le pas de difficulté, pas tout le choix.
+- **Ajouter une discipline** : implémenter `Activity`, décrire ses compétences, leurs bases et leur difficulté la plus haute, puis passer les tests du contrat.
 
 ## Calcul et chronologie
 

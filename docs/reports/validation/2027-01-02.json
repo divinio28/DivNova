@@ -1,0 +1,1745 @@
+{
+ "commit": "c045ada",
+ "date": "2027-01-02",
+ "total": 217,
+ "passed": [
+  "anglais_fr/memory",
+  "anglais_fr/notion/present perfect",
+  "anglais_fr/question/2",
+  "anglais_fr/question/5",
+  "anglais_fr/speed",
+  "anglais_fr/subject",
+  "biology_en/memory",
+  "biology_en/notion/cell",
+  "biology_en/notion/diffusion",
+  "biology_en/notion/respiration",
+  "biology_en/question/1",
+  "biology_en/question/4",
+  "biology_en/speed",
+  "biology_en/subject",
+  "cepe_fr/memory",
+  "cepe_fr/question/4",
+  "cepe_fr/question/5",
+  "cepe_fr/speed",
+  "databases_univ_en/memory",
+  "databases_univ_en/notion/foreign key",
+  "databases_univ_en/notion/index",
+  "databases_univ_en/notion/normalization",
+  "databases_univ_en/notion/primary key",
+  "databases_univ_en/notion/relation",
+  "databases_univ_en/notion/transaction",
+  "databases_univ_en/question/1",
+  "databases_univ_en/question/6",
+  "databases_univ_en/speed",
+  "databases_univ_en/subject",
+  "databases_university/corrections",
+  "databases_university/difficulty",
+  "databases_university/explained",
+  "databases_university/progress",
+  "economics_en/memory",
+  "economics_en/notion/demand",
+  "economics_en/notion/inflation",
+  "economics_en/notion/shortage",
+  "economics_en/notion/supply",
+  "economics_en/question/1",
+  "economics_en/question/4",
+  "economics_en/speed",
+  "economics_en/subject",
+  "exercises_physics_en/memory",
+  "exercises_physics_en/question/3",
+  "exercises_physics_en/speed",
+  "exercises_physics_en/subject",
+  "fractions_primaire_fr/memory",
+  "fractions_primaire_fr/notion/dénominateur",
+  "fractions_primaire_fr/notion/fraction",
+  "fractions_primaire_fr/notion/numérateur",
+  "fractions_primaire_fr/question/1",
+  "fractions_primaire_fr/question/2",
+  "fractions_primaire_fr/question/4",
+  "fractions_primaire_fr/speed",
+  "fractions_primaire_fr/subject",
+  "geography_fr/memory",
+  "geography_fr/notion/affluent",
+  "geography_fr/notion/fleuve",
+  "geography_fr/notion/plaine",
+  "geography_fr/question/1",
+  "geography_fr/question/6",
+  "geography_fr/speed",
+  "geography_fr/subject",
+  "large_fr/memory",
+  "large_fr/question/1",
+  "large_fr/question/2",
+  "large_fr/question/3",
+  "large_fr/speed",
+  "network_pro_en/memory",
+  "network_pro_en/notion/DHCP",
+  "network_pro_en/notion/DNS",
+  "network_pro_en/notion/IP address",
+  "network_pro_en/notion/default gateway",
+  "network_pro_en/notion/subnet mask",
+  "network_pro_en/question/1",
+  "network_pro_en/question/6",
+  "network_pro_en/speed",
+  "network_pro_en/subject",
+  "network_professional/corrections",
+  "network_professional/explained",
+  "network_professional/progress",
+  "physics_secondary/corrections",
+  "physics_secondary/difficulty",
+  "physics_secondary/explained",
+  "physics_secondary/progress",
+  "physics_secondary/variety",
+  "physique_lycee_fr/memory",
+  "physique_lycee_fr/notion/force",
+  "physique_lycee_fr/notion/inertie",
+  "physique_lycee_fr/notion/masse",
+  "physique_lycee_fr/notion/poids",
+  "physique_lycee_fr/notion/référentiel",
+  "physique_lycee_fr/notion/trajectoire",
+  "physique_lycee_fr/notion/vitesse moyenne",
+  "physique_lycee_fr/question/1",
+  "physique_lycee_fr/question/6",
+  "physique_lycee_fr/speed",
+  "physique_lycee_fr/subject",
+  "primary_fractions/corrections",
+  "primary_fractions/difficulty",
+  "primary_fractions/discipline",
+  "primary_fractions/explained",
+  "primary_fractions/fit",
+  "primary_fractions/own_words",
+  "primary_fractions/progress",
+  "primary_fractions/variety",
+  "scan_fr/memory",
+  "scan_fr/speed",
+  "uml_fr/memory",
+  "uml_fr/notion/classe",
+  "uml_fr/notion/composition",
+  "uml_fr/notion/diagramme de classes",
+  "uml_fr/question/1",
+  "uml_fr/question/4",
+  "uml_fr/speed",
+  "uml_university/corrections",
+  "uml_university/difficulty",
+  "uml_university/discipline",
+  "uml_university/explained",
+  "uml_university/own_words",
+  "uml_university/progress",
+  "uml_university/variety"
+ ],
+ "checks": [
+  {
+   "id": "fractions_primaire_fr/speed",
+   "ability": "speed",
+   "language": "fr",
+   "ok": true,
+   "detail": "8 ms"
+  },
+  {
+   "id": "fractions_primaire_fr/memory",
+   "ability": "memory",
+   "language": "fr",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "fractions_primaire_fr/subject",
+   "ability": "subject",
+   "language": "fr",
+   "ok": true,
+   "detail": "mathematics"
+  },
+  {
+   "id": "fractions_primaire_fr/notion/fraction",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "fraction, dénominateur, numérateur"
+  },
+  {
+   "id": "fractions_primaire_fr/notion/dénominateur",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "fraction, dénominateur, numérateur"
+  },
+  {
+   "id": "fractions_primaire_fr/notion/numérateur",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "fraction, dénominateur, numérateur"
+  },
+  {
+   "id": "fractions_primaire_fr/exercise/1",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "fractions_primaire_fr/exercise/2",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "fractions_primaire_fr/solution/1",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "fractions_primaire_fr/solution/2",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "fractions_primaire_fr/question/1",
+   "ability": "text",
+   "language": "fr",
+   "ok": true,
+   "detail": "Qu'est-ce que le numérateur ? → Le numérateur est le nombre écrit au-dessus de la barre : il dit combien de parts on prend."
+  },
+  {
+   "id": "fractions_primaire_fr/question/2",
+   "ability": "text",
+   "language": "fr",
+   "ok": true,
+   "detail": "Comment comparer deux fractions de même dénominateur ? → Quand deux fractions ont le même dénominateur, la plus grande est celle qui a le plus grand numérateur."
+  },
+  {
+   "id": "fractions_primaire_fr/question/3",
+   "ability": "meaning",
+   "language": "fr",
+   "ok": false,
+   "detail": "Comment s'appelle le chiffre du bas ? → aucun passage"
+  },
+  {
+   "id": "fractions_primaire_fr/question/4",
+   "ability": "absent",
+   "language": "fr",
+   "ok": true,
+   "detail": "Comment calcule-t-on l'aire d'un triangle ? → None"
+  },
+  {
+   "id": "cepe_fr/speed",
+   "ability": "speed",
+   "language": "fr",
+   "ok": true,
+   "detail": "8 ms"
+  },
+  {
+   "id": "cepe_fr/memory",
+   "ability": "memory",
+   "language": "fr",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "cepe_fr/exercise/1",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/exercise/2",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/exercise/3",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/exercise/4",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/exercise/5",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/exercise/6",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/exercise/7",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/exercise/8",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/solution/1",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/solution/2",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/solution/3",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/solution/4",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/solution/5",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/solution/6",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/solution/7",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/solution/8",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "cepe_fr/question/1",
+   "ability": "text",
+   "language": "fr",
+   "ok": false,
+   "detail": "À quelle heure Soa quitte-t-elle la maison ? → Réponse 2 : Soa quittera la maison."
+  },
+  {
+   "id": "cepe_fr/question/2",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quel est le bénéfice du marchand ? → Question 6 : Calcule le bénéfice."
+  },
+  {
+   "id": "cepe_fr/question/3",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quelle est la nature du mot rouge ? → Donne la nature du mot « rouge » dans le texte."
+  },
+  {
+   "id": "cepe_fr/question/4",
+   "ability": "meaning",
+   "language": "fr",
+   "ok": true,
+   "detail": "Qu'est-ce qui empêche l'enfant de passer à pied ? → Réponse 1 : Parce que la rivière a monté à cause de la pluie : Soa ne peut plus traverser à pied."
+  },
+  {
+   "id": "cepe_fr/question/5",
+   "ability": "absent",
+   "language": "fr",
+   "ok": true,
+   "detail": "Quel âge a Soa ? → Partial"
+  },
+  {
+   "id": "physique_lycee_fr/speed",
+   "ability": "speed",
+   "language": "fr",
+   "ok": true,
+   "detail": "8 ms"
+  },
+  {
+   "id": "physique_lycee_fr/memory",
+   "ability": "memory",
+   "language": "fr",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "physique_lycee_fr/subject",
+   "ability": "subject",
+   "language": "fr",
+   "ok": true,
+   "detail": "physics-chemistry"
+  },
+  {
+   "id": "physique_lycee_fr/notion/référentiel",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "référentiel, trajectoire, vitesse moyenne, force, poids, masse, inertie, énoncé"
+  },
+  {
+   "id": "physique_lycee_fr/notion/trajectoire",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "référentiel, trajectoire, vitesse moyenne, force, poids, masse, inertie, énoncé"
+  },
+  {
+   "id": "physique_lycee_fr/notion/vitesse moyenne",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "référentiel, trajectoire, vitesse moyenne, force, poids, masse, inertie, énoncé"
+  },
+  {
+   "id": "physique_lycee_fr/notion/force",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "référentiel, trajectoire, vitesse moyenne, force, poids, masse, inertie, énoncé"
+  },
+  {
+   "id": "physique_lycee_fr/notion/poids",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "référentiel, trajectoire, vitesse moyenne, force, poids, masse, inertie, énoncé"
+  },
+  {
+   "id": "physique_lycee_fr/notion/masse",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "référentiel, trajectoire, vitesse moyenne, force, poids, masse, inertie, énoncé"
+  },
+  {
+   "id": "physique_lycee_fr/notion/inertie",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "référentiel, trajectoire, vitesse moyenne, force, poids, masse, inertie, énoncé"
+  },
+  {
+   "id": "physique_lycee_fr/exercise/1",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "physique_lycee_fr/solution/1",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "physique_lycee_fr/question/1",
+   "ability": "text",
+   "language": "fr",
+   "ok": true,
+   "detail": "Qu'est-ce qu'un référentiel ? → Un référentiel est un objet par rapport auquel on décrit un mouvement."
+  },
+  {
+   "id": "physique_lycee_fr/question/2",
+   "ability": "formulas",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quelle est la formule du poids ? → Le poids est la force exercée par la Terre sur un objet situé à proximité."
+  },
+  {
+   "id": "physique_lycee_fr/question/3",
+   "ability": "tables",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quel est le poids de la sonde sur Mars ? → Le tableau 1 donne le poids d'une même sonde de 10 kg sur plusieurs astres."
+  },
+  {
+   "id": "physique_lycee_fr/question/4",
+   "ability": "charts",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quelle est la vitesse du cycliste à 4 secondes ? → La figure 1 montre la vitesse d'un cycliste pendant huit secondes."
+  },
+  {
+   "id": "physique_lycee_fr/question/5",
+   "ability": "meaning",
+   "language": "fr",
+   "ok": false,
+   "detail": "Pourquoi tombe-t-on en avant quand un bus s'arrête brusquement ? → aucun passage"
+  },
+  {
+   "id": "physique_lycee_fr/question/6",
+   "ability": "absent",
+   "language": "fr",
+   "ok": true,
+   "detail": "Quelle est la vitesse de la lumière ? → Partial"
+  },
+  {
+   "id": "databases_univ_en/speed",
+   "ability": "speed",
+   "language": "en",
+   "ok": true,
+   "detail": "6 ms"
+  },
+  {
+   "id": "databases_univ_en/memory",
+   "ability": "memory",
+   "language": "en",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "databases_univ_en/subject",
+   "ability": "subject",
+   "language": "en",
+   "ok": true,
+   "detail": "computing"
+  },
+  {
+   "id": "databases_univ_en/notion/relation",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "relation, primary key, foreign key, transaction, index, normalization"
+  },
+  {
+   "id": "databases_univ_en/notion/primary key",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "relation, primary key, foreign key, transaction, index, normalization"
+  },
+  {
+   "id": "databases_univ_en/notion/foreign key",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "relation, primary key, foreign key, transaction, index, normalization"
+  },
+  {
+   "id": "databases_univ_en/notion/transaction",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "relation, primary key, foreign key, transaction, index, normalization"
+  },
+  {
+   "id": "databases_univ_en/notion/index",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "relation, primary key, foreign key, transaction, index, normalization"
+  },
+  {
+   "id": "databases_univ_en/notion/normalization",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "relation, primary key, foreign key, transaction, index, normalization"
+  },
+  {
+   "id": "databases_univ_en/exercise/1",
+   "ability": "exercises",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "databases_univ_en/solution/1",
+   "ability": "solutions",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "databases_univ_en/question/1",
+   "ability": "text",
+   "language": "en",
+   "ok": true,
+   "detail": "What is a foreign key? → A foreign key is a column whose values refer to the primary key of another table."
+  },
+  {
+   "id": "databases_univ_en/question/2",
+   "ability": "tables",
+   "language": "en",
+   "ok": false,
+   "detail": "Which country does Tomas Reyes come from? → aucun passage"
+  },
+  {
+   "id": "databases_univ_en/question/3",
+   "ability": "tables",
+   "language": "en",
+   "ok": false,
+   "detail": "Who wrote Rivers of Ink? → aucun passage"
+  },
+  {
+   "id": "databases_univ_en/question/4",
+   "ability": "meaning",
+   "language": "en",
+   "ok": false,
+   "detail": "What guarantees that a payment is never half done? → aucun passage"
+  },
+  {
+   "id": "databases_univ_en/question/5",
+   "ability": "solutions",
+   "language": "en",
+   "ok": false,
+   "detail": "Write a query that counts the books of each author. → Write a query that counts the books of each author."
+  },
+  {
+   "id": "databases_univ_en/question/6",
+   "ability": "absent",
+   "language": "en",
+   "ok": true,
+   "detail": "What is a graph database? → None"
+  },
+  {
+   "id": "uml_fr/speed",
+   "ability": "speed",
+   "language": "fr",
+   "ok": true,
+   "detail": "4 ms"
+  },
+  {
+   "id": "uml_fr/memory",
+   "ability": "memory",
+   "language": "fr",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "uml_fr/subject",
+   "ability": "subject",
+   "language": "fr",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "id": "uml_fr/notion/diagramme de classes",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "diagramme de classes, classe, composition"
+  },
+  {
+   "id": "uml_fr/notion/classe",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "diagramme de classes, classe, composition"
+  },
+  {
+   "id": "uml_fr/notion/composition",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "diagramme de classes, classe, composition"
+  },
+  {
+   "id": "uml_fr/question/1",
+   "ability": "text",
+   "language": "fr",
+   "ok": true,
+   "detail": "Qu'est-ce qu'une composition ? → Une composition est un lien entre un tout et une partie qui ne peut pas exister sans lui."
+  },
+  {
+   "id": "uml_fr/question/2",
+   "ability": "diagrams",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quel lien relie Commande et LigneCommande ? → Client Commande"
+  },
+  {
+   "id": "uml_fr/question/3",
+   "ability": "diagrams",
+   "language": "fr",
+   "ok": false,
+   "detail": "De quelle classe hérite ClientPro ? → ClientPro LigneCommande"
+  },
+  {
+   "id": "uml_fr/question/4",
+   "ability": "absent",
+   "language": "fr",
+   "ok": true,
+   "detail": "Qu'est-ce qu'un diagramme de séquence ? → Partial"
+  },
+  {
+   "id": "network_pro_en/speed",
+   "ability": "speed",
+   "language": "en",
+   "ok": true,
+   "detail": "5 ms"
+  },
+  {
+   "id": "network_pro_en/memory",
+   "ability": "memory",
+   "language": "en",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "network_pro_en/subject",
+   "ability": "subject",
+   "language": "en",
+   "ok": true,
+   "detail": "computing"
+  },
+  {
+   "id": "network_pro_en/notion/IP address",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "ip address, subnet mask, default gateway, dhcp, dns"
+  },
+  {
+   "id": "network_pro_en/notion/subnet mask",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "ip address, subnet mask, default gateway, dhcp, dns"
+  },
+  {
+   "id": "network_pro_en/notion/default gateway",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "ip address, subnet mask, default gateway, dhcp, dns"
+  },
+  {
+   "id": "network_pro_en/notion/DHCP",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "ip address, subnet mask, default gateway, dhcp, dns"
+  },
+  {
+   "id": "network_pro_en/notion/DNS",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "ip address, subnet mask, default gateway, dhcp, dns"
+  },
+  {
+   "id": "network_pro_en/question/1",
+   "ability": "text",
+   "language": "en",
+   "ok": true,
+   "detail": "What is DHCP? → DHCP is a protocol that hands out addresses automatically to the machines that join the network."
+  },
+  {
+   "id": "network_pro_en/question/2",
+   "ability": "tables",
+   "language": "en",
+   "ok": false,
+   "detail": "Which port does HTTPS use? → Each service listens on a port."
+  },
+  {
+   "id": "network_pro_en/question/3",
+   "ability": "tables",
+   "language": "en",
+   "ok": false,
+   "detail": "Who can use SSH? → aucun passage"
+  },
+  {
+   "id": "network_pro_en/question/4",
+   "ability": "diagrams",
+   "language": "en",
+   "ok": false,
+   "detail": "What is the laptop connected to? → Laptop"
+  },
+  {
+   "id": "network_pro_en/question/5",
+   "ability": "meaning",
+   "language": "en",
+   "ok": false,
+   "detail": "Websites open by number but not by their usual address: what is broken? → An IP address is a number that identifies a machine on a network."
+  },
+  {
+   "id": "network_pro_en/question/6",
+   "ability": "absent",
+   "language": "en",
+   "ok": true,
+   "detail": "How do I configure a VPN? → None"
+  },
+  {
+   "id": "anglais_fr/speed",
+   "ability": "speed",
+   "language": "fr",
+   "ok": true,
+   "detail": "4 ms"
+  },
+  {
+   "id": "anglais_fr/memory",
+   "ability": "memory",
+   "language": "fr",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "anglais_fr/subject",
+   "ability": "subject",
+   "language": "fr",
+   "ok": true,
+   "detail": "language"
+  },
+  {
+   "id": "anglais_fr/notion/present perfect",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "present perfect"
+  },
+  {
+   "id": "anglais_fr/exercise/1",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "anglais_fr/exercise/2",
+   "ability": "exercises",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "anglais_fr/solution/1",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "anglais_fr/solution/2",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "anglais_fr/question/1",
+   "ability": "text",
+   "language": "fr",
+   "ok": false,
+   "detail": "Comment forme-t-on le present perfect ? → Le present perfect est un temps qui relie un événement passé à la situation présente."
+  },
+  {
+   "id": "anglais_fr/question/2",
+   "ability": "text",
+   "language": "fr",
+   "ok": true,
+   "detail": "Quand emploie-t-on since ? → Since introduit un point de départ : « She has lived here since 2015 »."
+  },
+  {
+   "id": "anglais_fr/question/3",
+   "ability": "solutions",
+   "language": "fr",
+   "ok": false,
+   "detail": "Comment traduire « Il a perdu ses clés » ? → Traduis en anglais : « Il a perdu ses clés » (on les cherche encore)."
+  },
+  {
+   "id": "anglais_fr/question/4",
+   "ability": "meaning",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quel mot utiliser devant une période comme trois jours ? → aucun passage"
+  },
+  {
+   "id": "anglais_fr/question/5",
+   "ability": "absent",
+   "language": "fr",
+   "ok": true,
+   "detail": "Comment forme-t-on le futur en anglais ? → Partial"
+  },
+  {
+   "id": "biology_en/speed",
+   "ability": "speed",
+   "language": "en",
+   "ok": true,
+   "detail": "4 ms"
+  },
+  {
+   "id": "biology_en/memory",
+   "ability": "memory",
+   "language": "en",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "biology_en/subject",
+   "ability": "subject",
+   "language": "en",
+   "ok": true,
+   "detail": "biology"
+  },
+  {
+   "id": "biology_en/notion/cell",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "cell, respiration, diffusion"
+  },
+  {
+   "id": "biology_en/notion/respiration",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "cell, respiration, diffusion"
+  },
+  {
+   "id": "biology_en/notion/diffusion",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "cell, respiration, diffusion"
+  },
+  {
+   "id": "biology_en/question/1",
+   "ability": "text",
+   "language": "en",
+   "ok": true,
+   "detail": "What is diffusion? → Diffusion is the movement of particles from a place of high concentration to a place of low concentration."
+  },
+  {
+   "id": "biology_en/question/2",
+   "ability": "pictures",
+   "language": "en",
+   "ok": false,
+   "detail": "Which parts of the cell are named on the plate? → Plate 1 shows the parts of an animal cell seen with a microscope."
+  },
+  {
+   "id": "biology_en/question/3",
+   "ability": "meaning",
+   "language": "en",
+   "ok": false,
+   "detail": "Why does an athlete's leg need more mitochondria? → aucun passage"
+  },
+  {
+   "id": "biology_en/question/4",
+   "ability": "absent",
+   "language": "en",
+   "ok": true,
+   "detail": "What is mitosis? → None"
+  },
+  {
+   "id": "geography_fr/speed",
+   "ability": "speed",
+   "language": "fr",
+   "ok": true,
+   "detail": "4 ms"
+  },
+  {
+   "id": "geography_fr/memory",
+   "ability": "memory",
+   "language": "fr",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "geography_fr/subject",
+   "ability": "subject",
+   "language": "fr",
+   "ok": true,
+   "detail": "geography"
+  },
+  {
+   "id": "geography_fr/notion/fleuve",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "fleuve, affluent, plaine"
+  },
+  {
+   "id": "geography_fr/notion/affluent",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "fleuve, affluent, plaine"
+  },
+  {
+   "id": "geography_fr/notion/plaine",
+   "ability": "notions",
+   "language": "fr",
+   "ok": true,
+   "detail": "fleuve, affluent, plaine"
+  },
+  {
+   "id": "geography_fr/question/1",
+   "ability": "text",
+   "language": "fr",
+   "ok": true,
+   "detail": "Qu'est-ce qu'un affluent ? → Un affluent est un cours d'eau qui se jette dans un autre cours d'eau."
+  },
+  {
+   "id": "geography_fr/question/2",
+   "ability": "tables",
+   "language": "fr",
+   "ok": false,
+   "detail": "Combien d'habitants compte Cormé ? → Le Sarn Cormé"
+  },
+  {
+   "id": "geography_fr/question/3",
+   "ability": "maps",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quelles villes sont au nord du pays ? → La carte 1 montre les villes et le fleuve du pays."
+  },
+  {
+   "id": "geography_fr/question/4",
+   "ability": "maps",
+   "language": "fr",
+   "ok": false,
+   "detail": "Quelle est l'échelle de la carte ? → La carte 1 montre les villes et le fleuve du pays."
+  },
+  {
+   "id": "geography_fr/question/5",
+   "ability": "meaning",
+   "language": "fr",
+   "ok": false,
+   "detail": "Pourquoi l'agriculture réussit-elle au bord de l'eau ? → Un affluent est un cours d'eau qui se jette dans un autre cours d'eau."
+  },
+  {
+   "id": "geography_fr/question/6",
+   "ability": "absent",
+   "language": "fr",
+   "ok": true,
+   "detail": "Quel est le point culminant du pays ? → Partial"
+  },
+  {
+   "id": "economics_en/speed",
+   "ability": "speed",
+   "language": "en",
+   "ok": true,
+   "detail": "4 ms"
+  },
+  {
+   "id": "economics_en/memory",
+   "ability": "memory",
+   "language": "en",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "economics_en/subject",
+   "ability": "subject",
+   "language": "en",
+   "ok": true,
+   "detail": "economics"
+  },
+  {
+   "id": "economics_en/notion/demand",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "demand, supply, shortage, inflation"
+  },
+  {
+   "id": "economics_en/notion/supply",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "demand, supply, shortage, inflation"
+  },
+  {
+   "id": "economics_en/notion/shortage",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "demand, supply, shortage, inflation"
+  },
+  {
+   "id": "economics_en/notion/inflation",
+   "ability": "notions",
+   "language": "en",
+   "ok": true,
+   "detail": "demand, supply, shortage, inflation"
+  },
+  {
+   "id": "economics_en/question/1",
+   "ability": "text",
+   "language": "en",
+   "ok": true,
+   "detail": "What is a shortage? → A shortage is a situation in which demand exceeds supply."
+  },
+  {
+   "id": "economics_en/question/2",
+   "ability": "charts",
+   "language": "en",
+   "ok": false,
+   "detail": "What was the price of wheat in 2022? → Figure 1 shows the price of wheat over four years."
+  },
+  {
+   "id": "economics_en/question/3",
+   "ability": "meaning",
+   "language": "en",
+   "ok": false,
+   "detail": "Why is bread more expensive when crops fail? → aucun passage"
+  },
+  {
+   "id": "economics_en/question/4",
+   "ability": "absent",
+   "language": "en",
+   "ok": true,
+   "detail": "What is a monopoly? → None"
+  },
+  {
+   "id": "exercises_physics_en/speed",
+   "ability": "speed",
+   "language": "en",
+   "ok": true,
+   "detail": "4 ms"
+  },
+  {
+   "id": "exercises_physics_en/memory",
+   "ability": "memory",
+   "language": "en",
+   "ok": true,
+   "detail": "6 Mo"
+  },
+  {
+   "id": "exercises_physics_en/subject",
+   "ability": "subject",
+   "language": "en",
+   "ok": true,
+   "detail": "physics-chemistry"
+  },
+  {
+   "id": "exercises_physics_en/exercise/1",
+   "ability": "exercises",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "exercises_physics_en/exercise/2",
+   "ability": "exercises",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "exercises_physics_en/exercise/3",
+   "ability": "exercises",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "exercises_physics_en/exercise/4",
+   "ability": "exercises",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "exercises_physics_en/solution/1",
+   "ability": "solutions",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "exercises_physics_en/solution/2",
+   "ability": "solutions",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "exercises_physics_en/solution/3",
+   "ability": "solutions",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "exercises_physics_en/solution/4",
+   "ability": "solutions",
+   "language": "en",
+   "ok": false,
+   "detail": "0 trouvés"
+  },
+  {
+   "id": "exercises_physics_en/question/1",
+   "ability": "solutions",
+   "language": "en",
+   "ok": false,
+   "detail": "What is the resistance of the lamp? → Calculate its resistance."
+  },
+  {
+   "id": "exercises_physics_en/question/2",
+   "ability": "solutions",
+   "language": "en",
+   "ok": false,
+   "detail": "Which material is the best conductor? → Which material is the best conductor?"
+  },
+  {
+   "id": "exercises_physics_en/question/3",
+   "ability": "absent",
+   "language": "en",
+   "ok": true,
+   "detail": "What is the power of the lamp in candela? → Partial"
+  },
+  {
+   "id": "scan_fr/speed",
+   "ability": "speed",
+   "language": "fr",
+   "ok": true,
+   "detail": "0 ms"
+  },
+  {
+   "id": "scan_fr/memory",
+   "ability": "memory",
+   "language": "fr",
+   "ok": true,
+   "detail": "5 Mo"
+  },
+  {
+   "id": "scan_fr/subject",
+   "ability": "subject",
+   "language": "fr",
+   "ok": false,
+   "detail": "NoText"
+  },
+  {
+   "id": "scan_fr/notion/photosynthèse",
+   "ability": "notions",
+   "language": "fr",
+   "ok": false,
+   "detail": "NoText"
+  },
+  {
+   "id": "scan_fr/question/1",
+   "ability": "scans",
+   "language": "fr",
+   "ok": false,
+   "detail": "Où a lieu la photosynthèse ? → NoText"
+  },
+  {
+   "id": "large_fr/speed",
+   "ability": "speed",
+   "language": "fr",
+   "ok": true,
+   "detail": "1180 ms"
+  },
+  {
+   "id": "large_fr/memory",
+   "ability": "memory",
+   "language": "fr",
+   "ok": true,
+   "detail": "22 Mo"
+  },
+  {
+   "id": "large_fr/question/1",
+   "ability": "large",
+   "language": "fr",
+   "ok": true,
+   "detail": "En quelle année a été fondé Arven-Belmor ? → Le district de Arven-Belmor a été fondé en 1840."
+  },
+  {
+   "id": "large_fr/question/2",
+   "ability": "large",
+   "language": "fr",
+   "ok": true,
+   "detail": "Quel jour se tient le marché de Gorlan-Hestin ? → Le marché de Gorlan-Hestin se tient le mardi."
+  },
+  {
+   "id": "large_fr/question/3",
+   "ability": "large",
+   "language": "fr",
+   "ok": true,
+   "detail": "Combien de ponts entretiennent les habitants de Tolvec-Tolvec ? → Les habitants de Tolvec-Tolvec entretiennent 5 ponts et 4 moulins."
+  },
+  {
+   "id": "primary_fractions/explained",
+   "ability": "explained",
+   "language": "fr",
+   "ok": true,
+   "detail": "16 sur 16"
+  },
+  {
+   "id": "primary_fractions/own_words",
+   "ability": "own_words",
+   "language": "fr",
+   "ok": true,
+   "detail": "31 phrases sur 31 ne sont pas copiées du cours"
+  },
+  {
+   "id": "primary_fractions/discipline",
+   "ability": "discipline",
+   "language": "fr",
+   "ok": true,
+   "detail": "161 sur 161"
+  },
+  {
+   "id": "primary_fractions/corrections",
+   "ability": "corrections",
+   "language": "fr",
+   "ok": true,
+   "detail": "161 sur 161"
+  },
+  {
+   "id": "primary_fractions/difficulty",
+   "ability": "difficulty",
+   "language": "fr",
+   "ok": true,
+   "detail": "moyenne 1.0 pour un élève perdu, 3.8 pour un expert"
+  },
+  {
+   "id": "primary_fractions/progress",
+   "ability": "progress",
+   "language": "fr",
+   "ok": true,
+   "detail": "niveau moyen sur 5 : 0.2 au départ, 4.2 à la fin ; élève perdu 1.0, expert 4.2"
+  },
+  {
+   "id": "primary_fractions/variety",
+   "ability": "variety",
+   "language": "fr",
+   "ok": true,
+   "detail": "161 exercices, 161 différents"
+  },
+  {
+   "id": "primary_fractions/fit",
+   "ability": "fit",
+   "language": "fr",
+   "ok": true,
+   "detail": "phrase la plus longue 8 mots, plus grand nombre 35"
+  },
+  {
+   "id": "cepe/explained",
+   "ability": "explained",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 sur 0"
+  },
+  {
+   "id": "cepe/own_words",
+   "ability": "own_words",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 phrases sur 0 ne sont pas copiées du cours"
+  },
+  {
+   "id": "cepe/discipline",
+   "ability": "discipline",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 sur 0"
+  },
+  {
+   "id": "cepe/corrections",
+   "ability": "corrections",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 sur 0"
+  },
+  {
+   "id": "cepe/difficulty",
+   "ability": "difficulty",
+   "language": "fr",
+   "ok": false,
+   "detail": "moyenne 0.0 pour un élève perdu, 0.0 pour un expert"
+  },
+  {
+   "id": "cepe/progress",
+   "ability": "progress",
+   "language": "fr",
+   "ok": false,
+   "detail": "niveau moyen sur 5 : 0.0 au départ, 0.0 à la fin ; élève perdu 0.0, expert 0.0"
+  },
+  {
+   "id": "cepe/variety",
+   "ability": "variety",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 exercices, 0 différents"
+  },
+  {
+   "id": "cepe/fit",
+   "ability": "fit",
+   "language": "fr",
+   "ok": false,
+   "detail": "phrase la plus longue 0 mots, plus grand nombre 0"
+  },
+  {
+   "id": "physics_secondary/explained",
+   "ability": "explained",
+   "language": "fr",
+   "ok": true,
+   "detail": "2 sur 2"
+  },
+  {
+   "id": "physics_secondary/own_words",
+   "ability": "own_words",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 phrases sur 3 ne sont pas copiées du cours"
+  },
+  {
+   "id": "physics_secondary/discipline",
+   "ability": "discipline",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 sur 40"
+  },
+  {
+   "id": "physics_secondary/corrections",
+   "ability": "corrections",
+   "language": "fr",
+   "ok": true,
+   "detail": "40 sur 40"
+  },
+  {
+   "id": "physics_secondary/difficulty",
+   "ability": "difficulty",
+   "language": "fr",
+   "ok": true,
+   "detail": "moyenne 1.4 pour un élève perdu, 2.4 pour un expert"
+  },
+  {
+   "id": "physics_secondary/progress",
+   "ability": "progress",
+   "language": "fr",
+   "ok": true,
+   "detail": "niveau moyen sur 5 : 1.3 au départ, 3.3 à la fin ; élève perdu 1.4, expert 3.4"
+  },
+  {
+   "id": "physics_secondary/variety",
+   "ability": "variety",
+   "language": "fr",
+   "ok": true,
+   "detail": "40 exercices, 25 différents"
+  },
+  {
+   "id": "databases_university/explained",
+   "ability": "explained",
+   "language": "en",
+   "ok": true,
+   "detail": "8 sur 8"
+  },
+  {
+   "id": "databases_university/own_words",
+   "ability": "own_words",
+   "language": "en",
+   "ok": false,
+   "detail": "0 phrases sur 2 ne sont pas copiées du cours"
+  },
+  {
+   "id": "databases_university/discipline",
+   "ability": "discipline",
+   "language": "en",
+   "ok": false,
+   "detail": "0 sur 17"
+  },
+  {
+   "id": "databases_university/corrections",
+   "ability": "corrections",
+   "language": "en",
+   "ok": true,
+   "detail": "17 sur 17"
+  },
+  {
+   "id": "databases_university/difficulty",
+   "ability": "difficulty",
+   "language": "en",
+   "ok": true,
+   "detail": "moyenne 1.0 pour un élève perdu, 2.7 pour un expert"
+  },
+  {
+   "id": "databases_university/progress",
+   "ability": "progress",
+   "language": "en",
+   "ok": true,
+   "detail": "niveau moyen sur 5 : 1.5 au départ, 3.8 à la fin ; élève perdu 1.0, expert 3.5"
+  },
+  {
+   "id": "databases_university/variety",
+   "ability": "variety",
+   "language": "en",
+   "ok": false,
+   "detail": "17 exercices, 12 différents"
+  },
+  {
+   "id": "uml_university/explained",
+   "ability": "explained",
+   "language": "fr",
+   "ok": true,
+   "detail": "18 sur 18"
+  },
+  {
+   "id": "uml_university/own_words",
+   "ability": "own_words",
+   "language": "fr",
+   "ok": true,
+   "detail": "30 phrases sur 30 ne sont pas copiées du cours"
+  },
+  {
+   "id": "uml_university/discipline",
+   "ability": "discipline",
+   "language": "fr",
+   "ok": true,
+   "detail": "126 sur 126"
+  },
+  {
+   "id": "uml_university/corrections",
+   "ability": "corrections",
+   "language": "fr",
+   "ok": true,
+   "detail": "126 sur 126"
+  },
+  {
+   "id": "uml_university/difficulty",
+   "ability": "difficulty",
+   "language": "fr",
+   "ok": true,
+   "detail": "moyenne 1.1 pour un élève perdu, 3.1 pour un expert"
+  },
+  {
+   "id": "uml_university/progress",
+   "ability": "progress",
+   "language": "fr",
+   "ok": true,
+   "detail": "niveau moyen sur 5 : 1.8 au départ, 3.9 à la fin ; élève perdu 1.4, expert 3.9"
+  },
+  {
+   "id": "uml_university/variety",
+   "ability": "variety",
+   "language": "fr",
+   "ok": true,
+   "detail": "126 exercices, 126 différents"
+  },
+  {
+   "id": "network_professional/explained",
+   "ability": "explained",
+   "language": "en",
+   "ok": true,
+   "detail": "7 sur 7"
+  },
+  {
+   "id": "network_professional/own_words",
+   "ability": "own_words",
+   "language": "en",
+   "ok": false,
+   "detail": "0 phrases sur 1 ne sont pas copiées du cours"
+  },
+  {
+   "id": "network_professional/discipline",
+   "ability": "discipline",
+   "language": "en",
+   "ok": false,
+   "detail": "0 sur 26"
+  },
+  {
+   "id": "network_professional/corrections",
+   "ability": "corrections",
+   "language": "en",
+   "ok": true,
+   "detail": "26 sur 26"
+  },
+  {
+   "id": "network_professional/difficulty",
+   "ability": "difficulty",
+   "language": "en",
+   "ok": false,
+   "detail": "moyenne 1.6 pour un élève perdu, 2.3 pour un expert"
+  },
+  {
+   "id": "network_professional/progress",
+   "ability": "progress",
+   "language": "en",
+   "ok": true,
+   "detail": "niveau moyen sur 5 : 1.8 au départ, 4.2 à la fin ; élève perdu 1.0, expert 3.8"
+  },
+  {
+   "id": "network_professional/variety",
+   "ability": "variety",
+   "language": "en",
+   "ok": false,
+   "detail": "26 exercices, 12 différents"
+  },
+  {
+   "id": "english_learner/explained",
+   "ability": "explained",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 sur 0"
+  },
+  {
+   "id": "english_learner/own_words",
+   "ability": "own_words",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 phrases sur 0 ne sont pas copiées du cours"
+  },
+  {
+   "id": "english_learner/discipline",
+   "ability": "discipline",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 sur 0"
+  },
+  {
+   "id": "english_learner/corrections",
+   "ability": "corrections",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 sur 0"
+  },
+  {
+   "id": "english_learner/difficulty",
+   "ability": "difficulty",
+   "language": "fr",
+   "ok": false,
+   "detail": "moyenne 0.0 pour un élève perdu, 0.0 pour un expert"
+  },
+  {
+   "id": "english_learner/progress",
+   "ability": "progress",
+   "language": "fr",
+   "ok": false,
+   "detail": "niveau moyen sur 5 : 0.0 au départ, 0.0 à la fin ; élève perdu 0.0, expert 0.0"
+  },
+  {
+   "id": "english_learner/variety",
+   "ability": "variety",
+   "language": "fr",
+   "ok": false,
+   "detail": "0 exercices, 0 différents"
+  }
+ ],
+ "measures": {
+  "fractions_primaire_fr": {
+   "seconds": 0.008,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "cepe_fr": {
+   "seconds": 0.008,
+   "peak_mb": 6,
+   "pages": 2
+  },
+  "physique_lycee_fr": {
+   "seconds": 0.008,
+   "peak_mb": 6,
+   "pages": 2
+  },
+  "databases_univ_en": {
+   "seconds": 0.006,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "uml_fr": {
+   "seconds": 0.004,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "network_pro_en": {
+   "seconds": 0.005,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "anglais_fr": {
+   "seconds": 0.004,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "biology_en": {
+   "seconds": 0.004,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "geography_fr": {
+   "seconds": 0.004,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "economics_en": {
+   "seconds": 0.004,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "exercises_physics_en": {
+   "seconds": 0.004,
+   "peak_mb": 6,
+   "pages": 1
+  },
+  "scan_fr": {
+   "seconds": 0.0,
+   "peak_mb": 5,
+   "pages": 0
+  },
+  "large_fr": {
+   "seconds": 1.18,
+   "peak_mb": 22,
+   "pages": 400
+  },
+  "learner:primary_fractions": {
+   "exercises": 161,
+   "different": 161
+  },
+  "learner:cepe": {
+   "exercises": 0,
+   "different": 0
+  },
+  "learner:physics_secondary": {
+   "exercises": 40,
+   "different": 25
+  },
+  "learner:databases_university": {
+   "exercises": 17,
+   "different": 12
+  },
+  "learner:uml_university": {
+   "exercises": 126,
+   "different": 126
+  },
+  "learner:network_professional": {
+   "exercises": 26,
+   "different": 12
+  },
+  "learner:english_learner": {
+   "exercises": 0,
+   "different": 0
+  }
+ }
+}

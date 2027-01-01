@@ -4,6 +4,24 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 
 ## Non publié
 
+### 2 janvier 2027
+
+**Ajouté**
+- Contrat commun « Activité » : question de cours, calcul, chronologie et diagramme disent de la même façon ce qu'ils travaillent, leur difficulté et la preuve de leur réponse. [Détail](docs/ARCHITECTURE.md).
+- Diagrammes UML dans la progression : diagnostic, séances adaptées, 8 compétences avec leur niveau, courte leçon avant une nouveauté et après une erreur, 6 sujets de plus. Calcul et UML apparaissent dans « Ma progression ».
+- [Validation continue](docs/VALIDATION.md) : 13 PDF de test, 7 élèves simulés, fichiers abîmés, porte des modèles, trois niveaux dans GitHub Actions. Premier bilan : 122 contrôles réussis sur 217, puis 158 avec les exercices des documents ([rapport](docs/reports/validation/LATEST.md)).
+
+- Exercices et corrigés écrits dans un document (sujets d'examen, fiches, cours) : retrouvés, associés, cités sans changement, puis faits dans l'application. [Mesures et limites](docs/WORKSHEETS.md).
+
+**Modifié**
+- Une seule règle choisit l'exercice suivant pour les cours, le calcul et les diagrammes. Sur 414 vrais PDF, 91 cours suivis avant comme après, 0 anomalie, 6 parcours légèrement différents. En calcul, une révision demande désormais un cran de plus que ce qui est acquis, comme dans les cours.
+- L'exercice « Trouver l'erreur » peut porter sur une association.
+
+**Corrigé**
+- Recherche d'un passage : deux phrases faites des mêmes mots dans un autre ordre étaient confondues (« même dénominateur » et « même numérateur »). Trouvé par la validation.
+
+**Barème corrigé**, avant la première référence : trois noms de matières ne correspondaient pas à ceux de l'application ; l'explication d'une nouveauté est vérifiée sur l'élève perdu, le seul à qui tout doit être expliqué ; une demi-marche d'écart est tolérée entre deux bons élèves, dont les réponses sont tirées au hasard. Ces corrections expliquent 11 des 12 contrôles gagnés depuis la toute première mesure (110), la recherche 1.
+
 ### 1er janvier 2027
 
 **Ajouté**

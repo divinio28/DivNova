@@ -22,6 +22,22 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | `cargo audit` | Aucune vulnérabilité connue, 2 dépendances indirectes non maintenues |
 | Contraste des couleurs | 6,7:1 au minimum parmi les paires contrôlées (4,5:1 exigé par WCAG AA) |
 
+### Contrat commun et UML (2 janvier 2027)
+
+Code testé : `983557d`, [exécution 53211375770](https://github.com/divinio28/DivNova/actions/runs/53211375770).
+
+| Vérification | Android 14 | Android 8 |
+|---|---|---|
+| Parcours de l'application, français et anglais | 31 réussis sur 31 | 31 réussis sur 31 |
+| Données | 8 réussis sur 8 | 8 réussis sur 8 |
+| Arrêt complet puis réouverture, réponses UML comprises | 8 étapes sur 8 | 8 étapes sur 8 |
+
+ Six écrans UML relus à l'œil : aucun défaut vu. 211 tests Rust, 36 tests Kotlin du moteur et 15 des données réussis.
+
+**Un échec conservé** : [53208700005](https://github.com/divinio28/DivNova/actions/runs/53208700005), `fe51539`. L'essai de redémarrage supposait qu'un exercice UML ne travaille qu'une compétence ; le deuxième en travaillait trois. Les données étaient bien gardées. L'essai compare maintenant tout ce qui était enregistré.
+
+**Fichiers abîmés** : 6 400 fichiers modifiés au hasard, aucun arrêt, 1,3 s et 23 Mo au plus. **Règle de choix unique** : sur 414 vrais PDF, autant de cours suivis (91), de révisions (611) et d'anomalies (0) qu'avec l'ancienne.
+
 ### Fondations : fichiers hostiles et données de l'élève (1er janvier 2027)
 
 Code testé : `a8cbf64`, [exécution 53163932349](https://github.com/divinio28/DivNova/actions/runs/53163932349).

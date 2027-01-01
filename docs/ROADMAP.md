@@ -9,10 +9,10 @@
 | 3. DivCore | 🟡 | ✅ NLP, notions, relations, recherche lexicale · 🧪 matière reconnue et corrigeable, objectif de 90 % [pas encore atteint](benchmarks/SUBJECT_RECOGNITION.md) · ⬜ recherche sémantique (exige un modèle) |
 | 4. Compréhension | 🟡 | ✅ résumés, fiches, passages pour une question, leçons progressives · 🔬 petit modèle de reformulation, hors de l'application · 🔬 [corpus pédagogique vérifié](research/EDUCATIONAL_DATA.md), modèle adapté pas encore entraîné |
 | 5. Salle de classe | 🟡 | 🧪 Comprendre, Pratiquer, lecteur avec surlignage · ⬜ Observer, tableau interactif |
-| 6. Images, graphiques et diagrammes | 🟡 | **Prochaine priorité** : comprendre images, graphiques, courbes, tableaux, cartes et schémas des PDF, avec des exercices interactifs selon la matière · 🧪 diagrammes de classes UML : trois exercices avec correction visuelle dans l'application, deux langues · ⬜ autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
+| 6. Images, graphiques et diagrammes | 🟡 | **Prochaine priorité** : comprendre images, graphiques, courbes, tableaux, cartes et schémas des PDF, avec des exercices interactifs selon la matière · 🧪 diagrammes de classes UML : trois exercices avec correction visuelle, séances adaptées, niveaux et courtes leçons, deux langues · ⬜ autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
 | 7. Mathématiques | 🔬 | 🔬 [calcul exact](CALCULATION.md) : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes · 🔬 [lecture des fractions](benchmarks/MATH_READING.md), non terminée · ⬜ [vrais exercices tirés du cours](research/EXERCISE_FORMATS.md) : étapes, tableaux, graphiques, géométrie, devoirs |
 | 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · 🔬 [progression adaptative](PROGRESSION.md), en attente d'un essai sur téléphone · 🧪 [identité stable des notions](LEARNER_DATA.md) · 🔬 [chronologie](CHRONOLOGY.md) · ⬜ évaluations, fiches |
-| 9. Optimisation et sécurité | 🟡 | ✅ fichiers abîmés ou [piégés](PDF_LIMITS.md), import annulable, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
+| 9. Optimisation et sécurité | 🟡 | 🧪 [validation continue](VALIDATION.md) : documents et élèves simulés à réponses connues · ✅ fichiers abîmés ou [piégés](PDF_LIMITS.md), import annulable, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
 | 10. Publication | ⬜ | Signature et APK, sur autorisation uniquement |
 
 ## Français et anglais

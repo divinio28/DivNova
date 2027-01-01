@@ -1,6 +1,6 @@
 # Interface Kotlin ↔ Rust
 
-Version : `apiVersion()` = 4. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
+Version : `apiVersion()` = 6. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
 
 | Fonction | Rôle |
 |---|---|
@@ -22,11 +22,15 @@ Version : `apiVersion()` = 4. Elle augmente à chaque changement incompatible. L
 | `checkRecall(…)`, `overallLevel(…)` | Terme écrit de mémoire ; niveau d'un groupe de notions |
 | `Course.timeline()`, `timeLevels(réponses)` | Événements datés, liens, dates à lire dans le texte, étapes ; niveau de chacun |
 | `Course.timeExercise(réponses, …)`, `checkTime(…)` | Exercice d'ordre suivant, ou rien ; correction avec les paires inversées |
-| `mathSkills(réponses, langue)` | Les 28 compétences et leur niveau |
+| `trainingSkills(domaine, réponses, langue)` | Compétences d'un entraînement sans cours, calcul ou diagrammes, et leur niveau |
+| `remember(activité, juste, manquées, diagnostic, moment)` | Trace à ranger après une réponse, pour tout type d'exercice |
 | `mathNext(…)`, `mathSimilar(id)`, `mathCheck(id, question, réponse)` | Exercice suivant et exemple résolu, exercice similaire, correction. Passer par `MathEngine` |
+| `Course.worksheet()`, `sameNumber(attendu, donné)` | Exercices écrits dans le document, avec leur corrigé ou rien ; même nombre, ou rien de prouvé |
 | `Course.regions(source)` | Rectangles à surligner (fractions de page) |
 
-**Diagrammes.** `diagramExercise(tâche, langue, graine)` rend un `DiagramExercise` : `statement()`, `scene()`, `holes()`, `classNames()`, `linkNames()`, puis `checkTarget`, `checkChoices` ou `checkLinks` selon la tâche. `preview(liens)` dessine une réponse en cours ou explique pourquoi un lien est impossible. Le dessin est une `DiagramScene` de formes simples ; `wrong` marque ce qui est à revoir. Passer par `DiagramEngine`.
+**Activité.** `MathExercise`, `TimeExercise` et `DiagramExercise.activity()` donnent un `ActivityInfo` : nom, compétences, type, difficulté, preuve. Le passer tel quel à `remember`.
+
+**Diagrammes.** `diagramNext(…)` rend l'exercice suivant d'une séance, sa raison et la courte leçon à lire d'abord ; `diagramLesson(compétence, langue)` donne cette leçon seule. `DiagramVerdict.missed` nomme les compétences à revoir. `diagramExercise(tâche, langue, graine)` rend un `DiagramExercise` : `statement()`, `scene()`, `holes()`, `classNames()`, `linkNames()`, puis `checkTarget`, `checkChoices` ou `checkLinks` selon la tâche. `preview(liens)` dessine une réponse en cours ou explique pourquoi un lien est impossible. Le dessin est une `DiagramScene` de formes simples ; `wrong` marque ce qui est à revoir. Passer par `DiagramEngine`.
 
 - **Les appels bloquent.** Passer par `CourseEngine`, qui les exécute hors du fil de l'interface.
 - `Course` est immuable et utilisable depuis plusieurs coroutines.
