@@ -2,7 +2,7 @@
 
 [Français](#français) · [English](#english)
 
-**Statut : implémenté.** Les résultats sur Android sont dans [TESTING.md](TESTING.md). / **Status: implemented.** Android results are in [TESTING.md](TESTING.md).
+**Statut : implémenté, testé sur émulateurs Android 8 et 14** ([résultats](TESTING.md)), pas encore sur un téléphone. / **Status: implemented, tested on Android 8 and 14 emulators** ([results, in French](TESTING.md)), not on a phone yet.
 
 ## Français
 

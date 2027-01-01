@@ -6,7 +6,7 @@
 
 ## Français
 
-Le 1er janvier 2027. Registre complet, licence par licence : [SOURCES.md](../../models/corpus/SOURCES.md).
+Le 1er janvier 2027. Recherche suivante : [vingt sources comparées](CORPUS_SOURCES.md). Registre complet, licence par licence : [SOURCES.md](../../models/corpus/SOURCES.md).
 
 ### Ce que la recherche a changé
 
@@ -108,6 +108,8 @@ python finetune.py train essai-lora     # à blanc, sans GPU ni téléchargement
 ```
 
 ## English
+
+Next step of the search: [twenty sources compared](CORPUS_SOURCES.md#english).
 
 1 January 2027. Full register, licence by licence: [SOURCES.md](../../models/corpus/SOURCES.md) (French).
 

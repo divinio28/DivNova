@@ -48,6 +48,10 @@ Mesures du 1er janvier 2027, sur un serveur Linux à deux cœurs, **pas sur un t
 - **17 tests de fichiers hostiles**, mémoire réellement comptée : décompression simple et double, dessins qui se dessinent eux-mêmes ou s'appellent en cascade, police de quatre milliards de lettres, tables sans fin, objets répétés, liens en rond, conteneur piégé dans un fichier chiffré.
 - L'estimation de la mémoire d'une page est elle-même vérifiée sur onze sortes d'instructions.
 
+### Sur Android
+
+Les deux fichiers piégés sont refusés sur émulateurs Android 8 et 14, en français et en anglais, et l'application reste utilisable ([détail](TESTING.md)).
+
 ### Annulation
 
 L'import se coupe avec **Annuler**. Le moteur s'arrête à son prochain contrôle : entre deux pages, ou entre deux étapes de l'analyse. Sur un texte de plusieurs mégaoctets, cela peut prendre quelques secondes.
@@ -103,6 +107,10 @@ Measured on 1 January 2027 on a two-core Linux server, **not on a phone**.
 - **3,232 real PDFs read before and after**: 3,224 give exactly the same result, none is refused. In the other 8, 19 pages change. Nearly all were lost or incomplete because the library read a picture as if it were instructions: 15 have more text, 3 are no longer reported unreadable, one loses a byte.
 - **17 tests with hostile files**, counting the memory really taken: single and double compression, drawings that draw themselves or call one another in cascade, a font with four billion letters, endless tables, repeated objects, circular links, a trapped container in an encrypted file.
 - The memory estimate of a page is itself checked on eleven kinds of instructions.
+
+### On Android
+
+Both trap files are refused on Android 8 and 14 emulators, in French and in English, and the application stays usable ([details, in French](TESTING.md)).
 
 ### Cancelling
 

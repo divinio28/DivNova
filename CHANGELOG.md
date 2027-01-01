@@ -7,6 +7,7 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 ### 1er janvier 2027
 
 **Ajouté**
+- Étude : [vingt sources comparées](docs/research/CORPUS_SOURCES.md) pour le corpus, licence par licence. Rien n'a été téléchargé en masse ni entraîné.
 - Chaque notion a une identité qui ne dépend plus de son nom : une meilleure lecture du cours ne fait plus perdre la progression. Base de données version 6, sans réécriture des anciennes réponses. [Détail](docs/LEARNER_DATA.md).
 - Au démarrage, un import ou une suppression interrompus sont réparés.
 - Un import peut être annulé ; il n'en reste rien.
@@ -16,7 +17,7 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Base de données version 5 : réponses au calcul et à la chronologie. Tout le reste est conservé.
 
 - Lecture des fractions, des racines et des décimaux dans leur phrase, **expérimentale, non terminée** : 97 % puis 81 % de fractions justes aux deux derniers tirages de pages jamais vues. [Mesures](docs/benchmarks/MATH_READING.md).
-- Formules peut-être mal lues : marquées, jamais utilisées pour un exercice, et montrées telles qu'elles sont imprimées dans le cours. Pas encore testé sur Android.
+- Formules peut-être mal lues : marquées, jamais utilisées pour un exercice, et montrées telles qu'elles sont imprimées dans le cours. Testé sur émulateurs Android 8 et 14.
 - Notebook Kaggle gratuit, interruptible, avec reprise. Il ne fait qu'un contrôle ; l'entraînement est verrouillé. Essayé à blanc, jamais lancé sur Kaggle. [Mode d'emploi](docs/TRAINING.md).
 - Étude des vrais formats d'exercices à partir d'un cours de 82 pages, et test de 23 de ses questions avec les réponses de l'enseignant. [Étude](docs/research/EXERCISE_FORMATS.md).
 - Corpus pédagogique v3 : 26 sources examinées, 33 511 exemples vérifiés par calcul ou exécution, tests séparés, registre des licences. Chaîne d'adaptation LoRA avec reprise exacte, essayée à blanc. Aucun modèle entraîné. [Détail](docs/research/EDUCATIONAL_DATA.md).

@@ -7,8 +7,11 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 178 réussis sur 178 (1er janvier 2027) |
-| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 28 réussis sur 28 |
+| Tests Rust | 197 réussis sur 197 (1er janvier 2027), dont 17 avec des fichiers hostiles |
+| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 34 réussis sur 34 |
+| Tests Kotlin des données : historique, identités, fichiers après interruption | 13 réussis sur 13 |
+| PDF piégés de l'audit, 47 et 237 Ko | Refusés, moins de 50 Mo de mémoire ([mesures](PDF_LIMITS.md)) |
+| 3 232 vrais PDF relus avant et après les limites | Aucun refusé, 3 224 identiques, 8 presque tous mieux lus |
 | Tests Python : corpus, barème, reprise LoRA à blanc, verrou de l'entraînement, petit modèle | 17 réussis sur 17 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
@@ -18,6 +21,26 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Bibliothèque Rust (x86-64, optimisée) | 2,7 Mo |
 | `cargo audit` | Aucune vulnérabilité connue, 2 dépendances indirectes non maintenues |
 | Contraste des couleurs | 6,7:1 au minimum parmi les paires contrôlées (4,5:1 exigé par WCAG AA) |
+
+### Fondations : fichiers hostiles et données de l'élève (1er janvier 2027)
+
+Code testé : `a8cbf64`, [exécution 53163932349](https://github.com/divinio28/DivNova/actions/runs/53163932349).
+
+| Vérification | Android 14 | Android 8 |
+|---|---|---|
+| Parcours de l'application, français et anglais | 33 réussis sur 33 | 33 réussis sur 33 |
+| Données : mises à jour, changement de nom, suppression, interruption | 8 réussis sur 8 | 8 réussis sur 8 |
+| Arrêt complet puis réouverture : réponses, document, image des formules | 8 étapes sur 8 | 8 étapes sur 8 |
+| Installation et démarrage de l'APK debug | Réussi | Réussi |
+
+- **PDF piégés** : les deux fichiers de l'audit sont refusés avec un message clair, rien ne reste, et un cours s'importe ensuite normalement.
+- **Import long annulé** : la bibliothèque revient, sans cours ni fichier restant.
+- **Base version 5** : anciennes réponses, niveau et matière choisie conservés, même pour une notion écrite sous une autre forme ou disparue du cours.
+- **Notions toutes renommées** : même progression, même historique, mêmes révisions.
+- **Suppression qui échoue en chemin** : rien n'est perdu. Reprise après interruption : bibliothèque remise en ordre.
+- **Relecture à l'œil** de six écrans : refus, import, formules avant et après redémarrage, progression. Aucun défaut vu.
+
+L'APK debug (20,8 Mo) est gardé dans cette exécution jusqu'au 8 janvier 2027. APK release non signés, jamais exécutés : 6,7 Mo (arm64), 6,3 (armv7), 15,8 (universel).
 
 ### Calcul, chronologie et progression sur émulateur (1er janvier 2027)
 
@@ -71,7 +94,7 @@ La relecture a été faite sur des cours courts et bien écrits. Un cours confus
 | Tests du moteur, élèves simulés en français et en anglais | Réussis : diagnostic réparti, difficulté qui suit, notion nouvelle expliquée d'abord, erreur qui revient plus facile, révision à temps |
 | Même question répétée dix fois en une minute | Aucun niveau gagné |
 | Choix de l'exercice suivant, long cours de 134 notions, sur serveur | 47 ms |
-| Mise à jour de la base, versions 3 à 5 | Réponses conservées |
+| Mise à jour de la base, versions 1 à 6 | Réponses conservées |
 
 **Les élèves sont simulés.** Le moteur a été essayé sur [136 vrais PDF](benchmarks/PROGRESSION_REAL_PDF.md), l'application sur deux, dans les émulateurs. Rien ne prouve encore que ces règles font mieux apprendre : il faut des essais avec de vrais élèves.
 

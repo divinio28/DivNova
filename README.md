@@ -18,8 +18,8 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 |---|---|
 | Lire les PDF qui contiennent du texte et les fichiers TXT : pages, titres, colonnes, listes | Terminé et testé |
 | Lire les fractions, racines et décimaux d'un PDF dans leur phrase | **Expérimental, étape non terminée** : 97 % puis 81 % de fractions justes aux deux derniers tirages de pages jamais vues, et un exposant posé sur des parenthèses se perd encore ([mesures et limites](docs/benchmarks/MATH_READING.md)) |
-| Formule peut-être mal lue : aucun exercice n'en est tiré, et son image d'origine est montrée à côté du texte | Implémenté et testé dans le moteur, **pas encore testé sur Android** |
-| Refuser un PDF piégé avant qu'il n'épuise la mémoire, annuler un import | Implémenté et testé dans le moteur : 17 sortes de fichiers hostiles, 3 232 vrais PDF sans refus ([limites](docs/PDF_LIMITS.md)) |
+| Formule peut-être mal lue : aucun exercice n'en est tiré, et son image d'origine est montrée à côté du texte | Implémenté, testé sur émulateurs Android 8 et 14, pas encore sur un téléphone |
+| Refuser un PDF piégé avant qu'il n'épuise la mémoire, annuler un import | Implémenté, testé sur émulateurs Android 8 et 14 : 17 tests de fichiers hostiles, 3 232 vrais PDF sans refus ([limites](docs/PDF_LIMITS.md)) |
 | Extraire définitions, notions et relations, avec la phrase qui les justifie | Terminé et testé |
 | Résumer avec des phrases du cours, retrouver un passage | Terminé et testé |
 | QCM, vrai ou faux, textes à compléter, associations, page à l'appui | Terminé et testé sur émulateur ; essayé sur un téléphone, qui a révélé un défaut corrigé depuis |
@@ -32,10 +32,10 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 | Calcul exact : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes par étapes. Solution détaillée, erreur expliquée, exercice similaire | **Expérimental**, parcours réussis sur émulateurs, pas sur un téléphone : 10 000 exercices recalculés par un programme indépendant, 0 erreur ([mesures et limites](docs/CALCULATION.md)) |
 | Chronologie : dates et événements du cours, frise, étapes, exercices d'ordre. Une date absente ou ambiguë n'est jamais complétée | **Expérimental**, parcours réussis sur émulateurs Android 8 et 14, pas sur un téléphone : 98 dates justes sur 100 en français et 107 sur 110 en anglais à la première lecture de cours jamais vus ([mesures et limites](docs/CHRONOLOGY.md)) |
 | Vrais exercices tirés du cours : étapes, tableaux, graphiques, géométrie, devoirs | Planifié, **étude faite** sur un cours de 82 pages : 35 exercices, aucun QCM, alors que DivNova n'en tire que des QCM ([constats et étapes](docs/research/EXERCISE_FORMATS.md)) |
-| Corpus pédagogique et modèle adapté | Expérimental : corpus vérifié de 33 511 exemples, surtout des mathématiques et du code. **Aucun modèle entraîné dessus** ([sources, couverture, plan](docs/research/EDUCATIONAL_DATA.md)) |
+| Corpus pédagogique et modèle adapté | Expérimental : corpus vérifié de 33 511 exemples, surtout des mathématiques et du code. **Aucun modèle entraîné dessus** ([sources, couverture, plan](docs/research/EDUCATIONAL_DATA.md), [vingt sources comparées](docs/research/CORPUS_SOURCES.md)) |
 | Autres outils propres à une matière : cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). La matière est reconnue, mais ne change pas encore les exercices |
 | Progression : diagnostic, cinq niveaux par matière, chapitre et notion, difficulté qui suit les réponses, révisions espacées, historique. Aucune note globale | **Expérimental** tant qu'un essai sur un vrai téléphone n'a pas réussi ([guide](docs/PHONE_TRIAL.md)). Testé sur émulateurs et, avec un élève simulé, sur 51 vrais PDF ([règles](docs/PROGRESSION.md), [résultats](docs/benchmarks/PROGRESSION_REAL_PDF.md)) |
-| Progression gardée quand une notion change de nom, suppression entière ou nulle, réparation après interruption | Implémenté, tests automatiques ([règles et limites](docs/LEARNER_DATA.md)) |
+| Progression gardée quand une notion change de nom, suppression entière ou nulle, réparation après interruption | Implémenté, testé sur émulateurs Android 8 et 14 ([règles et limites](docs/LEARNER_DATA.md)) |
 | Examens blancs, fiches | Planifié |
 | Images, graphiques, courbes, tableaux, cartes et schémas des PDF, exercices visuels interactifs, autres diagrammes UML | Planifié, **prochaine priorité** : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
 | DOCX, OCR | Planifié |
@@ -98,8 +98,8 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 |---|---|
 | Read text PDFs and TXT files: pages, headings, columns, lists | Done and tested |
 | Read the fractions, roots and decimals of a PDF inside their sentence | **Experimental, step not finished**: 97% then 81% of fractions right in the last two draws of unseen pages, and a power set on brackets is still lost ([figures and limits](docs/benchmarks/MATH_READING.md#english)) |
-| A formula that may be misread: no exercise is drawn from it, and its original picture is shown beside the text | Implemented and tested in the engine, **not tested on Android yet** |
-| Refuse a trapped PDF before it exhausts the memory, cancel an import | Implemented and tested in the engine: 17 kinds of hostile files, 3,232 real PDFs without a refusal ([limits](docs/PDF_LIMITS.md#english)) |
+| A formula that may be misread: no exercise is drawn from it, and its original picture is shown beside the text | Implemented, tested on Android 8 and 14 emulators, not on a phone yet |
+| Refuse a trapped PDF before it exhausts the memory, cancel an import | Implemented, tested on Android 8 and 14 emulators: 17 tests with hostile files, 3,232 real PDFs without a refusal ([limits](docs/PDF_LIMITS.md#english)) |
 | Extract definitions, concepts and relations, with the sentence that supports them | Done and tested |
 | Summaries made of course sentences, passage search | Done and tested |
 | Multiple choice, true or false, fill in the blanks, matching, with page references | Done and tested on emulators; a phone trial revealed a defect, fixed since |
@@ -112,10 +112,10 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | Exact calculation: fractions, order of operations, percentages, units, linear equations, step-by-step problems. Detailed solution, mistake explained, similar exercise | **Experimental**, journeys pass on emulators, not tried on a phone: 10,000 exercises worked out again by an independent program, 0 errors ([figures and limits](docs/CALCULATION.md#english)) |
 | Timeline: dates and events of the course, line to scale, steps, exercises about the order. A missing or unclear date is never completed | **Experimental**, journeys pass on Android 8 and 14 emulators, not tried on a phone: 98 right dates of 100 in French and 107 of 110 in English on the first reading of unseen courses ([figures and limits](docs/CHRONOLOGY.md#english)) |
 | Real exercises drawn from the course: steps, tables, graphs, geometry, homework | Planned, **study done** on an 82-page course: 35 exercises, no multiple choice, while DivNova only draws multiple choice ([findings and steps](docs/research/EXERCISE_FORMATS.md#english)) |
-| Educational corpus and adapted model | Experimental: checked corpus of 33,511 examples, mostly mathematics and code. **No model trained on it** ([sources, coverage, plan](docs/research/EDUCATIONAL_DATA.md#english)) |
+| Educational corpus and adapted model | Experimental: checked corpus of 33,511 examples, mostly mathematics and code. **No model trained on it** ([sources, coverage, plan](docs/research/EDUCATIONAL_DATA.md#english), [twenty sources compared](docs/research/CORPUS_SOURCES.md#english)) |
 | Other tools for one subject: maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). The subject is recognised but does not change the exercises yet |
 | Progress: diagnostic, five levels by subject, chapter and notion, difficulty that follows the answers, spaced reviews, history. No overall mark | **Experimental** until a trial on a real phone succeeds ([guide](docs/PHONE_TRIAL.md#english)). Tested on emulators and, with a simulated learner, on 51 real PDFs ([rules](docs/PROGRESSION.md#english), [results, in French](docs/benchmarks/PROGRESSION_REAL_PDF.md)) |
-| Progress kept when a notion changes its name, deletion done entirely or not at all, repair after an interruption | Implemented, automatic tests ([rules and limits](docs/LEARNER_DATA.md#english)) |
+| Progress kept when a notion changes its name, deletion done entirely or not at all, repair after an interruption | Implemented, tested on Android 8 and 14 emulators ([rules and limits](docs/LEARNER_DATA.md#english)) |
 | Mock exams, revision sheets | Planned |
 | Pictures, charts, curves, tables, maps and drawings of PDFs, interactive visual exercises, other UML diagrams | Planned, **next priority**: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
 | DOCX, OCR | Planned |
