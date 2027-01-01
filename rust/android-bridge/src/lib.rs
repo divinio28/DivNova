@@ -120,6 +120,15 @@ pub struct Region {
     pub bottom: f32,
 }
 
+fn region(b: core::BBox) -> Region {
+    Region {
+        left: b.x0,
+        top: b.y0,
+        right: b.x1,
+        bottom: b.y1,
+    }
+}
+
 /// Role of a block, see `divcore::BlockKind`.
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 #[allow(missing_docs)]
@@ -160,6 +169,8 @@ pub struct PageContent {
     pub number: u32,
     pub blocks: Vec<PageBlock>,
     pub issues: Vec<ReadingIssue>,
+    /// Some formulas of the page may be misread in its text.
+    pub doubtful: bool,
 }
 
 /// Role of a sentence, see `divcore::SentenceKind`.
@@ -183,6 +194,9 @@ pub struct Quote {
     pub source: Source,
     /// Role found by the engine.
     pub role: SentenceRole,
+    /// Parts of the page to show as pictures, because a formula of the sentence may be
+    /// misread. Empty when nothing is in doubt.
+    pub originals: Vec<Region>,
 }
 
 /// Section of the course.
@@ -561,6 +575,7 @@ impl Course {
             number,
             blocks: blocks.collect(),
             issues: page.issues.iter().map(issue).collect(),
+            doubtful: !page.doubtful.is_empty(),
         })
     }
 
@@ -709,12 +724,6 @@ impl Course {
             page: source.page,
             span: Span::new(start, end),
         };
-        let region = |b: core::BBox| Region {
-            left: b.x0,
-            top: b.y0,
-            right: b.x1,
-            bottom: b.y1,
-        };
         self.document.regions(place).into_iter().map(region).collect()
     }
 
@@ -840,6 +849,7 @@ impl Course {
                 core::SentenceKind::Question => SentenceRole::Question,
                 core::SentenceKind::Statement => SentenceRole::Statement,
             },
+            originals: self.document.originals(s.source).into_iter().map(region).collect(),
         }
     }
 

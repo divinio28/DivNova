@@ -172,6 +172,7 @@ fn segment(document: &Document) -> (Vec<Section>, Vec<Sentence>) {
                             section: sections.len() - 1,
                             kind: crate::SentenceKind::Statement,
                             confidence: None,
+                            doubtful: document.is_doubtful(source),
                         });
                     }
                 }

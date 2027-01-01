@@ -5,7 +5,7 @@ use crate::layout::{build_pages, Glyph, RawPage};
 use crate::titles::Bookmark;
 use divcore::{DivError, Document, Format};
 use pdf_extract::content::Content;
-use pdf_extract::{output_doc_page, ColorSpace, MediaBox, Object, OutputDev, OutputError, Path, PathOp, Transform};
+use pdf_extract::{output_doc_page, ColorSpace, MediaBox, OutputDev, OutputError, Path, PathOp, Transform};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 // Deeply nested files can exhaust a small stack; Android worker threads have 1 MB.
@@ -52,8 +52,8 @@ fn read(bytes: &[u8]) -> Result<Document, DivError> {
         let mut collector = Collector::default();
         let outcome = catch_unwind(AssertUnwindSafe(|| output_doc_page(&pdf, &mut collector, number)));
         let (origin, mut page) = (collector.origin, collector.page);
-        let images = catch_unwind(AssertUnwindSafe(|| image_bars(&pdf, id))).unwrap_or_default();
-        page.bars.extend(images.into_iter().map(|b| Bar {
+        let others = catch_unwind(AssertUnwindSafe(|| other_bars(&pdf, id))).unwrap_or_default();
+        page.bars.extend(others.into_iter().map(|b| Bar {
             x0: b.x0 - origin.0,
             x1: b.x1 - origin.0,
             y: origin.1 - b.y,
@@ -90,31 +90,50 @@ fn bookmarks(pdf: &pdf_extract::Document) -> Vec<Bookmark> {
         .collect()
 }
 
-/// Some converters draw each line as a picture of one dot, stretched. Heights go up here.
-fn image_bars(pdf: &pdf_extract::Document, id: pdf_extract::ObjectId) -> Vec<Bar> {
+/// Lines the library leaves out. Heights go up here.
+///
+/// Word fills its fraction bars with the even-odd rule (`f*`), which the library skips, as
+/// it does shapes filled and stroked at once. Some converters draw each line as a picture
+/// of one dot, stretched.
+fn other_bars(pdf: &pdf_extract::Document, id: pdf_extract::ObjectId) -> Vec<Bar> {
     let Some(content) = pdf.get_page_content(id).ok().and_then(|c| Content::decode(&c).ok()) else {
         return Vec::new();
     };
-    let number = |o: &Object| o.as_float().map(f64::from).unwrap_or(0.0);
     let mut bars = Vec::new();
     // Scale and place only: a turned picture is no fraction bar.
     let mut now = Transform::identity();
     let mut saved = Vec::new();
+    let mut boxes: Vec<[f64; 4]> = Vec::new();
     for op in content.operations {
-        match op.operator.as_str() {
-            "q" => saved.push(now),
-            "Q" => now = saved.pop().unwrap_or(now),
-            "cm" if op.operands.len() == 6 => {
-                let n: Vec<f64> = op.operands.iter().map(number).collect();
-                now = Transform::row_major(n[0], n[1], n[2], n[3], n[4], n[5]).post_transform(&now);
-            }
-            "BI" if now.m12.abs() < 1e-6 && now.m21.abs() < 1e-6 && now.m22.abs() <= THICKEST_BAR => {
-                let (a, b) = (now.m31, now.m31 + now.m11);
+        let n: Vec<f64> = match op.operator.as_str() {
+            "cm" | "re" => op
+                .operands
+                .iter()
+                .map(|o| o.as_float().map_or(0.0, f64::from))
+                .collect(),
+            _ => Vec::new(),
+        };
+        let flat = now.m12.abs() < 1e-6 && now.m21.abs() < 1e-6;
+        let mut add = |[x, y, w, h]: [f64; 4]| {
+            let (a, b) = (now.m31 + x * now.m11, now.m31 + (x + w) * now.m11);
+            let height = (h * now.m22).abs();
+            if flat && height <= THICKEST_BAR && (a - b).abs() > 2.0 * height {
                 bars.push(Bar {
                     x0: a.min(b),
                     x1: a.max(b),
-                    y: now.m32 + now.m22 / 2.0,
+                    y: now.m32 + (y + h / 2.0) * now.m22,
                 });
+            }
+        };
+        match op.operator.as_str() {
+            "re" if n.len() == 4 => boxes.push([n[0], n[1], n[2], n[3]]),
+            "f*" | "B" | "B*" | "b" | "b*" => boxes.drain(..).for_each(add),
+            "f" | "F" | "S" | "s" | "n" => boxes.clear(),
+            "BI" => add([0.0, 0.0, 1.0, 1.0]),
+            "q" => saved.push(now),
+            "Q" => now = saved.pop().unwrap_or(now),
+            "cm" if n.len() == 6 => {
+                now = Transform::row_major(n[0], n[1], n[2], n[3], n[4], n[5]).post_transform(&now);
             }
             _ => {}
         }

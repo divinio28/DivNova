@@ -55,6 +55,8 @@ struct Segment {
     x1: f64,
     y: f64,
     size: f64,
+    /// Holds a formula that may be misread, see [`crate::doubt`].
+    doubt: bool,
 }
 
 /// One line after column separation. `cells` > 1 means wide gaps remain in it.
@@ -62,11 +64,13 @@ struct Segment {
 pub(crate) struct Row {
     pub(crate) text: String,
     pub(crate) starts: Vec<f64>,
-    x0: f64,
-    x1: f64,
+    pub(crate) x0: f64,
+    pub(crate) x1: f64,
     pub(crate) y: f64,
     pub(crate) size: f64,
     pub(crate) column: usize,
+    /// Holds a formula that may be misread, see [`crate::doubt`].
+    pub(crate) doubt: bool,
 }
 
 /// Builds all pages; document-wide statistics (body size, repeated headers) need
@@ -74,8 +78,9 @@ pub(crate) struct Row {
 pub fn build_pages(mut raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
     for page in &mut raw {
         one_euro(&mut page.glyphs);
+        crate::doubt::unnamed(&mut page.glyphs);
         crate::accents::place(&mut page.glyphs);
-        page.glyphs = fractions::join(std::mem::take(&mut page.glyphs), &page.bars);
+        (page.glyphs, page.bars) = fractions::join(std::mem::take(&mut page.glyphs), &page.bars);
     }
     let mut rows: Vec<Vec<Row>> = Vec::with_capacity(raw.len());
     let mut multi = Vec::with_capacity(raw.len());
@@ -90,6 +95,10 @@ pub fn build_pages(mut raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
         rows.push(out);
     }
     crate::decimals::close(&mut rows);
+    for (rows, page) in rows.iter_mut().zip(&raw) {
+        crate::doubt::crowded(rows);
+        crate::doubt::unused_bars(rows, &page.bars);
+    }
     let body = body_size(&rows);
     let furniture = furniture(&rows, &raw);
     // A footer read between two columns would cut a sentence: it goes last.
@@ -351,9 +360,13 @@ fn cut_at(row: Vec<&Glyph>, baseline: Option<f64>) -> Vec<Segment> {
     let mut space = false;
     // Last place of an exponent that holds a fraction, while it is written.
     let mut raised: Option<usize> = None;
+    let doubts = crate::doubt::signs(&row, size, baseline);
     for (i, g) in row.iter().copied().enumerate() {
         if g.text.trim().is_empty() {
             space = true;
+            if let Some(s) = out.last_mut().filter(|s| g.x - s.x1 < 0.8 * size) {
+                s.doubt |= doubts[i];
+            }
             continue;
         }
         // "e" with "−t²/2" above it: brackets show where the exponent ends.
@@ -405,6 +418,7 @@ fn cut_at(row: Vec<&Glyph>, baseline: Option<f64>) -> Vec<Segment> {
                     s.text.push_str(&text);
                 }
                 s.x1 = s.x1.max(g.x + g.width);
+                s.doubt |= doubts[i];
             }
             _ => out.push(Segment {
                 text,
@@ -412,6 +426,7 @@ fn cut_at(row: Vec<&Glyph>, baseline: Option<f64>) -> Vec<Segment> {
                 x1: g.x + g.width,
                 y: baseline,
                 size,
+                doubt: doubts[i],
             }),
         }
         space = false;
@@ -517,6 +532,14 @@ fn join(mut segments: Vec<Segment>, column: usize) -> Row {
         y: first.y,
         size: first.size,
         column,
+        // Pieces that touch at different heights: an index whose size the file hides.
+        doubt: segments.iter().any(|s| s.doubt)
+            || segments.windows(2).any(|w| {
+                let touch = w[1].x0 - w[0].x1 < 0.8 * w[1].size;
+                let uneven = (w[1].y - w[0].y).abs() > 0.06 * w[1].size;
+                // Scanned books set whole words unevenly.
+                touch && uneven && !(crate::doubt::has_word(&w[0].text) && crate::doubt::has_word(&w[1].text))
+            }),
     };
     for s in &segments[1..] {
         // A bullet or a number is far from its text without being a table cell.
@@ -757,6 +780,9 @@ fn blocks(rows: &[Row], raw: &RawPage, body: f64, levels: &[Option<u8>], table: 
         let start = page.text.len();
         page.text.push_str(&text);
         let span = Span::new(start, page.text.len());
+        if r.doubt && start < page.text.len() {
+            page.doubtful.push(span);
+        }
         let fraction = |v: f64, total: f64| {
             if total > 0.0 {
                 (v / total).clamp(0.0, 1.0) as f32

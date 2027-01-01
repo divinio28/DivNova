@@ -13,10 +13,10 @@ Mis à jour le 1er janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan
 | Diagrammes de classes UML | Dans l'application : trois exercices, deux langues | Essai à la main, puis autres diagrammes |
 | Autres diagrammes UML, graphiques, images des PDF | Planifié, **prochaine priorité** | Présenter objectifs et tests avant de commencer ([étude](docs/research/VISUAL_ARCHITECTURE.md)) |
 | Petit modèle de reformulation | Expérimental, **pas prêt** | Adapter un modèle ouvert sur GPU |
-| Vrais exercices tirés du cours | Étape A, lecture des fractions et décimaux : faite, **objectif de 95 % non atteint** (61 fractions sur 68 au dernier tirage, [mesures](docs/benchmarks/MATH_READING.md)) | Test sur Android, puis décision du mainteneur sur l'[étape B](docs/research/EXERCISE_FORMATS.md) |
+| Vrais exercices tirés du cours | Étape A, lecture des fractions et décimaux : **en cours, non terminée** (80 % puis 97 % aux deux derniers tirages, [mesures](docs/benchmarks/MATH_READING.md)). Formules douteuses écartées des exercices, image d'origine montrée | Exposants sur parenthèses, mesure sur des documents Word jamais vus, test Android des images ; l'[étape B](docs/research/EXERCISE_FORMATS.md) attend |
 | Corpus pédagogique et modèle adapté | Corpus v3 vérifié, chaîne LoRA essayée à blanc, **aucun modèle entraîné** | Session de contrôle sur Kaggle, pour mesurer le modèle ouvert seul ([plan](docs/research/EDUCATIONAL_DATA.md)) |
 | Professeur multidisciplinaire | Calcul et chronologie : parcours réussis sur émulateurs Android 8 et 14 | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
-| Entraînement sur GPU (Kaggle) | Notebook prêt, essayé à blanc hors de Kaggle. **Jamais lancé sur Kaggle** | Envoi de la branche, puis lancement par le mainteneur ([mode d'emploi](docs/TRAINING.md)) |
+| Entraînement sur GPU (Kaggle) | Notebook prêt, essayé à blanc hors de Kaggle. **Jamais lancé sur Kaggle** | Contrôle seul (`check`) lancé par le mainteneur, puis examen du rapport. Entraînement verrouillé ([mode d'emploi](docs/TRAINING.md)) |
 | Français et anglais partout | En développement, exigence permanente | [État par domaine](docs/ROADMAP.md) ; traduire les documents techniques |
 
 ## Modèle de reformulation
@@ -30,7 +30,7 @@ Mis à jour le 1er janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan
 
 ## Décisions en attente
 
-- Envoi des commits postérieurs à `1b13365` : lecture des fractions et notebook Kaggle. Le notebook télécharge la branche, et les tests Android en dépendent.
+- Envoi des commits postérieurs à `9d6174f` : formules douteuses, images d'origine et verrou du notebook. Les tests Android en dépendent.
 - Demandes d'autorisation à Exo7, Sésamath, CoopMaths et à l'auteur de `sanaa-11/math-dataset`.
 - Hugging Face, pour garder un modèle plus longtemps. Le notebook Kaggle ne demande ni mot de passe ni clé.
 - Relecture des datasets et des benchmarks par un enseignant, dans chaque langue.

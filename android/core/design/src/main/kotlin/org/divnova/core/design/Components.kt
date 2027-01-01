@@ -96,6 +96,7 @@ fun QuoteCard(
     sourceLabel: String,
     onShowSource: () -> Unit,
     modifier: Modifier = Modifier,
+    footer: @Composable ColumnScope.() -> Unit = {},
     header: @Composable ColumnScope.() -> Unit = {},
 ) {
     Card(
@@ -105,6 +106,7 @@ fun QuoteCard(
         Column(Modifier.padding(start = Spacing.medium, end = Spacing.medium, top = Spacing.medium)) {
             header()
             Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            footer()
             TextButton(onClick = onShowSource, modifier = Modifier.align(Alignment.End)) { Text(sourceLabel) }
         }
     }

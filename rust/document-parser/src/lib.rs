@@ -5,6 +5,7 @@
 
 mod accents;
 mod decimals;
+mod doubt;
 mod fonts;
 pub mod fractions;
 pub mod layout;

@@ -189,6 +189,7 @@ impl Course {
                     text: e.text.clone(),
                     source: self.source(e.source),
                     role: SentenceRole::Statement,
+                    originals: Vec::new(),
                 },
             },
             start,
@@ -244,6 +245,7 @@ impl Course {
                         text: u.text.clone(),
                         source: self.source(u.source),
                         role: SentenceRole::Statement,
+                        originals: Vec::new(),
                     },
                     after: u.after.map(|a| a as u32),
                 })

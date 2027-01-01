@@ -74,6 +74,10 @@ pub(crate) fn is_list_item(line: &str) -> bool {
 /// Whether a line looks like a formula: a relation or an operator and almost no
 /// ordinary words.
 pub(crate) fn is_formula(line: &str) -> bool {
+    // A formula of a word processor that gives no text at all.
+    if !line.is_empty() && line.chars().all(|c| c == crate::doubt::UNREAD || c.is_whitespace()) {
+        return true;
+    }
     let relation = line.chars().any(|c| "=≤≥≈≠∫∑√→⇌∝".contains(c));
     let words = line
         .split(|c: char| !c.is_alphabetic())

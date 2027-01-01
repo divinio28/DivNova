@@ -82,6 +82,9 @@
     <string name="reader_previous">Previous page</string>
     <string name="reader_next">Next page</string>
     <string name="reader_unavailable">This page cannot be displayed. Its extracted text is still available.</string>
+    <string name="formula_to_check">This formula may be misread. Here it is in the course:</string>
+    <string name="formula_original">Formula of page %1$d, as printed</string>
+    <string name="formulas_to_check">Some formulas of this page may be misread. Show the image of the page to check them.</string>
     <string name="issue_scanned">Probably a scan: this page was not analysed.</string>
     <string name="issue_no_text">No text on this page.</string>
     <string name="issue_columns">Several columns: check the reading order.</string>

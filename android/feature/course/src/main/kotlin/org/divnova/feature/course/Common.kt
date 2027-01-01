@@ -40,7 +40,12 @@ internal fun QuoteItem(quote: Quote, paginated: Boolean, onSource: (Source) -> U
     } else {
         stringResource(R.string.source_document)
     }
-    QuoteCard(text = quote.text, sourceLabel = label, onShowSource = { onSource(quote.source) }) {
+    QuoteCard(
+        text = quote.text,
+        sourceLabel = label,
+        onShowSource = { onSource(quote.source) },
+        footer = { Originals(quote) },
+    ) {
         if (title != null) SectionTitle(title)
     }
 }

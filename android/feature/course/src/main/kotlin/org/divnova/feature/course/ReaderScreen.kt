@@ -89,6 +89,8 @@ fun ReaderScreen(viewModel: CourseViewModel, source: Source?, onBack: () -> Unit
                 val issues = remember(reader, page) { reader.course.page(page.toUInt())?.issues.orEmpty() }
                 issues.forEach { IssueNote(it) }
                 if (text) {
+                    val doubtful = remember(reader, page) { reader.course.page(page.toUInt())?.doubtful == true }
+                    if (doubtful) Note(stringResource(R.string.formulas_to_check))
                     PageText(remember(reader, page) { reader.course.pageText(page.toUInt()).orEmpty() }, quoted)
                 } else {
                     val regions = remember(reader, page) { quoted?.let(reader.course::regions).orEmpty() }
@@ -164,8 +166,13 @@ private fun IssueNote(issue: ReadingIssue) {
         is ReadingIssue.RotatedTextSkipped -> R.string.issue_rotated
         is ReadingIssue.ExtractionFailed -> R.string.issue_failed
     }
+    Note(stringResource(text))
+}
+
+@Composable
+private fun Note(text: String) {
     Text(
-        stringResource(text),
+        text,
         modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.tertiary,

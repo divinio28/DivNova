@@ -209,7 +209,7 @@ pub fn timeline(document: &Document, kb: &KnowledgeBase) -> Timeline {
         let follows = previous.filter(|(s, _)| s + 1 == index && kb.sentences()[*s].section == sentence.section);
         let text = sentence.text.as_str();
         let mut found = dates(text, language);
-        if found.is_empty() || sentence.kind == SentenceKind::Question || is_reference(text) {
+        if found.is_empty() || sentence.doubtful || sentence.kind == SentenceKind::Question || is_reference(text) {
             continue;
         }
         // "Victor Hugo (1802-1885) publie…": the life of someone, not the event.

@@ -129,6 +129,7 @@ fn page(text: &str) -> Page {
         text: text.to_string(),
         lines,
         blocks,
+        doubtful: Vec::new(),
         issues: Vec::new(),
     }
 }

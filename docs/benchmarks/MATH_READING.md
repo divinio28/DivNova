@@ -2,8 +2,8 @@
 
 [Français](#français) · [English](#english)
 
-Mesures du 1er janvier 2027. Statut : **expérimental, objectif de 95 % non atteint**.
-Measured on 1 January 2027. Status: **experimental, 95% target not reached**.
+Mesures du 1er janvier 2027. Statut : **expérimental, étape non terminée**.
+Measured on 1 January 2027. Status: **experimental, step not finished**.
 
 ## Français
 
@@ -31,15 +31,39 @@ Pages tirées au hasard dans des cours publics : mathématiques, physique, élec
 | 3 | 83 sur 93 (89 %) | 15 sur 17 | 1 |
 | 4 | 67 sur 77 (87 %) | aucun hors tableau | 3 |
 | 5 | 61 sur 68 (90 %) | 20 sur 20 | 0 |
+| 6, sources élargies | 116 sur 145 (80 %) | 17 sur 18 | 0 |
+| 7, sources élargies | 91 sur 94 (97 %) | 24 sur 26 | 0 |
 
-- **L'objectif était 95 %. Il n'est pas atteint.**
+- **L'étape n'est pas terminée.** Un seul tirage sur sept dépasse 95 %, et il ne contient aucune fraction écrite avec Word, le cas qui échouait le plus au tirage 6.
+- Les tirages 6 et 7 viennent de 48 dépôts jamais ouverts auparavant : chimie, physique, optique, statistiques, finance, comptabilité, économie, électronique, informatique, collège, lycée, prépa, université. Les pages en allemand, en espagnol et en chinois ont été écartées du compte.
+- Le tirage 6 a montré que **toutes les barres de fraction de Word étaient invisibles** pour la bibliothèque PDF. Corrigé après le tirage : sur ces pages déjà vues, la formule de Bayes et 1/√n sont maintenant justes. Il manque une mesure sur des documents Word jamais vus.
 - Au tirage 5, les 7 fractions manquées viennent toutes d'une page faite avec Word, dont les formules n'ont aucun texte lisible. `pdftotext` ne les lit pas non plus. Les 61 autres sont justes.
 - Le tirage 5 est petit, et une de ses pages reprend en partie les exercices d'une page du tirage 4. Son résultat est donc plutôt favorable.
 - Un tableau de 600 décimaux est lu exactement comme par `pdftotext`. Il n'est pas compté dans les décimaux, car il écraserait le reste.
 - Après ce tirage, seuls les espaces des lignes serrées ont été corrigés ; les fractions des cinq tirages n'ont pas changé.
 - Une fraction est comptée juste même si l'exposant posé sur ses parenthèses est perdu (voir les limites).
 
+### Ce que DivNova fait d'une lecture incertaine
+
+Une ligne est marquée **douteuse** dès qu'elle contient une fraction ou une racine reconstruite, un exposant ou un indice en lettres, une somme, une intégrale, une matrice, un signe sans texte, ou deux morceaux trop proches pour être du texte. Une puissance simple comme x² ne l'est pas.
+
+- **Aucun exercice** ne s'appuie sur une ligne douteuse. Le générateur les écarte, puis une seconde vérification indépendante les refuse.
+- **L'image d'origine reste visible.** Partout où le cours est cité, la partie de la page est dessinée depuis le PDF gardé sur l'appareil, sous la phrase, avec « Formule peut-être mal lue ». Dans le lecteur, le texte de la page prévient et l'image complète est à une touche.
+- Les formules de Word sans texte, auparavant oubliées en silence, laissent une marque « � » et leur image.
+
+| Première lecture, tirages 6 et 7 | |
+|---|---|
+| Fractions fausses situées sur une ligne marquée | 31 sur 32 |
+| Lignes mal lues **sans** marque | 16 sur 1 645 |
+| Cause | Angles et négations surmontés d'un trait, signe ⊕ lu « + », indices perdus |
+
+Après ces tirages, les traits au-dessus des lettres et les indices signalés en blanc sont marqués aussi. L'accent circonflexe d'un angle et le signe ⊕ ne le sont toujours pas.
+
+**Le prix :** sur les 136 vrais PDF, 23 % des lignes des cours français (surtout des mathématiques) et 3 % des lignes anglaises sont marquées. Les exercices passent de 535 à 476 en français et de 453 à 451 en anglais.
+
 ### Le reste n'a pas reculé
+
+Mesuré avant la règle ci-dessus.
 
 | 136 vrais PDF | Avant | Après |
 |---|---|---|
@@ -53,14 +77,14 @@ Quatre cours gagnent de 0,7 à 17 points de mots bien lus, grâce aux accents. D
 
 ### Limites
 
-- **Un exposant posé sur de grandes parenthèses se détache** : (2/3)ⁿ devient « (2/3) », avec le n sur une autre ligne. Le sens change. Une formule lue ne doit donc pas encore servir à fabriquer un exercice sans contrôle.
+- **Un exposant posé sur de grandes parenthèses se détache** : (2/3)ⁿ devient « (2/3) », avec le n sur une autre ligne. **Le sens change.** Ce défaut n'est pas corrigé. La ligne est marquée douteuse : aucun exercice n'en est tiré et l'image d'origine est montrée.
 - Exposants en lettres aplatis (eˣ lu « ex »), matrices, coefficients du binôme, bornes des sommes et intégrales.
-- Formules Word sans texte, et scans : rien n'est lu, et l'application ne le dit pas encore.
+- Formules Word sans texte : rien n'est lu, la place est marquée et l'image montrée. Un scan n'est toujours pas lu ; l'application le signale.
 - « 10, 200 » peut être un nombre ou une liste : laissé tel quel.
 
 ### Refaire
 
-`cargo test -p document-parser` lit deux cours écrits pour DivNova, un par langue ([sources](../../rust/document-parser/tests/fixtures/src)), et compare chaque formule. Les pages tirées au hasard ne sont pas dans le dépôt : leurs droits ne le permettent pas toujours.
+`cargo test -p document-parser` lit cinq documents écrits pour DivNova, en français et en anglais, dont un construit comme ceux de Word ([sources](../../rust/document-parser/tests/fixtures/src)), et compare chaque formule. Les pages tirées au hasard ne sont pas dans le dépôt : leurs droits ne le permettent pas toujours.
 
 ## English
 
@@ -81,15 +105,39 @@ Pages are drawn at random from public courses: mathematics, physics, electricity
 | 3 | 83 of 93 (89%) | 15 of 17 | 1 |
 | 4 | 67 of 77 (87%) | none outside a table | 3 |
 | 5 | 61 of 68 (90%) | 20 of 20 | 0 |
+| 6, wider sources | 116 of 145 (80%) | 17 of 18 | 0 |
+| 7, wider sources | 91 of 94 (97%) | 24 of 26 | 0 |
 
-- **The target was 95%. It is not reached.**
+- **The step is not finished.** Only one draw of seven is above 95%, and it holds no fraction written with Word, the case that failed most in draw 6.
+- Draws 6 and 7 come from 48 repositories never opened before: chemistry, physics, optics, statistics, finance, accounting, economics, electronics, computing, lower and upper secondary, university. Pages in German, Spanish and Chinese were left out of the count.
+- Draw 6 showed that **every fraction bar of Word was invisible** to the PDF library. Fixed after the draw: on those pages, now known, Bayes' formula and 1/√n are right. A measure on unseen Word documents is still missing.
 - In draw 5 the 7 missed fractions all come from one page made with Word, whose formulas hold no readable text. `pdftotext` cannot read them either. The other 61 are right.
 - Draw 5 is small, and one of its pages shares some exercises with a page of draw 4, so its result is on the kind side.
 - A table of 600 decimals is read exactly as by `pdftotext`. It is left out of the decimals, since it would drown the rest.
 - After this draw only the spaces of squeezed lines were fixed; the fractions of the five draws did not change.
 - A fraction counts as right even when the power set on its brackets is lost (see the limits).
 
+### What DivNova does with an uncertain reading
+
+A line is marked **doubtful** as soon as it holds a rebuilt fraction or root, a power or an index in letters, a sum, an integral, a matrix, a sign without text, or two pieces too close to be text. A plain power such as x² is not.
+
+- **No exercise** rests on a doubtful line. The generator leaves them out, then a second, independent check refuses them.
+- **The original picture stays visible.** Wherever the course is quoted, that part of the page is drawn from the PDF kept on the device, under the sentence, with "This formula may be misread". In the reader, the text of the page gives a warning and the whole picture is one tap away.
+- Word formulas without text, silently forgotten before, leave a "�" mark and their picture.
+
+| First reading, draws 6 and 7 | |
+|---|---|
+| Wrong fractions on a marked line | 31 of 32 |
+| Misread lines **without** a mark | 16 of 1,645 |
+| Cause | Angles and negations with a line above, the sign ⊕ read "+", lost indices |
+
+After these draws, lines above letters and indices given as blanks are marked too. The hat of an angle and the sign ⊕ are still not.
+
+**The price:** on the 136 real PDFs, 23% of the lines of the French courses (mostly mathematics) and 3% of the English lines are marked. Exercises go from 535 to 476 in French and from 453 to 451 in English.
+
 ### Nothing else went backwards
+
+Measured before the rule above.
 
 | 136 real PDFs | Before | After |
 |---|---|---|
@@ -103,11 +151,11 @@ Four courses gain 0.7 to 17 points of words read well, thanks to accents. Two lo
 
 ### Limits
 
-- **A power set on large brackets comes off**: (2/3)ⁿ becomes "(2/3)", with the n on another line. The meaning changes, so a formula read this way must not yet make an exercise without a check.
+- **A power set on large brackets comes off**: (2/3)ⁿ becomes "(2/3)", with the n on another line. **The meaning changes.** This defect is not fixed. The line is marked doubtful: no exercise is drawn from it and the original picture is shown.
 - Letter powers are flattened (eˣ read "ex"); matrices, binomial coefficients, bounds of sums and integrals.
-- Word formulas without text, and scans: nothing is read, and the app does not say so yet.
+- Word formulas without text: nothing is read, the place is marked and the picture shown. A scan is still not read; the app says so.
 - "10, 200" may be one number or a list: left as it is.
 
 ### Do it again
 
-`cargo test -p document-parser` reads two courses written for DivNova, one per language ([sources](../../rust/document-parser/tests/fixtures/src)), and compares every formula. The pages drawn at random are not in the repository: their rights do not always allow it.
+`cargo test -p document-parser` reads five documents written for DivNova, in French and English, one of them built the way Word does ([sources](../../rust/document-parser/tests/fixtures/src)), and compares every formula. The pages drawn at random are not in the repository: their rights do not always allow it.

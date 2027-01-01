@@ -7,14 +7,14 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 175 réussis sur 175 (1er janvier 2027) |
-| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 27 réussis sur 27 |
-| Tests Python : corpus, barème, reprise LoRA à blanc, petit modèle | 16 réussis sur 16 |
+| Tests Rust | 178 réussis sur 178 (1er janvier 2027) |
+| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 28 réussis sur 28 |
+| Tests Python : corpus, barème, reprise LoRA à blanc, verrou de l'entraînement, petit modèle | 17 réussis sur 17 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
 | Cours texte de 300 pages (6 000 phrases) | Lecture 4 ms, analyse 225 ms |
 | Lecture d'un PDF simple | Environ 6 ms par page |
-| Fractions lues sur des pages jamais vues | 61 sur 68 au dernier tirage, **objectif de 95 % non atteint** ([cinq tirages](benchmarks/MATH_READING.md)) |
+| Fractions lues sur des pages jamais vues | 80 % puis 97 % aux deux derniers tirages, **étape non terminée** ([sept tirages](benchmarks/MATH_READING.md)) |
 | Bibliothèque Rust (x86-64, optimisée) | 2,7 Mo |
 | `cargo audit` | Aucune vulnérabilité connue, 2 dépendances indirectes non maintenues |
 | Contraste des couleurs | 6,7:1 au minimum parmi les paires contrôlées (4,5:1 exigé par WCAG AA) |
@@ -23,11 +23,13 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 
 | Vérification | Android 14 | Android 8 |
 |---|---|---|
-| Tous les parcours, français et anglais, [exécution 53063325241](https://github.com/divinio28/DivNova/actions/runs/53063325241) | 23 réussis sur 23 | 23 réussis sur 23 |
+| Tous les parcours, français et anglais, [exécution 53117653913](https://github.com/divinio28/DivNova/actions/runs/53117653913) | 23 réussis sur 23 | 23 réussis sur 23 |
 | Arrêt complet puis réouverture, réponses de calcul et de chronologie gardées, français et anglais | Réussi | Réussi |
 | Installation et démarrage de l'APK debug | Réussi | Réussi |
 
-Code testé : `1b13365`. L'APK debug de cette exécution (20,4 Mo) est gardé comme artefact GitHub Actions jusqu'au 8 janvier 2027. **La nouvelle lecture des fractions est plus récente : elle n'a pas encore tourné sur Android.** Trois exécutions avaient échoué avant celle-ci (voir les échecs conservés).
+Code testé : `9d6174f`, avec la lecture des fractions. L'APK debug de cette exécution (20,5 Mo) est gardé comme artefact GitHub Actions jusqu'au 8 janvier 2027. L'exécution précédente ([53063325241](https://github.com/divinio28/DivNova/actions/runs/53063325241), `1b13365`) avait réussi aussi, après trois échecs conservés plus bas.
+
+**Plus récent, pas encore passé sur Android :** la mise à l'écart des formules douteuses et l'affichage de leur image d'origine. Deux parcours sont écrits pour eux, en français et en anglais (`FormulaFlowTest`). Le code Kotlin de ces écrans n'a pas encore été compilé : il n'y a pas de SDK Android hors de la CI.
 
 **Relecture à l'œil** de ces écrans dans les deux langues. Elle a trouvé quatre défauts, corrigés : un écart de 4,4 milliards d'années affiché « 88 532 704 ans », la question suivante cachée par l'ancienne position de défilement, l'exemple résolu identique à l'exercice similaire, la correction cachée par le clavier.
 
@@ -138,7 +140,7 @@ La seconde colonne est **optimiste** : les règles ont été corrigées à parti
 **Documents**
 - Pas de DOCX, pas d'OCR : un scan est signalé, pas lu.
 - Les images sont comptées, pas analysées. Le texte pivoté est ignoré et signalé.
-- Une fraction ou une racine simple est lue dans sa phrase. Un exposant posé sur de grandes parenthèses, une matrice ou une somme perdent leur structure ([mesures](benchmarks/MATH_READING.md)). Aucune formule lue n'est calculée.
+- Une fraction ou une racine simple est lue dans sa phrase. **Un exposant posé sur de grandes parenthèses se détache** : (2/3)ⁿ est lu « (2/3) ». Une matrice ou une somme perdent leur structure ([mesures](benchmarks/MATH_READING.md)). Ces lignes sont marquées douteuses : elles ne donnent aucun exercice.
 - Un tableau à longues cellules peut être pris pour des colonnes, et l'inverse. Un titre en gras de même taille que le texte, sans numéro ni capitales, n'est pas reconnu.
 - Une phrase coupée entre deux pages donne deux fragments. Un mot composé coupé à son trait d'union (« peut-/être ») perd ce trait.
 - Langues écrites de droite à gauche non prises en charge.

@@ -176,7 +176,7 @@ fn leads(kb: &KnowledgeBase) -> Vec<Lead> {
             let sentence = &kb.sentences()[s];
             let text = &sentence.text;
             // The classifier must agree: two independent signs are better than one.
-            if sentence.kind != SentenceKind::Definition || !is_self_contained(text) {
+            if sentence.kind != SentenceKind::Definition || sentence.doubtful || !is_self_contained(text) {
                 continue;
             }
             let Some(start) = text.find(&definition.term) else {
@@ -407,7 +407,7 @@ fn blanks(kb: &KnowledgeBase) -> Vec<Blank> {
                 .iter()
                 .any(|r| r.sentence == *s && (r.from == concept || r.to == concept));
             let usable = sentence.kind == SentenceKind::Definition || related;
-            if !usable || !is_self_contained(&sentence.text) {
+            if !usable || sentence.doubtful || !is_self_contained(&sentence.text) {
                 continue;
             }
             let once = c.mentions.iter().filter(|m| m.0 == *s).count() == 1;

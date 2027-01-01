@@ -96,6 +96,9 @@ pub struct Page {
     pub lines: Vec<Line>,
     /// Blocks, in text order, never overlapping.
     pub blocks: Vec<Block>,
+    /// Lines holding a formula whose text may not say what the page shows. They can be
+    /// quoted beside their picture, never asked about.
+    pub doubtful: Vec<Span>,
     /// Reading problems.
     pub issues: Vec<PageIssue>,
 }
@@ -123,6 +126,9 @@ impl Document {
             }
             if page.lines.iter().any(|l| l.span.slice(&page.text).is_none()) {
                 return Err(bad("line"));
+            }
+            if page.doubtful.iter().any(|s| s.slice(&page.text).is_none()) {
+                return Err(bad("doubtful"));
             }
         }
         if !pages.iter().any(|p| p.text.chars().any(char::is_alphanumeric)) {
@@ -163,6 +169,44 @@ impl Document {
     /// Readable quotation of a place, see [`text_engine::clean`].
     pub fn quote(&self, source: SourceRef) -> Option<String> {
         self.raw(source).map(clean)
+    }
+
+    /// Whether a place touches a formula that may be misread.
+    pub fn is_doubtful(&self, source: SourceRef) -> bool {
+        self.page(source.page)
+            .is_some_and(|p| p.doubtful.iter().any(|s| s.overlaps(source.span)))
+    }
+
+    /// Parts of the page to show as pictures, so that the reader can check a doubtful
+    /// formula. Empty when nothing is in doubt.
+    pub fn originals(&self, source: SourceRef) -> Vec<BBox> {
+        let mut out: Vec<BBox> = Vec::new();
+        if !self.is_doubtful(source) {
+            return out;
+        }
+        for line in self.regions(source) {
+            // A fraction or a sum goes above and below its line.
+            let more = 1.3 * (line.y1 - line.y0);
+            let line = BBox {
+                x0: (line.x0 - 0.01).max(0.0),
+                y0: (line.y0 - more).max(0.0),
+                x1: (line.x1 + 0.01).min(1.0),
+                y1: (line.y1 + more).min(1.0),
+            };
+            match out.last_mut() {
+                // Lines of one paragraph make one picture; the next column makes another.
+                Some(b) if line.y0 <= b.y1 && line.y1 >= b.y0 && line.x0 < b.x1 && line.x1 > b.x0 => {
+                    *b = BBox {
+                        x0: b.x0.min(line.x0),
+                        y0: b.y0.min(line.y0),
+                        x1: b.x1.max(line.x1),
+                        y1: b.y1.max(line.y1),
+                    };
+                }
+                _ => out.push(line),
+            }
+        }
+        out
     }
 
     /// Rectangles of the lines touched by a place, for highlighting.

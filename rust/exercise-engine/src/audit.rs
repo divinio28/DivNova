@@ -42,6 +42,10 @@ fn check(auditor: &Auditor, exercise: &Exercise) -> Result<(), String> {
     let ensure = |ok: bool, why: &str| if ok { Ok(()) } else { Err(why.to_string()) };
     let sentence = |clue: &Masked| -> Result<String, String> {
         let known = kb.sentences().get(clue.sentence).ok_or("unknown sentence")?;
+        ensure(
+            !document.is_doubtful(known.source),
+            "the question holds a formula that may be misread",
+        )?;
         let quoted = document.quote(known.source).ok_or("sentence outside the document")?;
         let rebuilt = format!("{}{}{}", clue.before, clue.hidden, clue.after);
         ensure(rebuilt == quoted, "the question is not a sentence of the document")?;

@@ -273,3 +273,57 @@ fn fractions_and_decimals_of_an_english_course() {
         "This underlined sentence holds no fraction",
     );
 }
+
+/// Lines marked as holding a formula that may be misread.
+fn doubtful(bytes: &[u8]) -> Vec<String> {
+    let course = parse_bytes(bytes).unwrap();
+    let page = &course.pages()[0];
+    page.doubtful
+        .iter()
+        .map(|s| s.slice(&page.text).unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn formulas_that_may_be_misread_are_marked_and_plain_text_is_not() {
+    for (bytes, marks) in [
+        (&include_bytes!("fixtures/formules_fr.pdf")[..], ["d/t", "E/t", "e−kx"]),
+        (&include_bytes!("fixtures/formulas_en.pdf")[..], ["S/n", "r/n", "e−rt"]),
+    ] {
+        let lines = doubtful(bytes);
+        for mark in marks {
+            assert!(
+                lines.iter().any(|l| l.contains(mark)),
+                "{mark} is not marked: {lines:?}"
+            );
+        }
+        // The power of the large brackets comes off: it must be marked too.
+        assert!(lines.len() <= 5, "too much is marked: {lines:?}");
+    }
+    assert!(doubtful(OFFICE).is_empty() && doubtful(COLUMNS).is_empty());
+}
+
+#[test]
+fn word_formulas() {
+    let bytes = include_bytes!("fixtures/like_word.pdf");
+    let course = parse_bytes(bytes).unwrap();
+    let text = &course.pages()[0].text;
+    assert!(text.contains("d/t dans ce cours."), "{text}");
+    // Signs the file passes off as spaces are shown as unread, not forgotten.
+    assert!(text.contains("par la relation \u{fffd}"), "{text}");
+    assert_eq!(doubtful(bytes).len(), 2);
+    // The reader gets the part of the page to look at, fraction included.
+    let place = SourceRef {
+        page: 1,
+        span: course.pages()[0].doubtful[0],
+    };
+    let [picture] = course.originals(place)[..] else {
+        panic!()
+    };
+    assert!(picture.y0 * 842.0 < 842.0 - 714.0 && picture.y1 * 842.0 > 842.0 - 692.0);
+    let plain = SourceRef {
+        page: 1,
+        span: course.pages()[0].lines.last().unwrap().span,
+    };
+    assert!(course.originals(plain).is_empty());
+}

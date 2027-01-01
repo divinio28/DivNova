@@ -17,7 +17,8 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 | Fonction | État |
 |---|---|
 | Lire les PDF qui contiennent du texte et les fichiers TXT : pages, titres, colonnes, listes | Terminé et testé |
-| Lire les fractions, racines et décimaux d'un PDF dans leur phrase | **Expérimental**, objectif de 95 % non atteint : 61 fractions sur 68 au dernier tirage de pages jamais vues, pas encore testé sur Android ([mesures et limites](docs/benchmarks/MATH_READING.md)) |
+| Lire les fractions, racines et décimaux d'un PDF dans leur phrase | **Expérimental, étape non terminée** : 80 % puis 97 % de fractions justes aux deux derniers tirages de pages jamais vues, et un exposant posé sur des parenthèses se perd encore ([mesures et limites](docs/benchmarks/MATH_READING.md)) |
+| Formule peut-être mal lue : aucun exercice n'en est tiré, et son image d'origine est montrée à côté du texte | Implémenté et testé dans le moteur, **pas encore testé sur Android** |
 | Extraire définitions, notions et relations, avec la phrase qui les justifie | Terminé et testé |
 | Résumer avec des phrases du cours, retrouver un passage | Terminé et testé |
 | QCM, vrai ou faux, textes à compléter, associations, page à l'appui | Terminé et testé sur émulateur ; essayé sur un téléphone, qui a révélé un défaut corrigé depuis |
@@ -94,7 +95,8 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | Feature | Status |
 |---|---|
 | Read text PDFs and TXT files: pages, headings, columns, lists | Done and tested |
-| Read the fractions, roots and decimals of a PDF inside their sentence | **Experimental**, 95% target not reached: 61 fractions of 68 in the last draw of unseen pages, not tested on Android yet ([figures and limits](docs/benchmarks/MATH_READING.md#english)) |
+| Read the fractions, roots and decimals of a PDF inside their sentence | **Experimental, step not finished**: 80% then 97% of fractions right in the last two draws of unseen pages, and a power set on brackets is still lost ([figures and limits](docs/benchmarks/MATH_READING.md#english)) |
+| A formula that may be misread: no exercise is drawn from it, and its original picture is shown beside the text | Implemented and tested in the engine, **not tested on Android yet** |
 | Extract definitions, concepts and relations, with the sentence that supports them | Done and tested |
 | Summaries made of course sentences, passage search | Done and tested |
 | Multiple choice, true or false, fill in the blanks, matching, with page references | Done and tested on emulators; a phone trial revealed a defect, fixed since |

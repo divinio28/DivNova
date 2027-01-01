@@ -308,3 +308,55 @@ fn selection_follows_the_learner() {
     });
     assert!(next.exercises.iter().all(|e| !seen.contains(&e.id)));
 }
+
+/// A formula read at nine chances out of ten is no ground for a question.
+#[test]
+fn no_question_rests_on_a_formula_that_may_be_misread() {
+    for (bytes, plain, risky) in [
+        (
+            &include_bytes!("../../document-parser/tests/fixtures/formules_fr.pdf")[..],
+            ["trajectoire", "turbine"],
+            ["vitesse moyenne", "puissance", "atténuation"],
+        ),
+        (
+            &include_bytes!("../../document-parser/tests/fixtures/formulas_en.pdf")[..],
+            ["sample", "dividend"],
+            ["arithmetic mean", "interest", "discount factor"],
+        ),
+    ] {
+        let asked = |document: &Document| {
+            let kb = Engine::default().analyze(document, None).unwrap();
+            let auditor = Auditor::new(&kb, document);
+            let mut sentences = HashSet::new();
+            for seed in 0..25 {
+                let (exercises, refused) = pool(document, &kb, seed);
+                assert_eq!(refused, 0);
+                for e in &exercises {
+                    assert!(auditor.check(e).is_ok());
+                    sentences.extend(e.evidence().iter().map(|s| kb.sentences()[*s].text.to_lowercase()));
+                }
+            }
+            sentences
+        };
+        let (document, _) = read(bytes);
+        let said = asked(&document);
+        let has = |said: &HashSet<String>, word: &str| said.iter().any(|s| s.contains(word));
+        for word in plain {
+            assert!(has(&said, word), "nothing on {word}: {said:?}");
+        }
+        for word in risky {
+            assert!(!has(&said, word), "a question on {word}: {said:?}");
+        }
+        // Without the marks the same sentences would be asked about: the guard does the work.
+        let mut pages = document.pages().to_vec();
+        pages.iter_mut().for_each(|p| p.doubtful.clear());
+        let unguarded = Document::new(document.format(), true, pages).unwrap();
+        let said = asked(&unguarded);
+        assert!(risky.iter().any(|w| has(&said, w)), "{said:?}");
+        // The second check refuses them too, whoever wrote them.
+        let kb = Engine::default().analyze(&unguarded, None).unwrap();
+        let strict = Auditor::new(&kb, &document);
+        let (exercises, _) = pool(&unguarded, &kb, 1);
+        assert!(exercises.iter().any(|e| strict.check(e).is_err()));
+    }
+}

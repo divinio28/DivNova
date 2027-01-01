@@ -51,6 +51,9 @@ pub struct Sentence {
     pub kind: SentenceKind,
     /// Confidence of the classifier, when it has one.
     pub confidence: Option<f32>,
+    /// It holds a formula that may be misread: it can be shown beside the picture of the
+    /// page, never turned into a question.
+    pub doubtful: bool,
 }
 
 /// Definition written in the document.

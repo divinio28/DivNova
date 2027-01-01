@@ -20,14 +20,16 @@ pub struct Bar {
 /// Longest fraction read, in characters, above or below the bar.
 const MOST_SIGNS: usize = 120;
 
-/// Replaces every stacked fraction by one sign holding its text.
-pub(crate) fn join(mut glyphs: Vec<Glyph>, bars: &[Bar]) -> Vec<Glyph> {
+/// Replaces every stacked fraction by one sign holding its text. The second value holds
+/// the bars that made neither a fraction nor a root.
+pub(crate) fn join(mut glyphs: Vec<Glyph>, bars: &[Bar]) -> (Vec<Glyph>, Vec<Bar>) {
     let bars = candidates(bars);
     // Before, for the sums inside a fraction; after, for the brackets around one.
     settle(&mut glyphs, true);
     if bars.is_empty() || glyphs.is_empty() {
-        return glyphs;
+        return (glyphs, bars);
     }
+    let mut left = Vec::new();
     let mut glyphs: Vec<Option<Glyph>> = glyphs.into_iter().map(Some).collect();
     // Small bars first: a fraction can be inside another one.
     for bar in &bars {
@@ -36,13 +38,14 @@ pub(crate) fn join(mut glyphs: Vec<Glyph>, bars: &[Bar]) -> Vec<Glyph> {
             continue;
         }
         let Some(found) = read(&glyphs, *bar, &bars) else {
+            left.push(*bar);
             continue;
         };
         replace(&mut glyphs, found);
     }
     let mut glyphs: Vec<Glyph> = glyphs.into_iter().flatten().collect();
     settle(&mut glyphs, false);
-    glyphs
+    (glyphs, left)
 }
 
 fn replace(glyphs: &mut [Option<Glyph>], found: Found) {
@@ -70,6 +73,12 @@ fn root(glyphs: &[Option<Glyph>], bar: Bar, bars: &[Bar]) -> Option<Found> {
     };
     let reach = |g: &Glyph| (0.45 * g.size..2.6 * g.size).contains(&(g.y - bar.y));
     let inside = || glyphs.iter().enumerate().filter_map(|(i, g)| Some((i, g.as_ref()?)));
+    // The first line under the bar, with its powers; the next one may be larger.
+    let first = inside()
+        .filter(|(_, g)| under(g) && reach(g))
+        .min_by(|a, b| a.1.y.total_cmp(&b.1.y))
+        .map(|(_, g)| g.y + 0.9 * g.size)?;
+    let reach = |g: &Glyph| reach(g) && g.y < first;
     let size = inside()
         .filter(|(_, g)| under(g) && reach(g))
         .map(|(_, g)| g.size)
@@ -546,7 +555,7 @@ mod tests {
     }
 
     fn read_line(page: Vec<Glyph>, bars: &[Bar]) -> String {
-        let joined = join(page, bars);
+        let (joined, _) = join(page, bars);
         line_text(&joined.iter().collect::<Vec<_>>(), 100.0)
     }
 
@@ -615,7 +624,7 @@ mod tests {
                 y: 102.0,
             }];
             let count = page.len();
-            join(page, &bars).len() == count
+            join(page, &bars).0.len() == count
         };
         // An underlined word inside a sentence.
         assert!(draw(
@@ -630,7 +639,7 @@ mod tests {
         // Conditions around the arrow of a reaction.
         assert!(draw((50.0, "1) LiAlH"), (50.0, "2) HO Br"), (50.0, 88.0)));
         // Nothing above: a mean or a root.
-        assert!(join(vec![], &[]).is_empty());
+        assert!(join(vec![], &[]).0.is_empty());
     }
 
     #[test]

@@ -82,6 +82,9 @@
     <string name="reader_previous">Page précédente</string>
     <string name="reader_next">Page suivante</string>
     <string name="reader_unavailable">Cette page ne peut pas être affichée. Son texte extrait reste disponible.</string>
+    <string name="formula_to_check">Formule peut-être mal lue. La voici dans le cours :</string>
+    <string name="formula_original">Formule de la page %1$d, telle qu\'elle est imprimée</string>
+    <string name="formulas_to_check">Des formules de cette page sont peut-être mal lues. Affichez l\'image de la page pour les vérifier.</string>
     <string name="issue_scanned">Sans doute une page scannée : elle n\'a pas été analysée.</string>
     <string name="issue_no_text">Aucun texte sur cette page.</string>
     <string name="issue_columns">Plusieurs colonnes : vérifiez l\'ordre de lecture.</string>

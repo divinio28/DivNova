@@ -9,6 +9,8 @@
 //! 3. every exercise is checked again by [`audit`], written independently of the
 //!    generator, and is thrown away if anything does not match.
 //!
+//! A sentence holding a formula that may be misread is never used.
+//!
 //! When the document does not hold enough, fewer exercises are returned, down to
 //! none. That is a result, not a failure.
 

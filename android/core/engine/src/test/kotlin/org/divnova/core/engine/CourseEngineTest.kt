@@ -60,6 +60,36 @@ class CourseEngineTest {
     }
 
     @Test
+    fun `a doubtful formula comes with its picture and is never asked about`() = runBlocking {
+        for ((name, risky, plain) in listOf(
+            Triple("formules_fr.pdf", "vitesse moyenne", "trajectoire"),
+            Triple("formulas_en.pdf", "arithmetic mean", "A sample"),
+        )) {
+            engine.open(fixture(name)).use { course ->
+                val quotes = course.chapters().flatMap { course.chapterSentences(it.index) }
+                val doubtful = quotes.first { risky in it.text }.originals.single()
+                assertTrue(doubtful.left < doubtful.right && doubtful.top < doubtful.bottom && doubtful.bottom <= 1f)
+                assertTrue(quotes.first { plain in it.text }.originals.isEmpty())
+                assertTrue(course.page(1u)!!.doubtful)
+                // The lesson that the learner opens holds the formula and its picture.
+                val shown = course.lesson(0u, 1u).flatMap { step ->
+                    when (step) {
+                        is LessonStep.Notion -> listOfNotNull(step.lesson.definition) + step.lesson.facts
+                        is LessonStep.Reading -> step.quotes
+                        else -> emptyList()
+                    }
+                }
+                assertTrue(shown.any { it.originals.isNotEmpty() })
+                val exercises = ExerciseKind.entries.flatMap { kind ->
+                    course.practice(PracticeRequest(null, null, listOf(kind), 50u, emptyList(), emptyList(), 1u)).exercises
+                }
+                assertTrue(exercises.isNotEmpty())
+                exercises.flatMap { it.proof }.forEach { assertTrue(it.full.originals.isEmpty(), it.full.text) }
+            }
+        }
+    }
+
+    @Test
     fun `a diagnostic then a session follow the answers in both languages`() = runBlocking {
         for (name in listOf("digestion_fr.txt", "markets_en.txt")) {
             engine.open(fixture(name)).use { course ->

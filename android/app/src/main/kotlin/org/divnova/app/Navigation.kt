@@ -5,7 +5,9 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -15,6 +17,7 @@ import org.divnova.core.engine.ffi.ExerciseKind
 import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.Source
 import org.divnova.feature.course.ConceptScreen
+import org.divnova.feature.course.CoursePages
 import org.divnova.feature.course.CourseScreen
 import org.divnova.feature.course.CourseViewModel
 import org.divnova.feature.course.LessonScreen
@@ -72,6 +75,13 @@ fun DivNovaNavigation(container: AppContainer) {
     fun courseModel(entry: NavBackStackEntry): CourseViewModel =
         viewModel(entry, factory = viewModelFactory { initializer { CourseViewModel(container.courses, entry.courseId()) } })
 
+    // Its screens can show a formula as printed in the file of the course.
+    fun NavGraphBuilder.courseScreen(
+        route: String,
+        arguments: List<NamedNavArgument>,
+        content: @Composable (NavBackStackEntry) -> Unit,
+    ) = composable(route, arguments) { entry -> CoursePages(container.courses.file(entry.courseId())) { content(entry) } }
+
     NavHost(navigation, startDestination = "library") {
         composable("library") {
             LibraryScreen(
@@ -115,7 +125,7 @@ fun DivNovaNavigation(container: AppContainer) {
                 onBack = back,
             )
         }
-        composable("course/{id}", listOf(courseArgument)) { entry ->
+        courseScreen("course/{id}", listOf(courseArgument)) { entry ->
             val id = entry.courseId()
             CourseScreen(
                 viewModel = courseModel(entry),
@@ -129,7 +139,7 @@ fun DivNovaNavigation(container: AppContainer) {
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
         }
-        composable("course/{id}/time", listOf(courseArgument)) { entry ->
+        courseScreen("course/{id}/time", listOf(courseArgument)) { entry ->
             val id = entry.courseId()
             TimeExerciseScreen(
                 viewModel = viewModel(entry, factory = viewModelFactory { initializer { TimeViewModel(container.courses, id) } }),
@@ -137,7 +147,7 @@ fun DivNovaNavigation(container: AppContainer) {
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
         }
-        composable(
+        courseScreen(
             "course/{id}/session/{mode}?chapter={chapter}",
             listOf(
                 courseArgument,
@@ -158,14 +168,14 @@ fun DivNovaNavigation(container: AppContainer) {
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
         }
-        composable(
+        courseScreen(
             "course/{id}/lesson/{chapter}",
             listOf(courseArgument, navArgument("chapter") { type = NavType.IntType }),
         ) { entry ->
             val id = entry.courseId()
             LessonScreen(courseModel(entry), entry.int("chapter"), back) { navigation.navigate(readerRoute(id, it)) }
         }
-        composable(
+        courseScreen(
             "course/{id}/concept/{index}",
             listOf(courseArgument, navArgument("index") { type = NavType.IntType }),
         ) { entry ->
@@ -181,7 +191,7 @@ fun DivNovaNavigation(container: AppContainer) {
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
         }
-        composable(
+        courseScreen(
             "course/{id}/practice?chapter={chapter}&concept={concept}&count={count}&mistakes={mistakes}&kinds={kinds}",
             listOf(courseArgument) + listOf("chapter" to -1, "concept" to -1, "count" to 10).map { (name, value) ->
                 navArgument(name) { type = NavType.IntType; defaultValue = value }
@@ -194,7 +204,7 @@ fun DivNovaNavigation(container: AppContainer) {
             val choice = remember(entry) { entry.practiceChoice() }
             PracticeScreen(courseModel(entry), choice, back) { navigation.navigate(readerRoute(id, it)) }
         }
-        composable(
+        courseScreen(
             "course/{id}/reader?page={page}&start={start}&end={end}",
             listOf(courseArgument) + listOf("page", "start", "end").map { name ->
                 navArgument(name) { type = NavType.IntType; defaultValue = 0 }

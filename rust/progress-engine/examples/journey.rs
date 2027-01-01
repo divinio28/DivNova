@@ -150,9 +150,15 @@ fn follow(path: &str) {
     if asked.len() != diagnostic.len() {
         pupil.faults.push("a notion asked twice in the diagnostic".into());
     }
-    // A new session starts with what was missed, explained first.
+    // A new session starts with what was missed, explained first. In a very short course,
+    // a later answer about several notions may already have made up for it.
+    let known: Vec<Attempt> = pupil.past.clone();
+    let weak = progress(&document, &kb, &known)
+        .notions
+        .iter()
+        .any(|n| n.skill.is_weak());
     let first = pupil.session(Mode::Adaptive, 2, |_| true);
-    if diagnostic.len() > 1
+    if weak
         && first
             .first()
             .is_none_or(|s| s.reason != Reason::Mistake || s.support.before.is_none())
