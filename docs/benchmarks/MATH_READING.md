@@ -33,15 +33,41 @@ Pages tirées au hasard dans des cours publics : mathématiques, physique, élec
 | 5 | 61 sur 68 (90 %) | 20 sur 20 | 0 |
 | 6, sources élargies | 116 sur 145 (80 %) | 17 sur 18 | 0 |
 | 7, sources élargies | 91 sur 94 (97 %) | 24 sur 26 | 0 |
+| 8, Word, fractions longues, exposants | 141 sur 175 (81 %) | non comptés | 1 |
 
-- **L'étape n'est pas terminée.** Un seul tirage sur sept dépasse 95 %, et il ne contient aucune fraction écrite avec Word, le cas qui échouait le plus au tirage 6.
+- **L'étape n'est pas terminée.** Un seul tirage sur huit dépasse 95 %, et l'objectif doit être tenu plusieurs fois de suite.
 - Les tirages 6 et 7 viennent de 48 dépôts jamais ouverts auparavant : chimie, physique, optique, statistiques, finance, comptabilité, économie, électronique, informatique, collège, lycée, prépa, université. Les pages en allemand, en espagnol et en chinois ont été écartées du compte.
-- Le tirage 6 a montré que **toutes les barres de fraction de Word étaient invisibles** pour la bibliothèque PDF. Corrigé après le tirage : sur ces pages déjà vues, la formule de Bayes et 1/√n sont maintenant justes. Il manque une mesure sur des documents Word jamais vus.
+- Le tirage 6 a montré que **toutes les barres de fraction de Word étaient invisibles** pour la bibliothèque PDF. Corrigé après le tirage : sur ces pages déjà vues, la formule de Bayes et 1/√n sont maintenant justes. Mesuré sur d'autres documents au tirage 8.
 - Au tirage 5, les 7 fractions manquées viennent toutes d'une page faite avec Word, dont les formules n'ont aucun texte lisible. `pdftotext` ne les lit pas non plus. Les 61 autres sont justes.
 - Le tirage 5 est petit, et une de ses pages reprend en partie les exercices d'une page du tirage 4. Son résultat est donc plutôt favorable.
 - Un tableau de 600 décimaux est lu exactement comme par `pdftotext`. Il n'est pas compté dans les décimaux, car il écraserait le reste.
 - Après ce tirage, seuls les espaces des lignes serrées ont été corrigés ; les fractions des cinq tirages n'ont pas changé.
 - Une fraction est comptée juste même si l'exposant posé sur ses parenthèses est perdu (voir les limites).
+
+### Tirage 8 en détail : Word, fractions longues, exposants
+
+35 pages choisies pour leur difficulté dans des dépôts jamais utilisés, lues une fois avec le commit `bbbf3cb`.
+
+| | Fractions justes |
+|---|---|
+| Documents Word dont les formules ont un texte | 83 sur 87 (95 %) |
+| Documents LaTeX | 58 sur 61 (95 %) |
+| Une page LaTeX dont la lecture s'est arrêtée au début | 0 sur 27 |
+
+- **Word : trois pages sur dix-neuf n'ont aucun texte dans leurs formules** (un même auteur). Rien n'y est lisible. Elles sont marquées et montrées en image, et ne sont pas dans le taux. 39 des 87 fractions viennent d'une seule page de corrigé, et 72 d'un même auteur : ce résultat doit être confirmé sur d'autres.
+- **Fractions longues** (plusieurs signes en haut ou en bas) : environ 70 rencontrées dans les pages lues, 3 fausses. Deux viennent d'une police qui donne « ´ » pour le signe moins, la troisième d'une somme au dénominateur.
+- **Page perdue :** un seul signe inconnu arrête toute la page. L'application l'annonce. Cela touche 58 pages sur 6 577 (0,9 %) dans 350 documents tirés au hasard.
+
+Exposants, comptés par programme sur 104 documents, 3 257 exposants en français et en anglais, face à MuPDF :
+
+| Exposant | Écrit en exposant |
+|---|---|
+| Chiffres, comme x² | 1 177 sur 1 227 (96 %) |
+| Signe et chiffres, comme 10⁻³ | 303 sur 305 (99 %) |
+| **Sur une parenthèse**, comme (a + b)² | **202 sur 342 (59 %)** |
+| **Lettres ou calcul**, comme eˣ ou 2ⁿ⁺¹ | **72 sur 1 383 (5 %)** |
+
+**Les exposants en lettres et ceux posés sur des parenthèses sont donc le premier défaut à corriger.** En attendant, leurs lignes sont marquées douteuses.
 
 ### Ce que DivNova fait d'une lecture incertaine
 
@@ -107,15 +133,41 @@ Pages are drawn at random from public courses: mathematics, physics, electricity
 | 5 | 61 of 68 (90%) | 20 of 20 | 0 |
 | 6, wider sources | 116 of 145 (80%) | 17 of 18 | 0 |
 | 7, wider sources | 91 of 94 (97%) | 24 of 26 | 0 |
+| 8, Word, long fractions, powers | 141 of 175 (81%) | not counted | 1 |
 
-- **The step is not finished.** Only one draw of seven is above 95%, and it holds no fraction written with Word, the case that failed most in draw 6.
+- **The step is not finished.** Only one draw of eight is above 95%, and the target must be held several times in a row.
 - Draws 6 and 7 come from 48 repositories never opened before: chemistry, physics, optics, statistics, finance, accounting, economics, electronics, computing, lower and upper secondary, university. Pages in German, Spanish and Chinese were left out of the count.
-- Draw 6 showed that **every fraction bar of Word was invisible** to the PDF library. Fixed after the draw: on those pages, now known, Bayes' formula and 1/√n are right. A measure on unseen Word documents is still missing.
+- Draw 6 showed that **every fraction bar of Word was invisible** to the PDF library. Fixed after the draw: on those pages, now known, Bayes' formula and 1/√n are right. Measured on other documents in draw 8.
 - In draw 5 the 7 missed fractions all come from one page made with Word, whose formulas hold no readable text. `pdftotext` cannot read them either. The other 61 are right.
 - Draw 5 is small, and one of its pages shares some exercises with a page of draw 4, so its result is on the kind side.
 - A table of 600 decimals is read exactly as by `pdftotext`. It is left out of the decimals, since it would drown the rest.
 - After this draw only the spaces of squeezed lines were fixed; the fractions of the five draws did not change.
 - A fraction counts as right even when the power set on its brackets is lost (see the limits).
+
+### Draw 8 in detail: Word, long fractions, powers
+
+35 pages chosen for their difficulty in repositories never used before, read once with commit `bbbf3cb`.
+
+| | Fractions right |
+|---|---|
+| Word documents whose formulas have a text | 83 of 87 (95%) |
+| LaTeX documents | 58 of 61 (95%) |
+| One LaTeX page whose reading stopped at the start | 0 of 27 |
+
+- **Word: three pages of nineteen have no text in their formulas** (one author). Nothing can be read there. They are marked and shown as pictures, and are not in the rate. 39 of the 87 fractions come from a single page of solutions, and 72 from one author: this result needs others to confirm it.
+- **Long fractions** (several signs above or below): about 70 met in the pages read, 3 wrong. Two come from a font that gives "´" for the minus sign, the third from a sum in the denominator.
+- **Lost page:** a single unknown sign stops the whole page. The app says so. It touches 58 pages of 6,577 (0.9%) in 350 documents drawn at random.
+
+Powers, counted by a program on 104 documents, 3,257 powers in French and English, against MuPDF:
+
+| Power | Written as a power |
+|---|---|
+| Digits, such as x² | 1,177 of 1,227 (96%) |
+| Sign and digits, such as 10⁻³ | 303 of 305 (99%) |
+| **On a bracket**, such as (a + b)² | **202 of 342 (59%)** |
+| **Letters or a calculation**, such as eˣ or 2ⁿ⁺¹ | **72 of 1,383 (5%)** |
+
+**Powers in letters and powers on brackets are therefore the first defect to fix.** Until then their lines are marked doubtful.
 
 ### What DivNova does with an uncertain reading
 

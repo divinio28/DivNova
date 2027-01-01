@@ -13,7 +13,7 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Progression essayée sur 136 vrais PDF, pages vérifiées par un autre lecteur. [Résultats](docs/benchmarks/PROGRESSION_REAL_PDF.md). [Guide d'essai sur téléphone](docs/PHONE_TRIAL.md).
 - Base de données version 5 : réponses au calcul et à la chronologie. Tout le reste est conservé.
 
-- Lecture des fractions, des racines et des décimaux dans leur phrase, **expérimentale, non terminée** : 80 % puis 97 % de fractions justes aux deux derniers tirages de pages jamais vues. [Mesures](docs/benchmarks/MATH_READING.md).
+- Lecture des fractions, des racines et des décimaux dans leur phrase, **expérimentale, non terminée** : 97 % puis 81 % de fractions justes aux deux derniers tirages de pages jamais vues. [Mesures](docs/benchmarks/MATH_READING.md).
 - Formules peut-être mal lues : marquées, jamais utilisées pour un exercice, et montrées telles qu'elles sont imprimées dans le cours. Pas encore testé sur Android.
 - Notebook Kaggle gratuit, interruptible, avec reprise. Il ne fait qu'un contrôle ; l'entraînement est verrouillé. Essayé à blanc, jamais lancé sur Kaggle. [Mode d'emploi](docs/TRAINING.md).
 - Étude des vrais formats d'exercices à partir d'un cours de 82 pages, et test de 23 de ses questions avec les réponses de l'enseignant. [Étude](docs/research/EXERCISE_FORMATS.md).

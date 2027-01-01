@@ -84,7 +84,7 @@ Chaque étape : français et anglais, Android 8 et 14, résultats présentés av
 
 | | Étape | Accepté si |
 |---|---|---|
-| A | Lecture mathématique | Sur 5 cours jamais vus, 95 % des fractions et décimaux relus à la main sont justes. **Non terminée : 80 % puis 97 % des fractions aux deux derniers tirages ([mesures](../benchmarks/MATH_READING.md))** |
+| A | Lecture mathématique | Sur 5 cours jamais vus, 95 % des fractions et décimaux relus à la main sont justes. **Non terminée : 97 % puis 81 % des fractions aux deux derniers tirages ([mesures](../benchmarks/MATH_READING.md))** |
 | B | Compétences du cours | Aucune compétence absente du cours n'est proposée ; page juste pour toutes |
 | C | Expression, étapes, tableau, ordre, demi-droite | Une erreur glissée à une ligne au hasard est située à la bonne ligne, 10 000 fois sur 10 000 |
 | D | Graphiques et statistiques | Chaque valeur tracée est relue par un second programme |
@@ -134,7 +134,7 @@ Four mistakes were found in this one (pages 13, 20, 43 twice). The engine refuse
 
 | | Step | Accepted if |
 |---|---|---|
-| A | Reading mathematics | On 5 unseen courses, 95% of the fractions and decimals read by hand are right. **Not finished: 80% then 97% of fractions in the last two draws ([figures](../benchmarks/MATH_READING.md#english))** |
+| A | Reading mathematics | On 5 unseen courses, 95% of the fractions and decimals read by hand are right. **Not finished: 97% then 81% of fractions in the last two draws ([figures](../benchmarks/MATH_READING.md#english))** |
 | B | Skills of the course | No skill absent from the course; right page for all |
 | C | Expression, steps, table, order, number line | A mistake put on a random line is located on that line, 10,000 times out of 10,000 |
 | D | Graphs and statistics | Every value drawn is read back by a second program |

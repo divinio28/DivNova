@@ -14,7 +14,7 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
 | Cours texte de 300 pages (6 000 phrases) | Lecture 4 ms, analyse 225 ms |
 | Lecture d'un PDF simple | Environ 6 ms par page |
-| Fractions lues sur des pages jamais vues | 80 % puis 97 % aux deux derniers tirages, **étape non terminée** ([sept tirages](benchmarks/MATH_READING.md)) |
+| Fractions lues sur des pages jamais vues | 97 % puis 81 % aux deux derniers tirages, **étape non terminée** ([huit tirages](benchmarks/MATH_READING.md)) |
 | Bibliothèque Rust (x86-64, optimisée) | 2,7 Mo |
 | `cargo audit` | Aucune vulnérabilité connue, 2 dépendances indirectes non maintenues |
 | Contraste des couleurs | 6,7:1 au minimum parmi les paires contrôlées (4,5:1 exigé par WCAG AA) |
