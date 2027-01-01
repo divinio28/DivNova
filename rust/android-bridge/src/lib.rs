@@ -243,6 +243,26 @@ pub struct ConceptItem {
     pub pages: Vec<u32>,
 }
 
+/// What is kept about a notion to recognise it after another analysis.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct NotionMark {
+    /// Written form, which may change.
+    pub label: String,
+    /// Stems of its words.
+    pub stems: String,
+    /// Marks of the sentences that define it.
+    pub definitions: Vec<String>,
+}
+
+/// Notion of this analysis, and its place in the list of known ones.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct NotionFound {
+    /// What is known about it now.
+    pub mark: NotionMark,
+    /// Position in the list that was given, or nothing for a new notion.
+    pub known: Option<u32>,
+}
+
 /// Kind of link, see `divcore::RelationKind`.
 #[derive(Debug, Clone, Copy, PartialEq, uniffi::Enum)]
 #[allow(missing_docs)]
@@ -677,6 +697,39 @@ impl Course {
         (0..self.knowledge.concepts().len().min(limit as usize))
             .map(|i| self.item(i))
             .collect()
+    }
+
+    /// Every concept in the order of [`Self::concepts`], recognised among the known notions.
+    pub fn recognise_notions(&self, known: Vec<NotionMark>) -> Vec<NotionFound> {
+        let known: Vec<core::NotionTrace> = known
+            .into_iter()
+            .map(|n| core::NotionTrace {
+                label: n.label,
+                stems: n.stems,
+                definitions: n.definitions,
+            })
+            .collect();
+        self.knowledge
+            .recognise(&known)
+            .into_iter()
+            .enumerate()
+            .filter_map(|(c, found)| {
+                let trace = self.knowledge.trace(c)?;
+                Some(NotionFound {
+                    mark: NotionMark {
+                        label: trace.label,
+                        stems: trace.stems,
+                        definitions: trace.definitions,
+                    },
+                    known: found.map(|k| k as u32),
+                })
+            })
+            .collect()
+    }
+
+    /// Index of the concept written this way, or with the same words in another form.
+    pub fn concept_named(&self, label: String) -> Option<u32> {
+        self.knowledge.concept_named(&label).map(|c| c as u32)
     }
 
     /// Study sheet of a concept.

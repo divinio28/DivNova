@@ -39,5 +39,22 @@ class HistoryTest {
     }
 
     @Test
+    fun `an answer follows its notions when their labels change`() {
+        val known = listOf(
+            NotionEntity(1, "course", "relief", "relief", "", current = true),
+            NotionEntity(2, "course", "plaine", "plain", "", current = true),
+            NotionEntity(3, "course", "delta", "delta", "", current = false),
+        )
+        val stored = answer(1, "a", "relief\nplaine", false).copy(missed = "plaine").withIdentities(known)
+        assertEquals("1\n2" to "2", stored.notionIds to stored.missedIds)
+        val now = stored.withLabels(mapOf(1L to "reliefs", 2L to "plaines"))
+        assertEquals(listOf("plaines"), historyOf(listOf(now)).weakNotions)
+        assertEquals(listOf("reliefs", "plaines"), now.toAttempt().notions)
+        // An answer from before identities, or about a notion no longer in the course, keeps its labels.
+        val old = answer(2, "b", "delta", false)
+        assertEquals(old, old.withIdentities(known).withLabels(mapOf(3L to "x")))
+    }
+
+    @Test
     fun `no answer means no history`() = assertEquals(History(), historyOf(emptyList()))
 }

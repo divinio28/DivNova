@@ -13,6 +13,7 @@ Version : `apiVersion()` = 4. Elle augmente à chaque changement incompatible. L
 | `Course.chapters()`, `chapterSentences(i)` | Plan ; phrases d'un chapitre |
 | `Course.summary(chapitre?, max)` | Phrases centrales |
 | `Course.definitions()`, `concepts(max)`, `concept(i)` | Définitions, notions, fiche |
+| `Course.recogniseNotions(connues)`, `conceptNamed(nom)` | Notions retrouvées parmi celles déjà connues ; notion d'un ancien nom. Passer par `notionsAfter` |
 | `Course.ask(question, max)` | Passages, couverture des mots, mots absents |
 | `Course.lesson(chapitre, graine)` | Leçon par étapes |
 | `Course.practice(demande)` | Exercices choisis, et nombre disponible |

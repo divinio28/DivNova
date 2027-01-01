@@ -28,6 +28,11 @@ class LibraryViewModel(private val repository: CourseRepository) : ViewModel() {
     val courses: StateFlow<List<CourseEntity>?> =
         repository.courses.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    init {
+        // Once after each start: an import may have been interrupted.
+        viewModelScope.launch { runCatching { repository.recover() }.onFailure { if (it is CancellationException) throw it } }
+    }
+
     private val _importState = MutableStateFlow<ImportState>(ImportState.Idle)
     val importState: StateFlow<ImportState> = _importState.asStateFlow()
 

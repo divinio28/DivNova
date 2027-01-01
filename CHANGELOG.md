@@ -7,6 +7,8 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 ### 1er janvier 2027
 
 **Ajouté**
+- Chaque notion a une identité qui ne dépend plus de son nom : une meilleure lecture du cours ne fait plus perdre la progression. Base de données version 6, sans réécriture des anciennes réponses. [Détail](docs/LEARNER_DATA.md).
+- Au démarrage, un import ou une suppression interrompus sont réparés.
 - Un import peut être annulé ; il n'en reste rien.
 - Calcul exact, expérimental : 28 compétences, 4 difficultés, deux langues, solution ligne par ligne, erreurs expliquées, exercice similaire. Second calcul dans l'application, et un autre en Python dans les contrôles. [Mesures](docs/CALCULATION.md).
 - Chronologie, expérimentale : dates et événements du cours, frise à l'échelle, liens, étapes sans date, exercices où l'on déplace les événements. Les dates incertaines sont montrées à part. [Mesures](docs/CHRONOLOGY.md).
@@ -20,6 +22,7 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Corpus pédagogique v3 : 26 sources examinées, 33 511 exemples vérifiés par calcul ou exécution, tests séparés, registre des licences. Chaîne d'adaptation LoRA avec reprise exacte, essayée à blanc. Aucun modèle entraîné. [Détail](docs/research/EDUCATIONAL_DATA.md).
 
 **Corrigé**
+- La suppression d'un cours est entière ou n'a pas lieu. Un import annulé au mauvais moment pouvait laisser un cours sans document.
 - **Sécurité** : un PDF piégé de quelques kilooctets pouvait prendre des gigaoctets et fermer l'application. Il est maintenant refusé, et les vrais cours prennent deux à trois fois moins de mémoire. 3 232 vrais PDF relus : aucun refusé. [Limites et mesures](docs/PDF_LIMITS.md).
 - Des pages perdues parce qu'une image était lue comme des instructions sont maintenant lues.
 - Barres de fraction des documents Word, invisibles jusque-là, et formules de Word oubliées en silence.

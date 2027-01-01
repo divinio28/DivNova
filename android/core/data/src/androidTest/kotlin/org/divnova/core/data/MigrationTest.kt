@@ -47,9 +47,9 @@ class MigrationTest {
             for ((area, course) in listOf(Area.MATH to "", Area.TIME to "a", Area.TIME to "b")) {
                 database.training().insert(TrainingEntity(0, area.name, course, "x", "k", "", "RECALL", 2, false, 1))
             }
-            database.training().deleteOf("a")
+            database.library().deleteCourse("b")
             assertEquals(1, database.training().of("MATH", "").size)
-            assertEquals(listOf(0, 1), listOf("a", "b").map { database.training().of("TIME", it).size })
+            assertEquals(listOf(1, 0), listOf("a", "b").map { database.training().of("TIME", it).size })
             // The subject is unknown until the course is opened; a choice of the learner is kept over a later analysis.
             assertNull(database.courses().find("a")?.subjectLevel)
             assertNull(database.courses().find("a")?.subject)

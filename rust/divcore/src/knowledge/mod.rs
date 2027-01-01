@@ -2,8 +2,11 @@
 
 pub mod concept;
 pub mod definition;
+mod identity;
 pub mod relation;
 mod search;
+
+pub use identity::NotionTrace;
 
 use crate::{DivError, Document, Provenance, SourceRef};
 use text_engine::{clean, Language, TfIdf};

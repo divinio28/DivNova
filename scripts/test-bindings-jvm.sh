@@ -14,4 +14,4 @@ trap 'rm -rf "$work"' EXIT
 cd "$root"
 java -Djna.library.path="$root/rust/target/debug" -cp "$work/tests.jar:$KOTLINC/lib/kotlin-stdlib.jar:$libs" \
   org.junit.runner.JUnitCore org.divnova.core.engine.CourseEngineTest org.divnova.core.engine.DiagramEngineTest \
-  org.divnova.core.engine.MathEngineTest org.divnova.core.engine.TimelineTest
+  org.divnova.core.engine.MathEngineTest org.divnova.core.engine.NotionsTest org.divnova.core.engine.TimelineTest

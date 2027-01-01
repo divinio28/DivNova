@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.Update
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,8 @@ data class CourseEntity(
     val subjectWords: String? = null,
     /** Subject chosen by the learner. It always wins over the recognised one. */
     val chosenSubject: String? = null,
+    /** Version of the engine that analysed the course last. Null before versions were kept. */
+    val engineVersion: String? = null,
 ) {
     val suggestions: List<String> get() = subjectSuggestions.orEmpty().split(',').filter { it.isNotEmpty() }
 
@@ -58,6 +61,26 @@ data class AnswerEntity(
     val difficulty: Int? = null,
     /** Whether it was asked to find out what was already known. */
     val diagnostic: Boolean? = null,
+    /**
+     * Identity of each notion of [notions], one per line, in the same order. Null in answers
+     * older than identities, until the course is opened again.
+     */
+    val notionIds: String? = null,
+    /** Identity of each notion of [missed]. */
+    val missedIds: String? = null,
+)
+
+/** Notion of a course. Answers refer to [id], which outlives every change of [label]. */
+@Entity(tableName = "notions", indices = [Index("courseId")])
+data class NotionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val courseId: String,
+    val label: String,
+    val stems: String,
+    /** Marks of the sentences that define it, one per line. */
+    val definitions: String,
+    /** Whether the last analysis found it. */
+    val current: Boolean,
 )
 
 /**
@@ -110,8 +133,6 @@ interface TrainingDao {
     @Query("SELECT * FROM training WHERE area = :area AND courseId = :courseId ORDER BY id")
     fun observe(area: String, courseId: String): Flow<List<TrainingEntity>>
 
-    @Query("DELETE FROM training WHERE courseId = :courseId")
-    suspend fun deleteOf(courseId: String)
 }
 
 @Dao
@@ -139,9 +160,6 @@ interface AnswerDao {
 
     @Query("SELECT * FROM answers WHERE courseId = :courseId ORDER BY id")
     suspend fun of(courseId: String): List<AnswerEntity>
-
-    @Query("DELETE FROM answers WHERE courseId = :courseId")
-    suspend fun deleteOf(courseId: String)
 }
 
 @Dao
@@ -173,11 +191,86 @@ interface CourseDao {
     @Query("UPDATE courses SET chosenSubject = :subject WHERE id = :id")
     suspend fun chooseSubject(id: String, subject: String?)
 
-    @Query("DELETE FROM courses WHERE id = :id")
-    suspend fun delete(id: String)
+    @Query("SELECT id FROM courses")
+    suspend fun ids(): List<String>
 }
 
-@Database(entities = [CourseEntity::class, AnswerEntity::class, SkillEntity::class, TrainingEntity::class], version = 5)
+/** Changes that touch several tables. Each one is done entirely or not at all. */
+@Dao
+interface LibraryDao {
+    @Query("SELECT * FROM notions WHERE courseId = :courseId ORDER BY id")
+    suspend fun notions(courseId: String): List<NotionEntity>
+
+    /** Answers that only hold the labels of their notions. */
+    @Query("SELECT * FROM answers WHERE courseId = :courseId AND notionIds IS NULL")
+    suspend fun unlinked(courseId: String): List<AnswerEntity>
+
+    @Insert
+    suspend fun insert(notion: NotionEntity): Long
+
+    @Update
+    suspend fun update(notions: List<NotionEntity>)
+
+    @Query("UPDATE answers SET notionIds = :notionIds, missedIds = :missedIds WHERE id = :id")
+    suspend fun link(id: Long, notionIds: String, missedIds: String?)
+
+    @Query("UPDATE courses SET engineVersion = :version WHERE id = :id")
+    suspend fun analysedBy(id: String, version: String)
+
+    @Query("DELETE FROM courses WHERE id = :id")
+    suspend fun forgetCourse(id: String)
+
+    @Query("DELETE FROM answers WHERE courseId = :id")
+    suspend fun forgetAnswers(id: String)
+
+    @Query("DELETE FROM skills WHERE courseId = :id")
+    suspend fun forgetSkills(id: String)
+
+    @Query("DELETE FROM training WHERE courseId = :id")
+    suspend fun forgetTraining(id: String)
+
+    @Query("DELETE FROM notions WHERE courseId = :id")
+    suspend fun forgetNotions(id: String)
+
+    /** Removes a course and everything that was learnt about it. */
+    @Transaction
+    suspend fun deleteCourse(id: String) {
+        require(id.isNotEmpty()) // calculation is stored without a course
+        forgetAnswers(id)
+        forgetSkills(id)
+        forgetTraining(id)
+        forgetNotions(id)
+        forgetCourse(id)
+    }
+
+    /**
+     * Stores the notions of an analysis and gives an identity to the notions of older answers.
+     * [places] says which of [notions] an old label is. A label that fits none becomes a notion
+     * of its own, no longer in the course, so that its answers are kept.
+     */
+    @Transaction
+    suspend fun saveNotions(courseId: String, version: String, notions: List<NotionEntity>, places: Map<String, Int?>) {
+        update(notions.filter { it.id != 0L })
+        val ids = notions.map { if (it.id != 0L) it.id else insert(it) }
+        val byLabel = HashMap<String, Long>()
+        suspend fun identity(label: String): Long = byLabel[label] ?: run {
+            places[label]?.let(ids::get) ?: insert(NotionEntity(0, courseId, label, "", "", current = false))
+        }.also { byLabel[label] = it }
+        for (answer in unlinked(courseId)) {
+            link(
+                answer.id,
+                answer.notions.names().map { identity(it) }.joinToString("\n"),
+                answer.missed?.names()?.map { identity(it) }?.joinToString("\n"),
+            )
+        }
+        analysedBy(courseId, version)
+    }
+}
+
+@Database(
+    entities = [CourseEntity::class, AnswerEntity::class, SkillEntity::class, TrainingEntity::class, NotionEntity::class],
+    version = 6,
+)
 abstract class CourseDatabase : RoomDatabase() {
     abstract fun courses(): CourseDao
 
@@ -186,6 +279,8 @@ abstract class CourseDatabase : RoomDatabase() {
     abstract fun skills(): SkillDao
 
     abstract fun training(): TrainingDao
+
+    abstract fun library(): LibraryDao
 }
 
 /** Adds the answers. Courses imported with version 1 are kept. */
@@ -237,4 +332,22 @@ internal val ADD_TRAINING = object : Migration(4, 5) {
     }
 }
 
-internal val MIGRATIONS = arrayOf(ADD_ANSWERS, ADD_SUBJECT, ADD_PROGRESS, ADD_TRAINING)
+/**
+ * Adds the identity of notions. Nothing is rewritten here: older answers keep their labels, and
+ * get identities when their course is opened, because only its text can tell which notion is meant.
+ */
+internal val ADD_NOTIONS = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `notions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`courseId` TEXT NOT NULL, `label` TEXT NOT NULL, `stems` TEXT NOT NULL, " +
+                "`definitions` TEXT NOT NULL, `current` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_notions_courseId` ON `notions` (`courseId`)")
+        db.execSQL("ALTER TABLE `answers` ADD COLUMN `notionIds` TEXT")
+        db.execSQL("ALTER TABLE `answers` ADD COLUMN `missedIds` TEXT")
+        db.execSQL("ALTER TABLE `courses` ADD COLUMN `engineVersion` TEXT")
+    }
+}
+
+internal val MIGRATIONS = arrayOf(ADD_ANSWERS, ADD_SUBJECT, ADD_PROGRESS, ADD_TRAINING, ADD_NOTIONS)

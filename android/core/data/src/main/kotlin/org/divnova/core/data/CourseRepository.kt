@@ -10,12 +10,15 @@ import java.util.TimeZone
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.divnova.core.engine.CourseEngine
 import org.divnova.core.engine.MathEngine
+import org.divnova.core.engine.Notion
 import org.divnova.core.engine.Verdict
 import org.divnova.core.engine.cleanTitle
 import org.divnova.core.engine.ffi.AttemptRecord
@@ -28,9 +31,13 @@ import org.divnova.core.engine.ffi.ExerciseKind
 import org.divnova.core.engine.ffi.MasteryLevel
 import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.SessionStep
+import org.divnova.core.engine.ffi.SubjectGuess
 import org.divnova.core.engine.ffi.TimeExercise
 import org.divnova.core.engine.ffi.TimeVerdict
 import org.divnova.core.engine.kind
+import org.divnova.core.engine.labelsNow
+import org.divnova.core.engine.notionsAfter
+import org.divnova.core.engine.placeOf
 import org.divnova.core.engine.titleFromFileName
 
 /** What past answers say about a learner, for one course. */
@@ -52,6 +59,19 @@ internal fun String.names(): List<String> = lines().filter { it.isNotEmpty() }
 private val AnswerEntity.missedNotions: List<String>
     get() = missed?.names() ?: if (correct) emptyList() else notions.names()
 
+/** The same answer with the labels its notions have today. */
+internal fun AnswerEntity.withLabels(labels: Map<Long, String>): AnswerEntity = copy(
+    notions = labelsNow(notions.names(), notionIds?.ids(), labels).joinToString("\n"),
+    missed = missed?.let { labelsNow(it.names(), missedIds?.ids(), labels).joinToString("\n") },
+)
+
+private fun String.ids(): List<Long> = names().map { it.toLong() }
+
+internal fun NotionEntity.toNotion() = Notion(id, label, stems, definitions.names(), current)
+
+internal fun Notion.toEntity(courseId: String) =
+    NotionEntity(id, courseId, label, stems, definitions.joinToString("\n"), current)
+
 internal fun AnswerEntity.toAttempt() = AttemptRecord(
     exercise = exerciseId,
     notions = notions.names(),
@@ -72,12 +92,22 @@ internal fun TrainingEntity.toAttempt() = AttemptRecord(
     at = answeredAt,
 )
 
+/** An answer about a notion that is not stored keeps its labels only, and is linked at the next opening. */
+internal fun AnswerEntity.withIdentities(known: List<NotionEntity>): AnswerEntity {
+    val ids = known.filter { it.current }.associate { it.label to it.id }
+    val all = notions.names().map { ids[it] ?: return this }
+    return copy(
+        notionIds = all.joinToString("\n"),
+        missedIds = missed?.names()?.map { ids[it] ?: return this }?.joinToString("\n"),
+    )
+}
+
 /** What the application keeps on the phone. Create it once: everything shares one database. */
 class Storage(private val context: Context) {
     private val database = Room.databaseBuilder(context, CourseDatabase::class.java, "divnova.db").addMigrations(*MIGRATIONS).build()
 
     fun courses(engine: CourseEngine) = CourseRepository(
-        context, database.courses(), database.answers(), database.skills(), database.training(), engine,
+        context, database.courses(), database.answers(), database.skills(), database.training(), database.library(), engine,
     )
 
     fun math(engine: MathEngine) = MathRepository(database.training(), engine)
@@ -95,17 +125,22 @@ internal fun daysOf(answers: List<AnswerEntity>, zone: TimeZone = TimeZone.getDe
 private const val DAY = 86_400_000L
 
 /** Courses stored on this phone. Nothing here uses the network. */
+@Suppress("LongParameterList") // one for each table
 class CourseRepository(
     private val context: Context,
     private val dao: CourseDao,
     private val answers: AnswerDao,
     private val skillDao: SkillDao,
     private val training: TrainingDao,
+    private val library: LibraryDao,
     val engine: CourseEngine,
+    private val files: CourseFiles = CourseFiles(File(context.filesDir, "courses")),
 ) {
-    private val folder = File(context.filesDir, "courses")
     private val lock = Mutex()
     private var opened: Pair<String, Course>? = null
+
+    private val tidying = Mutex()
+    private var found: List<String>? = null
 
     val courses: Flow<List<CourseEntity>> = dao.observeAll()
 
@@ -116,50 +151,114 @@ class CourseRepository(
 
     fun observe(id: String): Flow<CourseEntity?> = dao.observe(id)
 
-    fun file(id: String): File = File(folder, id)
+    fun file(id: String): File = files.file(id)
 
     /**
      * Copies the chosen document into private storage, analyses it and adds it to
-     * the library. A document that cannot be analysed is not kept.
+     * the library. A document that cannot be analysed is not kept, and neither is one
+     * whose import is cancelled.
      */
     suspend fun import(uri: Uri): CourseEntity {
+        tidy()
         val id = UUID.randomUUID().toString()
-        val target = file(id)
         try {
+            val target = files.incoming(id)
             withContext(Dispatchers.IO) { copy(uri, target) }
+            val title = withContext(Dispatchers.IO) { displayName(uri) } ?: id.take(8)
             val course = engine.open(target)
-            val info = course.info()
-            val entity = CourseEntity(
-                id = id,
-                title = withContext(Dispatchers.IO) { displayName(uri) } ?: id.take(8),
-                isPdf = withContext(Dispatchers.IO) { isPdf(target) },
-                pageCount = info.pageCount.toInt(),
-                paginated = info.paginated,
-                importedAt = System.currentTimeMillis(),
-            )
-            dao.insert(entity)
-            recognise(id, entity.title, course)
-            lock.withLock { opened = id to course }
-            return entity
+            return store(id, title, target, course) { files.keep(id) }
         } catch (failure: Throwable) {
-            withContext(NonCancellable + Dispatchers.IO) { target.delete() }
+            // Once the course is stored, its document has taken its place and is not touched.
+            withContext(NonCancellable + Dispatchers.IO) { if (dao.find(id) == null) files.drop(id) }
             throw failure
         }
     }
 
+    /** From here nothing is cancelled: the course, its notions and its document go together. */
+    private suspend fun store(id: String, title: String, source: File, course: Course, place: () -> Unit): CourseEntity {
+        currentCoroutineContext().ensureActive()
+        return withContext(NonCancellable) {
+            val info = course.info()
+            val guess = engine.read(course) { subject(title) }
+            val entity = CourseEntity(
+                id = id,
+                title = title,
+                isPdf = withContext(Dispatchers.IO) { isPdf(source) },
+                pageCount = info.pageCount.toInt(),
+                paginated = info.paginated,
+                importedAt = System.currentTimeMillis(),
+                subjectLevel = guess.level,
+                subjectSuggestions = guess.suggestions.joinToString(","),
+                subjectWords = guess.words.joinToString("\n"),
+            )
+            // In this order: if the application stops in between, [CourseFiles.tidy] finishes the move.
+            dao.insert(entity)
+            withContext(Dispatchers.IO) { place() }
+            identify(id, course)
+            lock.withLock { opened = id to course }
+            entity
+        }
+    }
+
     /** Analysed course. The last one stays in memory, so moving between screens is immediate. */
-    suspend fun open(id: String): Course = lock.withLock {
-        opened?.takeIf { it.first == id }?.second ?: engine.open(file(id)).also { course ->
-            opened = id to course
-            // Courses imported before subjects existed get theirs now.
-            dao.find(id)?.takeIf { it.subjectLevel == null }?.let { recognise(id, it.title, course) }
+    suspend fun open(id: String): Course {
+        tidy()
+        return lock.withLock {
+            opened?.takeIf { it.first == id }?.second ?: engine.open(file(id)).also { course ->
+                identify(id, course)
+                opened = id to course
+                // Courses imported before subjects existed get theirs now.
+                dao.find(id)?.takeIf { it.subjectLevel == null }?.let { recognise(id, it.title, course) }
+            }
         }
     }
 
     private suspend fun recognise(id: String, title: String, course: Course) {
         val guess = engine.read(course) { subject(title) }
-        val level = if (guess.subject == null) 0 else if (guess.sure) 2 else 1
-        dao.saveSubject(id, level, guess.suggestions.joinToString(","), guess.words.joinToString("\n"))
+        dao.saveSubject(id, guess.level, guess.suggestions.joinToString(","), guess.words.joinToString("\n"))
+    }
+
+    private val SubjectGuess.level: Int get() = if (subject == null) 0 else if (sure) 2 else 1
+
+    /** Finds the notions of the course again among those already known, whatever their labels have become. */
+    private suspend fun identify(id: String, course: Course) {
+        val known = library.notions(id).map { it.toNotion() }
+        val old = library.unlinked(id).flatMapTo(LinkedHashSet()) { it.notions.names() + it.missed.orEmpty().names() }
+        val (notions, places) = engine.read(course) {
+            val notions = notionsAfter(known)
+            notions to old.associateWith { placeOf(it, notions) }
+        }
+        library.saveNotions(id, engine.version, notions.map { it.toEntity(id) }, places)
+    }
+
+    /** Puts the documents in order once after each start, before anything else uses them. */
+    private suspend fun tidy() = tidying.withLock {
+        if (found == null) found = withContext(NonCancellable + Dispatchers.IO) { files.tidy(dao.ids().toSet()) }
+    }
+
+    /**
+     * Gives back to the library the documents that no course refers to, as when the application
+     * was stopped during an import. One that cannot be read is an incomplete copy, and is removed.
+     */
+    suspend fun recover() {
+        tidy()
+        val documents = tidying.withLock { found.orEmpty().also { found = emptyList() } }
+        for (id in documents) {
+            val document = withContext(Dispatchers.IO) { files.attempt(id) }
+            try {
+                val course = engine.open(document)
+                val title = course.chapters().firstNotNullOfOrNull { it.title }?.let(::cleanTitle) ?: id.take(8)
+                store(id, title, document, course) { files.adopt(id) }
+            } catch (failure: Throwable) {
+                val unreadable = failure is CoreException && failure !is CoreException.Io &&
+                    failure !is CoreException.Internal && failure !is CoreException.Cancelled
+                withContext(NonCancellable + Dispatchers.IO) {
+                    // Anything but a refusal of the document says nothing about it: it will be read again.
+                    if (unreadable) files.drop(id) else if (!file(id).exists()) files.adopt(id)
+                }
+                if (!unreadable) throw failure
+            }
+        }
     }
 
     /** Subject given by the learner; null goes back to the recognised one. */
@@ -186,11 +285,16 @@ class CourseRepository(
                 kind = exercise.kind.name,
                 difficulty = exercise.difficulty.toInt(),
                 diagnostic = diagnostic,
-            ),
+            ).withIdentities(library.notions(courseId)),
         )
     }
 
-    private suspend fun attempts(courseId: String) = answers.of(courseId).map { it.toAttempt() }
+    private suspend fun answersOf(courseId: String): List<AnswerEntity> {
+        val labels = library.notions(courseId).associate { it.id to it.label }
+        return answers.of(courseId).map { it.withLabels(labels) }
+    }
+
+    private suspend fun attempts(courseId: String) = answersOf(courseId).map { it.toAttempt() }
 
     /** Where the learner stands in a course, worked out from every answer. */
     suspend fun progress(courseId: String): CourseProgress {
@@ -215,7 +319,7 @@ class CourseRepository(
 
     suspend fun days(courseId: String): List<StudyDay> = daysOf(answers.of(courseId))
 
-    suspend fun history(courseId: String): History = historyOf(answers.of(courseId))
+    suspend fun history(courseId: String): History = historyOf(answersOf(courseId))
 
     suspend fun timeline(courseId: String): Pair<CourseTimeline, List<MasteryLevel>> {
         val course = open(courseId)
@@ -248,17 +352,25 @@ class CourseRepository(
 
     private suspend fun timeAttempts(courseId: String) = training.of(Area.TIME.name, courseId).map { it.toAttempt() }
 
+    /** Removes a course, its document and its answers, or nothing at all. */
     suspend fun delete(id: String) {
-        dao.delete(id)
-        answers.deleteOf(id)
-        skillDao.deleteOf(id)
-        training.deleteOf(id)
-        lock.withLock { if (opened?.first == id) opened = null }
-        withContext(Dispatchers.IO) { file(id).delete() }
+        tidy()
+        withContext(NonCancellable) {
+            lock.withLock {
+                withContext(Dispatchers.IO) { files.retire(id) }
+                try {
+                    library.deleteCourse(id)
+                } catch (failure: Throwable) {
+                    withContext(Dispatchers.IO) { files.restore(id) }
+                    throw failure
+                }
+                if (opened?.first == id) opened = null
+                withContext(Dispatchers.IO) { files.drop(id) }
+            }
+        }
     }
 
     private fun copy(uri: Uri, target: File) {
-        folder.mkdirs()
         val input = context.contentResolver.openInputStream(uri) ?: throw IOException("no content")
         input.use { source ->
             target.outputStream().use { sink ->

@@ -58,7 +58,7 @@ L'énoncé est écrit à partir de la même structure que la correction : ils ne
 
 ## Progression
 
-Room conserve chaque réponse : c'est la seule source. `progress-engine` en déduit les niveaux et l'exercice suivant ; mêmes réponses et même moment donnent toujours la même suite. La table `skills` n'est qu'une copie calculée, pour afficher les matières sans rouvrir chaque cours. La table `training` garde les réponses au calcul (sans cours) et à la chronologie (par cours) ; `next_topic` y applique les mêmes règles à une liste de compétences.
+Room conserve chaque réponse : c'est la seule source. Une réponse renvoie au numéro d'une notion, jamais à son seul nom ([données de l'élève](LEARNER_DATA.md)). `progress-engine` en déduit les niveaux et l'exercice suivant ; mêmes réponses et même moment donnent toujours la même suite. La table `skills` n'est qu'une copie calculée, pour afficher les matières sans rouvrir chaque cours. La table `training` garde les réponses au calcul (sans cours) et à la chronologie (par cours) ; `next_topic` y applique les mêmes règles à une liste de compétences.
 
 ## Calcul et chronologie
 

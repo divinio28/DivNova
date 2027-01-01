@@ -187,3 +187,69 @@ fn invalid_documents_are_refused() {
     );
     assert!(Evidence::new(vec![]).is_none());
 }
+
+/// What a learner did stays attached to a notion whose label changes.
+#[test]
+fn notions_are_recognised_from_one_analysis_to_the_next() {
+    for (language, before, after) in [
+        (
+            Language::French,
+            "Les cellules sont petites. Les cellules se divisent. La cellule est l'unité de base du vivant. \
+             Le noyau est la partie qui contient l'ADN. Le noyau règle la cellule.",
+            "La cellule est petite. La cellule est l'unité de base du vivant. Le tissu est un ensemble de \
+             cellules. Le noyau est la partie qui contient l'ADN. Le noyau règle le tissu.",
+        ),
+        (
+            Language::English,
+            "The markets are open. The markets grow. A market is a place where goods are sold. A price is the \
+             amount paid for a good. The price changes.",
+            "The market is open. A market is a place where goods are sold. A tax is an amount paid to the \
+             state. The tax rises. A price is the amount paid for a good. The price changes.",
+        ),
+    ] {
+        let analyse = |text: &str| {
+            Engine::default()
+                .analyze(&document(&[&[(P, text)]]), Some(language))
+                .unwrap()
+        };
+        let (old, new) = (analyse(before), analyse(after));
+        let traces: Vec<NotionTrace> = (0..old.concepts().len()).filter_map(|c| old.trace(c)).collect();
+        // The same analysis finds every notion again.
+        let same: Vec<Option<usize>> = (0..traces.len()).map(Some).collect();
+        assert_eq!(old.recognise(&traces), same);
+        // The next one too, under another label, and takes new notions for new ones.
+        let found = new.recognise(&traces);
+        let mut used: Vec<usize> = found.iter().copied().flatten().collect();
+        used.sort_unstable();
+        let count = used.len();
+        used.dedup();
+        assert_eq!(used.len(), count);
+        for (c, k) in found.iter().enumerate() {
+            let label = &new.concepts()[c].label;
+            if ["tissu", "tax"].contains(&label.as_str()) {
+                assert_eq!(*k, None, "{label}");
+            }
+        }
+        // Renamed entirely: the sentence that defines it is enough, if it leaves no choice.
+        let renamed: Vec<NotionTrace> = traces
+            .iter()
+            .map(|t| NotionTrace {
+                label: format!("x{}", t.label),
+                stems: format!("x{}", t.stems),
+                definitions: t.definitions.clone(),
+            })
+            .collect();
+        for (c, k) in old.recognise(&renamed).iter().enumerate() {
+            let alone = traces.iter().filter(|t| t.definitions == traces[c].definitions).count() == 1;
+            let defined = !traces[c].definitions.is_empty();
+            assert_eq!(*k, (defined && alone).then_some(c), "{}", traces[c].label);
+        }
+        let plural = if language == Language::French {
+            "cellules"
+        } else {
+            "markets"
+        };
+        assert!(new.concept_named(plural).is_some());
+        assert_eq!(new.concept_named("licorne"), None);
+    }
+}

@@ -35,6 +35,7 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 | Corpus pédagogique et modèle adapté | Expérimental : corpus vérifié de 33 511 exemples, surtout des mathématiques et du code. **Aucun modèle entraîné dessus** ([sources, couverture, plan](docs/research/EDUCATIONAL_DATA.md)) |
 | Autres outils propres à une matière : cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). La matière est reconnue, mais ne change pas encore les exercices |
 | Progression : diagnostic, cinq niveaux par matière, chapitre et notion, difficulté qui suit les réponses, révisions espacées, historique. Aucune note globale | **Expérimental** tant qu'un essai sur un vrai téléphone n'a pas réussi ([guide](docs/PHONE_TRIAL.md)). Testé sur émulateurs et, avec un élève simulé, sur 51 vrais PDF ([règles](docs/PROGRESSION.md), [résultats](docs/benchmarks/PROGRESSION_REAL_PDF.md)) |
+| Progression gardée quand une notion change de nom, suppression entière ou nulle, réparation après interruption | Implémenté, tests automatiques ([règles et limites](docs/LEARNER_DATA.md)) |
 | Examens blancs, fiches | Planifié |
 | Images, graphiques, courbes, tableaux, cartes et schémas des PDF, exercices visuels interactifs, autres diagrammes UML | Planifié, **prochaine priorité** : [étude](docs/research/VISUAL_ARCHITECTURE.md) |
 | DOCX, OCR | Planifié |
@@ -114,6 +115,7 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | Educational corpus and adapted model | Experimental: checked corpus of 33,511 examples, mostly mathematics and code. **No model trained on it** ([sources, coverage, plan](docs/research/EDUCATIONAL_DATA.md#english)) |
 | Other tools for one subject: maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). The subject is recognised but does not change the exercises yet |
 | Progress: diagnostic, five levels by subject, chapter and notion, difficulty that follows the answers, spaced reviews, history. No overall mark | **Experimental** until a trial on a real phone succeeds ([guide](docs/PHONE_TRIAL.md#english)). Tested on emulators and, with a simulated learner, on 51 real PDFs ([rules](docs/PROGRESSION.md#english), [results, in French](docs/benchmarks/PROGRESSION_REAL_PDF.md)) |
+| Progress kept when a notion changes its name, deletion done entirely or not at all, repair after an interruption | Implemented, automatic tests ([rules and limits](docs/LEARNER_DATA.md#english)) |
 | Mock exams, revision sheets | Planned |
 | Pictures, charts, curves, tables, maps and drawings of PDFs, interactive visual exercises, other UML diagrams | Planned, **next priority**: [study (French)](docs/research/VISUAL_ARCHITECTURE.md) |
 | DOCX, OCR | Planned |
