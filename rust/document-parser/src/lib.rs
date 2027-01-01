@@ -3,6 +3,10 @@
 //! Files come from anywhere, so they are treated as hostile: sizes are bounded,
 //! and a panic of the PDF library is contained and reported as an error.
 
+mod accents;
+mod decimals;
+mod fonts;
+pub mod fractions;
 pub mod layout;
 mod pdf;
 mod structure;

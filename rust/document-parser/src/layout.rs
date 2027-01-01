@@ -4,6 +4,7 @@
 //! vertical gutter crossed by nothing) → lines → blocks. All thresholds are
 //! relative to the character size, so they do not depend on the page format.
 
+use crate::fractions::{self, Bar};
 use crate::structure::{is_contents_entry, is_formula, is_list_item, statement_start, title_form, TitleForm};
 use crate::titles::{self, Bookmark};
 use divcore::outline::{numbered_title, Series};
@@ -24,6 +25,8 @@ pub struct Glyph {
     pub width: f64,
     /// Font size.
     pub size: f64,
+    /// The text is a whole fraction or root, put together by [`crate::fractions`].
+    pub composed: bool,
 }
 
 /// Raw content of a page.
@@ -35,6 +38,8 @@ pub struct RawPage {
     pub height: f64,
     /// Characters in file order.
     pub glyphs: Vec<Glyph>,
+    /// Thin horizontal lines: fraction bars, underlines, borders.
+    pub bars: Vec<Bar>,
     /// Number of pictures.
     pub images: u32,
     /// Number of rotated characters left out.
@@ -66,7 +71,12 @@ pub(crate) struct Row {
 
 /// Builds all pages; document-wide statistics (body size, repeated headers) need
 /// them together.
-pub fn build_pages(raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
+pub fn build_pages(mut raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
+    for page in &mut raw {
+        one_euro(&mut page.glyphs);
+        crate::accents::place(&mut page.glyphs);
+        page.glyphs = fractions::join(std::mem::take(&mut page.glyphs), &page.bars);
+    }
     let mut rows: Vec<Vec<Row>> = Vec::with_capacity(raw.len());
     let mut multi = Vec::with_capacity(raw.len());
     for page in &raw {
@@ -79,6 +89,7 @@ pub fn build_pages(raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
         multi.push(columns > 0);
         rows.push(out);
     }
+    crate::decimals::close(&mut rows);
     let body = body_size(&rows);
     let furniture = furniture(&rows, &raw);
     // A footer read between two columns would cut a sentence: it goes last.
@@ -117,6 +128,26 @@ pub fn build_pages(raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
         .collect();
     close_level_gaps(&mut pages);
     pages
+}
+
+/// A € drawn as two bars over a C is one sign, not two.
+fn one_euro(glyphs: &mut Vec<Glyph>) {
+    let covers =
+        |e: &Glyph, c: &Glyph| c.text == "C" && (e.y - c.y).abs() < 0.3 * c.size && (e.x - c.x).abs() < 0.6 * c.size;
+    let mut extra = Vec::new();
+    for (i, g) in glyphs.iter().enumerate().filter(|(_, g)| g.text == "€") {
+        let around = [i.checked_sub(1), Some(i + 1)];
+        extra.extend(
+            around
+                .into_iter()
+                .flatten()
+                .filter(|j| glyphs.get(*j).is_some_and(|c| covers(g, c)))
+                .take(1),
+        );
+    }
+    for i in extra.into_iter().rev() {
+        glyphs.remove(i);
+    }
 }
 
 /// Cuts "PROBLEME 3 : Un marchand achète…" into its title and its text.
@@ -204,6 +235,14 @@ fn segments(glyphs: &[Glyph]) -> Vec<Segment> {
         .collect()
 }
 
+/// Text of some characters that belong to one line, written at the given height.
+pub(crate) fn line_text(glyphs: &[&Glyph], baseline: f64) -> String {
+    let mut row = glyphs.to_vec();
+    row.sort_by(|a, b| a.x.total_cmp(&b.x));
+    let parts: Vec<String> = cut_at(row, Some(baseline)).into_iter().map(|s| s.text).collect();
+    parts.join(" ").trim().to_string()
+}
+
 /// Moves exponents and indices to the row of the character they touch.
 fn attach_scripts(mut rows: Vec<Vec<&Glyph>>) -> Vec<Vec<&Glyph>> {
     for i in 0..rows.len() {
@@ -221,8 +260,15 @@ fn attach_scripts(mut rows: Vec<Vec<&Glyph>>) -> Vec<Vec<&Glyph>> {
             let host = near.filter(|j| *j != i).find(|j| {
                 rows[*j].iter().any(|h| {
                     let gap = first.x - (h.x + h.width);
+                    // An exponent that holds a fraction stands higher than a digit.
+                    let reach = match run.iter().any(|g| g.composed) {
+                        // Above a large bracket, an exponent goes higher still.
+                        true if h.text.ends_with([')', ']', '}']) => 2.0,
+                        true => 1.1,
+                        false => 0.6,
+                    };
                     first.size < 0.85 * h.size
-                        && (first.y - h.y).abs() < 0.6 * h.size
+                        && (first.y - h.y).abs() < reach * h.size
                         && (-0.15 * h.size..0.3 * h.size).contains(&gap)
                         && !h.text.trim().is_empty()
                 })
@@ -292,25 +338,72 @@ fn without_fake_bold<'a>(row: &[&'a Glyph]) -> Vec<&'a Glyph> {
 }
 
 fn cut(row: Vec<&Glyph>) -> Vec<Segment> {
+    cut_at(row, None)
+}
+
+fn cut_at(row: Vec<&Glyph>, baseline: Option<f64>) -> Vec<Segment> {
     let row = left_to_right(row);
     let size = row.iter().map(|g| g.size).fold(0.0, f64::max);
     let full: Vec<f64> = row.iter().filter(|g| g.size > 0.85 * size).map(|g| g.y).collect();
-    let baseline = median(full);
+    let baseline = baseline.unwrap_or_else(|| median(full));
+    let word_gap = word_gap(&row, size);
     let mut out: Vec<Segment> = Vec::new();
     let mut space = false;
-    for g in row {
+    // Last place of an exponent that holds a fraction, while it is written.
+    let mut raised: Option<usize> = None;
+    for (i, g) in row.iter().copied().enumerate() {
         if g.text.trim().is_empty() {
             space = true;
             continue;
         }
-        let text = positioned(g, size, baseline);
+        // "e" with "−t²/2" above it: brackets show where the exponent ends.
+        if raised.is_some_and(|end| i > end) {
+            raised = None;
+            if let Some(s) = out.last_mut() {
+                s.text.push(')');
+            }
+        }
+        let high = |g: &Glyph| g.size < 0.85 * size && (baseline - g.y).abs() > 0.1 * size;
+        let opens = raised.is_none() && i > 0 && high(g) && {
+            let run = row[i..].iter().take_while(|g| high(g) || g.text.trim().is_empty());
+            let (mut last, mut fraction) = (i, false);
+            for (k, g) in run.enumerate() {
+                if !g.text.trim().is_empty() {
+                    last = i + k;
+                    fraction |= g.composed;
+                }
+            }
+            raised = fraction.then_some(last);
+            fraction
+        };
+        let text = if raised.is_some() || g.composed {
+            let plain: String = g.text.chars().filter(|c| !c.is_control()).collect();
+            if opens {
+                let sign = if g.y < baseline { '^' } else { '_' };
+                format!("{sign}({}", plain.trim_start())
+            } else {
+                plain
+            }
+        } else {
+            positioned(g, size, baseline)
+        };
         let gap = out.last().map_or(0.0, |s| g.x - s.x1);
         match out.last_mut() {
             Some(s) if gap < 0.8 * size => {
-                if (space || gap > 0.17 * size) && !s.text.ends_with(' ') {
+                // "0, 92": the thin space that mathematics put after a comma is kept, for
+                // [`decimals`] to tell a number from a list.
+                let listed = gap > 0.08 * size
+                    && s.text.ends_with(',')
+                    && g.text.starts_with(|c: char| c.is_ascii_digit())
+                    && s.text.chars().rev().nth(1).is_some_and(|c| c.is_ascii_digit());
+                if (space || listed || gap > word_gap * size.min(1.3 * g.size)) && !s.text.ends_with(' ') {
                     s.text.push(' ');
                 }
-                s.text.push_str(&text);
+                if s.text.ends_with(' ') {
+                    s.text.push_str(text.trim_start());
+                } else {
+                    s.text.push_str(&text);
+                }
                 s.x1 = s.x1.max(g.x + g.width);
             }
             _ => out.push(Segment {
@@ -323,15 +416,72 @@ fn cut(row: Vec<&Glyph>) -> Vec<Segment> {
         }
         space = false;
     }
+    if raised.is_some() {
+        if let Some(s) = out.last_mut() {
+            s.text.push(')');
+        }
+    }
+    for s in &mut out {
+        // A struck sign is drawn in two parts: "̸=" is ≠.
+        for (two, one) in [
+            ("\u{338}=", "≠"),
+            ("\u{338}∈", "∉"),
+            ("\u{338}⊂", "⊄"),
+            ("\u{338}≡", "≢"),
+        ] {
+            if s.text.contains('\u{338}') {
+                s.text = s
+                    .text
+                    .replace(&two.replace('\u{338}', "\u{338} "), one)
+                    .replace(two, one);
+            }
+        }
+    }
     out
+}
+
+/// Smallest gap between two words of a line, as a part of the character size.
+///
+/// A justified line can squeeze its words until their gaps look like those of letters
+/// elsewhere. Within one line the two kinds stay apart: a clear step between them is
+/// then a better limit than a fixed one.
+fn word_gap(row: &[&Glyph], size: f64) -> f64 {
+    const USUAL: f64 = 0.17;
+    let signs: Vec<&&Glyph> = row.iter().filter(|g| !g.text.trim().is_empty()).collect();
+    if signs.len() < 20 {
+        return USUAL;
+    }
+    let mut gaps: Vec<f64> = signs
+        .windows(2)
+        .map(|w| (w[1].x - w[0].x - w[0].width) / size)
+        .filter(|g| (-0.3..0.8).contains(g))
+        .collect();
+    gaps.sort_by(f64::total_cmp);
+    let step = gaps
+        .windows(2)
+        .filter(|w| w[0] < 0.07 && w[1] > 0.08 && w[1] <= USUAL)
+        .find(|w| w[1] - w[0] > 0.05);
+    let Some(step) = step else {
+        return USUAL;
+    };
+    let limit = (step[0] + step[1]) / 2.0;
+    let words = gaps.iter().filter(|g| **g > limit).count();
+    // The whole line is squeezed, not one pair of letters, and words are longer than that.
+    let squeezed = gaps.iter().filter(|g| **g > limit && **g <= USUAL).count();
+    if squeezed >= 3 && 3 * squeezed > 2 * words && 3 * words < signs.len() {
+        limit
+    } else {
+        USUAL
+    }
 }
 
 /// Text of a character: ligatures opened, small raised or lowered digits turned
 /// into their Unicode form so that `x²` and `H₂O` survive as text.
 fn positioned(g: &Glyph, size: f64, baseline: f64) -> String {
     const SUP: [char; 10] = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
-    let small = g.size < 0.85 * size;
     let shift = baseline - g.y;
+    // In the smallest size of a formula, an exponent is no smaller than its base.
+    let small = g.size < 0.85 * size || shift > 0.3 * size;
     g.text
         .chars()
         .flat_map(|c| {
@@ -672,6 +822,7 @@ mod tests {
                 y,
                 width: 0.5 * size,
                 size,
+                composed: false,
             });
         }
     }
@@ -704,6 +855,7 @@ mod tests {
                 y: 100.0,
                 width: 0.5 * size * factor,
                 size,
+                composed: false,
             });
             at += 0.5 * size * factor;
         }
