@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -58,6 +59,19 @@ class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<M
         // Tabs and long cards may be partly outside a small screen.
         runCatching { node.performScrollTo() }
         node.performClick()
+    }
+
+    /**
+     * Writes an answer, then closes the keyboard. While it opens, the page moves, and a touch
+     * aimed at a button lands beside it. The text is checked first: a field that loses what
+     * is typed must not pass for a missed touch.
+     */
+    fun write(tag: String, text: String) {
+        waitFor(hasTestTag(tag))
+        compose.onNodeWithTag(tag).performTextInput(text)
+        waitFor(hasTestTag(tag) and hasText(text))
+        Espresso.closeSoftKeyboard()
+        compose.waitForIdle()
     }
 
     /** Opens a course from the library. The middle of its card is the subject, so the title is touched. */
@@ -107,7 +121,7 @@ class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<M
         waitFor(check)
         when {
             shown(hasTestTag("option-0")) -> { reveal(hasTestTag("option-0")); tap(hasTestTag("option-0")) }
-            shown(hasTestTag("recall")) -> compose.onNodeWithTag("recall").performTextInput("licorne")
+            shown(hasTestTag("recall")) -> write("recall", "licorne")
             shown(hasTestTag("bank-0")) -> repeat(4) { word ->
                 if (shown(hasTestTag("bank-$word"))) tap(hasTestTag("bank-$word"))
             }

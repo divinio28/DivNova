@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import org.divnova.core.design.R
@@ -65,7 +64,7 @@ class SheetFlowTest {
         // A number equal to the one of the solution is right, whatever its spaces.
         tap(hasTestTag("sheet-0"))
         reveal(hasTestTag("sheet-answer"))
-        compose.onNodeWithTag("sheet-answer").performTextInput(number)
+        write("sheet-answer", number)
         press("sheet-reveal")
         waitFor(hasText(text(R.string.exercise_correct)))
         reveal(hasTestTag("sheet-next"))
@@ -74,7 +73,7 @@ class SheetFlowTest {
 
         // Words are compared by the learner, with the solution of the document.
         reveal(hasTestTag("sheet-answer"))
-        compose.onNodeWithTag("sheet-answer").performTextInput("?")
+        write("sheet-answer", "?")
         press("sheet-reveal")
         reveal(hasText(solution, substring = true))
         waitFor(hasText(text(R.string.sheet_compare)))
@@ -91,7 +90,7 @@ class SheetFlowTest {
 
         // Without a solution, nothing is marked.
         reveal(hasTestTag("sheet-answer"))
-        compose.onNodeWithTag("sheet-answer").performTextInput("?")
+        write("sheet-answer", "?")
         press("sheet-reveal")
         waitFor(hasText(text(R.string.sheet_no_solution_text)))
         assertTrue(!shown(hasTestTag("sheet-right")))

@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -67,7 +66,7 @@ class MathFlowTest {
 
         // A mistake is explained, and counts once.
         waitFor(hasTestTag("math-answer"))
-        compose.onNodeWithTag("math-answer").performTextInput("123456")
+        write("math-answer", "123456")
         tap(hasText(text(R.string.math_check)))
         waitFor(hasText(text(R.string.math_wrong)))
         capture("52-math-mistake-$language")
@@ -84,7 +83,7 @@ class MathFlowTest {
         tap(hasText(text(R.string.math_similar)))
         waitFor(hasText(text(R.string.math_reason_similar)))
         val similar = runBlocking { MathEngine().similar(missed.last().exerciseId) }!!
-        compose.onNodeWithTag("math-answer").performTextInput(similar.parts.single().solution)
+        write("math-answer", similar.parts.single().solution)
         tap(hasText(text(R.string.math_check)))
         waitFor(hasText(text(R.string.math_right)))
         capture("54-math-right-$language")
