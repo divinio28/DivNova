@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import org.divnova.core.design.R
 import org.divnova.core.engine.ffi.Course
+import org.divnova.core.engine.ffi.ExerciseItem
 import org.divnova.core.engine.ffi.ExerciseKind
 import org.divnova.core.engine.ffi.PracticeRequest
 import org.divnova.core.engine.ffi.SessionMode
@@ -83,12 +84,15 @@ class FormulaFlowTest {
         }
         assertTrue(quotes.first { plain in it.text }.originals.isEmpty())
 
-        val asked = ExerciseKind.entries.flatMap { kind ->
-            (1uL..10uL).flatMap { seed ->
-                course.practice(PracticeRequest(null, null, listOf(kind), 50u, emptyList(), emptyList(), seed)).exercises
+        val asked = mutableListOf<ExerciseItem>()
+        for (seed in 1L..10L) {
+            for (kind in ExerciseKind.entries) {
+                val request = PracticeRequest(null, null, listOf(kind), 50u, emptyList(), emptyList(), seed.toULong())
+                asked += course.practice(request).exercises
             }
-        } + SessionMode.entries.flatMap { mode ->
-            (1L..10L).mapNotNull { seed -> learner.courses.nextStep(id, mode, null, 0, seed)?.exercise }
+            for (mode in SessionMode.entries) {
+                learner.courses.nextStep(id, mode, null, 0, seed)?.let { asked += it.exercise }
+            }
         }
         val proofs = asked.flatMap { it.proof }.map { it.full }
         assertTrue("no question at all", proofs.any { plain in it.text })
