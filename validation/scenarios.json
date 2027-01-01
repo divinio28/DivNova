@@ -1,0 +1,19 @@
+{
+ "comment": "Seven simulated learners. 'discipline' is what an exercise of this subject must look like, as a pattern over its kind, question and answer: vocabulary alone does not teach calculation, SQL or English. Written before looking at the results.",
+ "learners": [
+  {"id": "primary_fractions", "title": "Un élève du primaire apprend les fractions", "area": "calculation", "language": "fr", "only": "fraction.",
+   "start": 0.5, "learns": 0.35, "every_days": 2, "sessions": 16, "course": "fractions_primaire_fr", "discipline": "^calculation", "largest_number": 100, "longest_sentence": 20},
+  {"id": "cepe", "title": "Un élève prépare le CEPE", "area": "course", "language": "fr", "start": 1, "learns": 0.3, "every_days": 2, "sessions": 8,
+   "course": "cepe_fr", "discipline": "bénéfice|prix|futur|pirogue", "longest_sentence": 25},
+  {"id": "physics_secondary", "title": "Un lycéen étudie la physique", "area": "course", "language": "fr", "start": 1, "learns": 0.3, "every_days": 2, "sessions": 10,
+   "course": "physique_lycee_fr", "discipline": "[Cc]alcule|m/s|N/kg"},
+  {"id": "databases_university", "title": "Un étudiant étudie les bases de données", "area": "course", "language": "en", "start": 1.5, "learns": 0.4, "every_days": 2, "sessions": 10,
+   "course": "databases_univ_en", "discipline": "SELECT|GROUP BY"},
+  {"id": "uml_university", "title": "Un étudiant fait des exercices UML", "area": "diagrams", "language": "fr", "start": 1, "learns": 0.35, "every_days": 2, "sessions": 12,
+   "course": "uml_fr", "discipline": "^(BUILD|Build|COMPLETE|Complete|FindMistake)"},
+  {"id": "network_professional", "title": "Un professionnel apprend l'administration réseau", "area": "course", "language": "en", "start": 1.5, "learns": 0.4, "every_days": 3, "sessions": 10,
+   "course": "network_pro_en", "discipline": "192\\.168|443|[Pp]ort \\d"},
+  {"id": "english_learner", "title": "Un apprenant étudie l'anglais", "area": "course", "language": "fr", "start": 0.5, "learns": 0.3, "every_days": 2, "sessions": 8,
+   "course": "anglais_fr", "discipline": "six months|has lost|___"}
+ ]
+}

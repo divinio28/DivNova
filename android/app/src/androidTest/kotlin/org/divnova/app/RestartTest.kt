@@ -15,6 +15,7 @@ import org.divnova.core.engine.ffi.MasteryLevel
 import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.TimeVerdict
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeNotNull
 import org.junit.Rule
 import org.junit.Test
@@ -80,7 +81,10 @@ class RestartTest {
             assertEquals(1, learner.courses.progress(course.id).notions.count { it.right > 0u })
             assertEquals(1, learner.math.skills(CourseLanguage.FRENCH).first().count { it.wrong > 0u })
             val drawn = learner.diagrams.skills(CourseLanguage.FRENCH).first()
-            assertEquals(listOf("uml.composition"), drawn.filter { it.right > 0u }.map { it.id })
+            // Everything the stored answer practised, and nothing else, was answered right.
+            val practised = learner.diagrams.answers().flatMap { it.skills.lines() }.toSet()
+            assertTrue("uml.composition" in practised)
+            assertEquals(practised, drawn.filter { it.right > 0u && it.wrong == 0u }.map { it.id }.toSet())
             val (_, levels) = learner.courses.timeline(all.single { it.id != course.id }.id)
             assertEquals(2, levels.count { it != MasteryLevel.NOT_STARTED })
         }

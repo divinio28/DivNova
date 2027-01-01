@@ -71,7 +71,18 @@ impl KnowledgeBase {
             }
             hits.push(SearchHit { sentence: i, score });
         }
-        hits.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.sentence.cmp(&b.sentence)));
+        let order = |a: &SearchHit, b: &SearchHit| b.score.total_cmp(&a.score).then(a.sentence.cmp(&b.sentence));
+        hits.sort_by(order);
+        // Two sentences can hold the same words in another order: "the same denominator"
+        // and "the same numerator, the smallest denominator". Neighbours tell them apart.
+        hits.truncate(limit.max(NEIGHBOURS_READ));
+        let wanted = neighbours(question);
+        for hit in &mut hits {
+            let found = neighbours(&self.sentences[hit.sentence].text);
+            let kept = wanted.intersection(&found).count();
+            hit.score += 0.1 * kept as f64 / wanted.len().max(1) as f64;
+        }
+        hits.sort_by(order);
         hits.truncate(limit);
         let coverage = match best {
             0 => Coverage::None,
@@ -84,6 +95,19 @@ impl KnowledgeBase {
             unknown_words,
         }
     }
+}
+
+/// Passages whose word order is compared with the question: the order only settles close cases.
+const NEIGHBOURS_READ: usize = 30;
+
+/// Pairs of words that follow one another, small words included.
+fn neighbours(text: &str) -> BTreeSet<(String, String)> {
+    let words: Vec<String> = tokenize(text)
+        .into_iter()
+        .filter(|t| t.kind != TokenKind::Symbol)
+        .map(|t| t.folded)
+        .collect();
+    words.windows(2).map(|w| (w[0].clone(), w[1].clone())).collect()
 }
 
 fn key_in(term: &str, keys: &[&String], kb: &KnowledgeBase) -> bool {

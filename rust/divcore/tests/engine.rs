@@ -108,6 +108,27 @@ fn search_admits_what_it_does_not_find() {
 }
 
 #[test]
+fn word_order_settles_close_passages() {
+    let text = "Quand deux fractions ont le même numérateur, la plus grande a le plus petit dénominateur. \
+                Quand deux fractions ont le même dénominateur, la plus grande a le plus grand numérateur.";
+    let doc = document(&[&[(BlockKind::Paragraph, text)]]);
+    let kb = Engine::default().analyze(&doc, None).unwrap();
+    for (question, start) in [
+        (
+            "Comment comparer deux fractions de même dénominateur ?",
+            "Quand deux fractions ont le même dénominateur",
+        ),
+        (
+            "Comment comparer deux fractions de même numérateur ?",
+            "Quand deux fractions ont le même numérateur",
+        ),
+    ] {
+        let hits = kb.search(question, 2).hits;
+        assert!(kb.sentences()[hits[0].sentence].text.starts_with(start), "{question}");
+    }
+}
+
+#[test]
 fn summary_is_extractive_ordered_and_bounded() {
     let kb = Engine::default().analyze(&course(), None).unwrap();
     let all = kb.summary(None, 3);
