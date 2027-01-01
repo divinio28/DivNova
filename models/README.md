@@ -4,6 +4,7 @@
 
 | Dossier | Contenu |
 |---|---|
+| `corpus` | [Sources et licences](corpus/SOURCES.md), vérification, séparation des tests |
 | `training` | Fabrication des données, entraînement, évaluation, rapports, tests |
 | `datasets` | Fiche et empreintes du dataset |
 | `benchmarks` | Phrases de test figées |

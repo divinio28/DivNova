@@ -1,0 +1,120 @@
+"""Tests of the corpus, of the marking and of the LoRA chain. No download, no GPU."""
+
+import json
+import pathlib
+import shutil
+import unittest
+
+import corpus_path  # noqa: F401
+import corpus
+import tasks
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+class Marking(unittest.TestCase):
+    def row(self, answer, lang="en", **extra):
+        return {"lang": lang, "answer": answer, "extra": extra, "kind": "problem", "solution": "x", "question": "q"}
+
+    def test_exact_calculation(self):
+        self.assertEqual(corpus.compare("48/2", "24"), "exact")
+        self.assertEqual(corpus.compare("10/3", "3.33"), "rounded")
+        self.assertEqual(corpus.compare("2+2", "5"), "wrong")
+        self.assertEqual(corpus.compare("20%*50", "10"), "exact")
+        self.assertIsNone(corpus.exact("__import__('os')"))
+        self.assertIsNone(corpus.exact("9**9**9"))
+
+    def test_answers(self):
+        self.assertTrue(tasks.mark("solve", self.row("72"), "48+24 = 72\n#### 72"))
+        self.assertFalse(tasks.mark("solve", self.row("72"), "#### 27"))
+        self.assertTrue(tasks.mark("solve", self.row("5/2", "fr"), "#### 2,5"))
+        self.assertTrue(tasks.mark("solve", self.row("1500", "fr"), "#### 1 500 €"))
+        self.assertTrue(tasks.mark("solve", self.row("1500"), "#### 1,500"))
+        self.assertTrue(tasks.mark("solve", self.row("3/1 ; 4/1"), "#### 3 ; 4"))
+        self.assertFalse(tasks.mark("solve", self.row("3/1 ; 4/1"), "#### 4 ; 3"))
+
+    def test_a_situation_gives_the_data_and_keeps_the_result(self):
+        row = self.row("72", calculations=["48/2=24", "48+24=72"])
+        self.assertEqual(tasks.given(row["extra"]["calculations"]), [48, 2])
+        good = "Ana sold 48 pens in May and 2 times fewer in June. How many pens in all?"
+        self.assertTrue(tasks.mark("context", row, good))
+        self.assertFalse(tasks.mark("context", row, good.replace("48", "47")))
+        self.assertFalse(tasks.mark("context", row, good + " The answer is 72."))
+
+    def test_code_is_run(self):
+        row = self.row("", tests=["assert f(2) == 4"])
+        self.assertTrue(tasks.mark("code", row, "```python\ndef f(x):\n    return 2 * x\n```"))
+        self.assertFalse(tasks.mark("code", row, "def f(x):\n    return x"))
+        self.assertFalse(tasks.mark("code", row, "while True: pass"))
+
+
+class Corpus(unittest.TestCase):
+    def test_register_is_complete(self):
+        register = json.loads((corpus.HERE / "sources.json").read_text(encoding="utf-8"))
+        fields = set(register["sources"][0]) - {"fetch"}
+        for s in register["sources"]:
+            self.assertEqual(set(s) - {"fetch"}, fields, s["id"])
+            self.assertIn(s["decision"], register["decisions"])
+            # Nothing is downloaded from a source that was not accepted.
+            self.assertEqual("fetch" in s, s["decision"] in ("train", "test") and s["id"] != "divnova", s["id"])
+            if s["decision"] == "train":
+                self.assertNotRegex(s["licence"], "NC|ND|aucune|annoncée")
+
+    def test_training_never_meets_a_test(self):
+        def row(i, split, text, source="a"):
+            return {"id": str(i), "source": source, "split": split, "kind": "problem", "question": text, "extra": {}}
+        text = "Ana buys three boxes of pens for her class and gives two of them to her friend Tom, how many are left"
+        clean, _ = corpus.separate([
+            row(1, "train", text), row(2, "test", text.upper()), row(3, "train", text + " today?"),
+            row(4, "train", "A train leaves the station at nine and arrives in the next town one hour later, when is it"),
+        ])
+        self.assertEqual([r["id"] for r in clean], ["2", "4"])
+
+    @unittest.skipUnless((corpus.OUT / "train.jsonl").exists(), "corpus not built")
+    def test_frozen_corpus(self):
+        manifest = json.loads(corpus.MANIFEST.read_text(encoding="utf-8"))
+        register = {s["id"]: s for s in corpus.sources()}
+        texts = {}
+        for split, file in manifest["files"].items():
+            data = (corpus.OUT / f"{split}.jsonl").read_bytes()
+            self.assertEqual(corpus.sha(data), file["sha256"])
+            rows = [json.loads(line) for line in data.splitlines()]
+            texts[split] = {corpus.plain(r["question"]) for r in rows}
+            for r in rows:
+                self.assertEqual(r["licence"], register[r["source"]]["licence"])
+                if split != "test":
+                    self.assertEqual(register[r["source"]]["decision"], "train")
+                    self.assertNotIn(r["extra"].get("skill"), corpus.UNSEEN_SKILLS)
+        self.assertFalse(texts["test"] & (texts["train"] | texts["validation"]))
+
+
+try:
+    import peft  # noqa: F401
+    PEFT = (corpus.OUT / "train.jsonl").exists()
+except ImportError:
+    PEFT = False
+
+
+@unittest.skipUnless(PEFT, "peft or the corpus is missing")
+class Chain(unittest.TestCase):
+    def test_a_stopped_training_goes_on_as_if_it_had_not_stopped(self):
+        import finetune
+        import torch
+        from safetensors.torch import load_file
+        config = json.loads((HERE / "configs/essai-lora.json").read_text(encoding="utf-8"))
+        for name in ("test-once", "test-twice"):
+            shutil.rmtree(finetune.RUNS / name, ignore_errors=True)
+        finetune.train("test-once", config)
+        finetune.train("test-twice", config, stop_after=12)
+        state = finetune.train("test-twice", config)
+        self.assertEqual(state["step"], config["steps"])
+        once, twice = (load_file(finetune.RUNS / n / "adapter/adapter_model.safetensors") for n in ("test-once", "test-twice"))
+        self.assertTrue(all(torch.equal(once[k], twice[k]) for k in once))
+        marks = finetune.assess("test-twice", config, limit=2)
+        self.assertTrue(any("mgsm solve fr" in k for k in marks))
+        for name in ("test-once", "test-twice"):
+            shutil.rmtree(finetune.RUNS / name)
+
+
+if __name__ == "__main__":
+    unittest.main()

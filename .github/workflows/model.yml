@@ -44,6 +44,9 @@ jobs:
         run: python3 quota.py
       - name: The dataset is rebuilt and must match its frozen fingerprint
         run: python3 generate.py && python3 check_dataset.py
+      - name: The educational corpus is fetched, checked example by example, and must match its frozen fingerprint
+        working-directory: models/corpus
+        run: python3 corpus.py fetch && python3 corpus.py check
       - run: &install python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q -r requirements.txt --index-url https://download.pytorch.org/whl/cpu
       - run: /tmp/venv/bin/python -m unittest
 

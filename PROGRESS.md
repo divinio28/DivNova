@@ -13,7 +13,9 @@ Mis à jour le 1er janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan
 | Diagrammes de classes UML | Dans l'application : trois exercices, deux langues | Essai à la main, puis autres diagrammes |
 | Autres diagrammes UML, graphiques, images des PDF | Planifié, **prochaine priorité** | Présenter objectifs et tests avant de commencer ([étude](docs/research/VISUAL_ARCHITECTURE.md)) |
 | Petit modèle de reformulation | Expérimental, **pas prêt** | Adapter un modèle ouvert sur GPU |
-| Professeur multidisciplinaire | Étapes 4 et 5 (calcul, chronologie) en cours de vérification | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
+| Vrais exercices tirés du cours | Étude faite sur un cours de 6e : 35 exercices, aucun QCM | Accord du mainteneur, puis lire justement fractions et décimaux ([étapes](docs/research/EXERCISE_FORMATS.md)) |
+| Corpus pédagogique et modèle adapté | Corpus v3 vérifié, chaîne LoRA essayée à blanc, **aucun modèle entraîné** | Accès Kaggle, puis mesurer le modèle ouvert seul ([plan](docs/research/EDUCATIONAL_DATA.md)) |
+| Professeur multidisciplinaire | Calcul et chronologie : Android 14 réussi, un test Android 8 corrigé à rejouer | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
 | Entraînement sur GPU (Kaggle) | Planifié | Attend les accès et l'accord du mainteneur |
 | Français et anglais partout | En développement, exigence permanente | [État par domaine](docs/ROADMAP.md) ; traduire les documents techniques |
 
@@ -28,5 +30,7 @@ Mis à jour le 1er janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan
 
 ## Décisions en attente
 
+- Envoi de la branche `phase-1/foundations` sur GitHub : les derniers commits sont locaux, et l'APK final en dépend.
+- Demandes d'autorisation à Exo7, Sésamath, CoopMaths et à l'auteur de `sanaa-11/math-dataset`.
 - Accès Kaggle et Hugging Face, à enregistrer dans les secrets du dépôt.
 - Relecture des datasets et des benchmarks par un enseignant, dans chaque langue.

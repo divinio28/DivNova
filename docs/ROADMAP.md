@@ -7,10 +7,10 @@
 | 1. Fondations | ✅ | Rust, UniFFI, documentation, compilation Android, CI avec émulateurs |
 | 2. Documents | 🟡 | ✅ PDF texte, TXT, pagination, colonnes, repérage des tableaux et formules · 🧪 import Android · ⬜ DOCX, OCR, contenu des images |
 | 3. DivCore | 🟡 | ✅ NLP, notions, relations, recherche lexicale · 🧪 matière reconnue et corrigeable, objectif de 90 % [pas encore atteint](benchmarks/SUBJECT_RECOGNITION.md) · ⬜ recherche sémantique (exige un modèle) |
-| 4. Compréhension | 🟡 | ✅ résumés, fiches, passages pour une question, leçons progressives · 🔬 petit modèle de reformulation, hors de l'application |
+| 4. Compréhension | 🟡 | ✅ résumés, fiches, passages pour une question, leçons progressives · 🔬 petit modèle de reformulation, hors de l'application · 🔬 [corpus pédagogique vérifié](research/EDUCATIONAL_DATA.md), modèle adapté pas encore entraîné |
 | 5. Salle de classe | 🟡 | 🧪 Comprendre, Pratiquer, lecteur avec surlignage · ⬜ Observer, tableau interactif |
 | 6. Images, graphiques et diagrammes | 🟡 | **Prochaine priorité** : comprendre images, graphiques, courbes, tableaux, cartes et schémas des PDF, avec des exercices interactifs selon la matière · 🧪 diagrammes de classes UML : trois exercices avec correction visuelle dans l'application, deux langues · ⬜ autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
-| 7. Mathématiques | 🔬 | 🔬 [calcul exact](CALCULATION.md) : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes · ⬜ géométrie, fonctions, lien avec le cours importé |
+| 7. Mathématiques | 🔬 | 🔬 [calcul exact](CALCULATION.md) : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes · ⬜ [vrais exercices tirés du cours](research/EXERCISE_FORMATS.md) : étapes, tableaux, graphiques, géométrie, devoirs |
 | 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · 🔬 [progression adaptative](PROGRESSION.md), en attente d'un essai sur téléphone · 🔬 [chronologie](CHRONOLOGY.md) · ⬜ évaluations, fiches |
 | 9. Optimisation et sécurité | 🟡 | ✅ fichiers abîmés, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
 | 10. Publication | ⬜ | Signature et APK, sur autorisation uniquement |

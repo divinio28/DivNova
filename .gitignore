@@ -15,4 +15,5 @@ models/exports/
 *.pt
 *.safetensors
 models/datasets/generated/
+models/corpus/raw/
 __pycache__/

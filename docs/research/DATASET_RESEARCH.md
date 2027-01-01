@@ -1,5 +1,7 @@
 # Étude : données de reformulation
 
+Pour les exercices, voir le [corpus v3](EDUCATIONAL_DATA.md) et le [registre des sources](../../models/corpus/SOURCES.md).
+
 31 décembre 2026.
 
 | Source | Contenu | Licence | Décision |

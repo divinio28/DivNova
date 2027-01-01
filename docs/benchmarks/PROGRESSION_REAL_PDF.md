@@ -48,6 +48,10 @@ Des PDF réels déclarent de fausses largeurs de lettres. DivNova mélangeait al
 
 Aucun document n'a perdu plus de 0,3 point.
 
+## Nouvelle mesure après la correction des pieds de page
+
+Plus tard le 1er janvier 2027, un pied de page qui nomme le chapitre est reconnu. Mêmes 136 PDF : français, **34 suivis** au lieu de 36, 328 phrases sur 328 à la bonne page ; anglais inchangé, 508 sur 508. Les deux fiches perdues devaient leur unique notion à un en-tête. Toujours 0 anomalie. Le tableau du haut garde la première mesure.
+
 ## Refaire
 
 ```bash

@@ -77,7 +77,8 @@ class TimeFlowTest {
                 "first" -> tap(hasTestTag("time-choice-0"))
                 "order" -> dragDown()
                 else -> repeat(4) { item ->
-                    if (item < 3 || shown(hasTestTag("time-date-3-3"))) {
+                    // Three or four events; the last one may be below the screen.
+                    if (item < 3 || runCatching { reveal("time-date-3-3") }.isSuccess) {
                         reveal("time-date-$item-$item")
                         tap(hasTestTag("time-date-$item-$item"))
                     }

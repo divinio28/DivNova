@@ -9,7 +9,7 @@ errors = []
 required = ["README.md", "CHANGELOG.md", "PROGRESS.md", "CONTRIBUTING.md", *(f"docs/{n}.md" for n in
             ["ROADMAP", "ARCHITECTURE", "MODEL", "TRAINING", "TESTING", "PRIVACY", "DEPENDENCIES"])]
 errors += [f"{name} is missing" for name in required if not (root / name).exists()]
-pages = [p for p in root.rglob("*.md") if not {"build", "target", "node_modules", ".gradle"} & set(p.relative_to(root).parts)]
+pages = [p for p in root.rglob("*.md") if not {"build", "target", "node_modules", ".gradle", "raw"} & set(p.relative_to(root).parts)]
 
 
 def anchors(page):

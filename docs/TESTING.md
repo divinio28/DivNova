@@ -7,8 +7,9 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 111 réussis sur 111 |
-| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 19 réussis sur 19 |
+| Tests Rust | 158 réussis sur 158 (1er janvier 2027) |
+| Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 27 réussis sur 27 |
+| Tests Python : corpus, barème, reprise LoRA à blanc, petit modèle | 16 réussis sur 16 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
 | Cours texte de 300 pages (6 000 phrases) | Lecture 4 ms, analyse 225 ms |
@@ -16,6 +17,17 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Bibliothèque Rust (x86-64, optimisée) | 2,7 Mo |
 | `cargo audit` | Aucune vulnérabilité connue, 2 dépendances indirectes non maintenues |
 | Contraste des couleurs | 6,7:1 au minimum parmi les paires contrôlées (4,5:1 exigé par WCAG AA) |
+
+### Calcul, chronologie et progression sur émulateur (1er janvier 2027)
+
+| Vérification | Android 14 | Android 8 |
+|---|---|---|
+| Tous les parcours, français et anglais, [exécution 53057515896](https://github.com/divinio28/DivNova/actions/runs/53057515896) | 23 réussis sur 23 | 22 réussis, **1 échec** |
+| Arrêt complet puis réouverture, réponses de calcul et de chronologie gardées | Réussi | **Pas encore exécuté** |
+
+L'échec d'Android 8 est dans le test anglais de la chronologie : le quatrième événement était sous l'écran, le test ne le remplissait pas et « Vérifier » restait grisé. Le test est corrigé, **mais pas encore rejoué**. Aucun APK de cette exécution n'a été conservé.
+
+**Relecture à l'œil** de ces écrans dans les deux langues. Elle a trouvé quatre défauts, corrigés : un écart de 4,4 milliards d'années affiché « 88 532 704 ans », la question suivante cachée par l'ancienne position de défilement, l'exemple résolu identique à l'exercice similaire, la correction cachée par le clavier.
 
 ### Android (CI, 31 décembre 2026)
 
@@ -51,9 +63,9 @@ La relecture a été faite sur des cours courts et bien écrits. Un cours confus
 | Tests du moteur, élèves simulés en français et en anglais | Réussis : diagnostic réparti, difficulté qui suit, notion nouvelle expliquée d'abord, erreur qui revient plus facile, révision à temps |
 | Même question répétée dix fois en une minute | Aucun niveau gagné |
 | Choix de l'exercice suivant, long cours de 134 notions, sur serveur | 47 ms |
-| Mise à jour de la base, version 3 vers 4 | Réponses conservées |
+| Mise à jour de la base, versions 3 à 5 | Réponses conservées |
 
-**Les élèves sont simulés**, et les séances de l'application ont été essayées avec des cours TXT, pas encore avec un PDF. Rien ne prouve encore que ces règles font mieux apprendre : il faut des essais avec de vrais élèves.
+**Les élèves sont simulés.** Le moteur a été essayé sur [136 vrais PDF](benchmarks/PROGRESSION_REAL_PDF.md), l'application sur deux, dans les émulateurs. Rien ne prouve encore que ces règles font mieux apprendre : il faut des essais avec de vrais élèves.
 
 ### Diagrammes de classes
 
@@ -93,6 +105,10 @@ Bonnes réponses, corrections, résultat et numéros de page affichés. Un dicti
 | 31 décembre 2026 | Test Android 14 `aLearnerUnderstandsAndPractises`, [exécution 52868715042](https://github.com/divinio28/DivNova/actions/runs/52868715042) : l'écran était construit hors du fil principal quand les préférences arrivaient d'un fil du disque | Défaut intermittent, corrigé dans `MainActivity` |
 | 31 décembre 2026 | Test Android 14 `aLearnerCorrectsTheSubjectAndItIsKept`, trois exécutions, dont [52944012382](https://github.com/divinio28/DivNova/actions/runs/52944012382) : le geste du test touchait la matière au lieu du titre du cours | Test corrigé, application inchangée |
 | 31 décembre 2026 | [Exécution 52946151835](https://github.com/divinio28/DivNova/actions/runs/52946151835) : l'émulateur Android 8 n'a jamais démarré | Attente limitée à 15 minutes, puis relance réussie |
+| 1er janvier 2027 | Exécutions [53049783235](https://github.com/divinio28/DivNova/actions/runs/53049783235) et [53050875530](https://github.com/divinio28/DivNova/actions/runs/53050875530) : l'application ne compilait pas après le déplacement de la base de données | Corrigé |
+| 1er janvier 2027 | [Exécution 53052728753](https://github.com/divinio28/DivNova/actions/runs/53052728753), Android 14 : quatre tests touchaient la matière au lieu du titre du cours | Tests corrigés |
+| 1er janvier 2027 | [Exécution 53055285086](https://github.com/divinio28/DivNova/actions/runs/53055285086), Android 14 : la question suivante de la chronologie restait hors de l'écran | Vrai défaut, corrigé |
+| 1er janvier 2027 | [Exécution 53057515896](https://github.com/divinio28/DivNova/actions/runs/53057515896), Android 8 : voir plus haut | Test corrigé, à rejouer |
 
 Les campagnes sur le modèle sont dans [reports/TEST_HISTORY.md](reports/TEST_HISTORY.md).
 

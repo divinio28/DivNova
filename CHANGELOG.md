@@ -12,7 +12,13 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Progression essayée sur 136 vrais PDF, pages vérifiées par un autre lecteur. [Résultats](docs/benchmarks/PROGRESSION_REAL_PDF.md). [Guide d'essai sur téléphone](docs/PHONE_TRIAL.md).
 - Base de données version 5 : réponses au calcul et à la chronologie. Tout le reste est conservé.
 
+- Étude des vrais formats d'exercices à partir d'un cours de 82 pages, et test de 23 de ses questions avec les réponses de l'enseignant. [Étude](docs/research/EXERCISE_FORMATS.md).
+- Corpus pédagogique v3 : 26 sources examinées, 33 511 exemples vérifiés par calcul ou exécution, tests séparés, registre des licences. Chaîne d'adaptation LoRA avec reprise exacte, essayée à blanc. Aucun modèle entraîné. [Détail](docs/research/EDUCATIONAL_DATA.md).
+
 **Corrigé**
+- Les très grands écarts de la chronologie étaient faux (« 88 532 704 ans » pour 4,4 milliards d'années).
+- Un pied de page qui nomme le chapitre n'est plus pris pour du texte du cours, ni son année pour un événement.
+- Chaque question de chronologie s'ouvre en haut de l'écran ; la correction d'un calcul n'est plus cachée par le clavier ; l'exemple résolu n'est plus le même que l'exercice similaire.
 - Dans certains PDF, les lettres de deux mots voisins se mélangeaient. Trouvé sur de vrais cours : 95,2 % des mots bien lus avant, 99,3 % après.
 
 **Modifié**

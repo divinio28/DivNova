@@ -1,5 +1,7 @@
 # Étude : quel modèle de reformulation
 
+Suite du 1er janvier 2027, pour les exercices et les explications : [données et entraînement](EDUCATIONAL_DATA.md).
+
 31 décembre 2026.
 
 ## Options

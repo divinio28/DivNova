@@ -35,6 +35,10 @@ venv/bin/python -m unittest
 venv/bin/python train.py 001 --stop-after 250
 ```
 
+## Corpus pédagogique et adaptation LoRA
+
+Étude, couverture et plan : [EDUCATIONAL_DATA](research/EDUCATIONAL_DATA.md). Le corpus v3 se refabrique avec `models/corpus/corpus.py`. L'adaptation (`finetune.py`) s'arrête et reprend à l'identique ; elle n'a tourné qu'à blanc. Sur Kaggle : mettre son nom de compte dans `models/training/kaggle/kernel-metadata.json`, puis `kaggle kernels push -p models/training/kaggle`. Rien ne démarre tout seul.
+
 ## Suivi
 
 [Expériences](experiments/EXPERIMENTS_INDEX.md) · [Entraînements](reports/TRAINING_HISTORY.md) · [Tests](reports/TEST_HISTORY.md) · [Comparaison](reports/MODEL_COMPARISON.md) (français) et [anglais](reports/MODEL_COMPARISON_EN.md) · [Analyse des erreurs](reports/ERROR_ANALYSIS.md) · Études : [modèle](research/MODEL_RESEARCH.md), [données](research/DATASET_RESEARCH.md), [entraînement](research/TRAINING_RESEARCH.md), [services](research/CLOUD_INFRASTRUCTURE.md)

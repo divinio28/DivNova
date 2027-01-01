@@ -473,14 +473,18 @@ fn body_size(rows: &[Vec<Row>]) -> f64 {
 /// Lines repeated at the top or bottom of several pages, and lone page numbers.
 fn furniture(rows: &[Vec<Row>], raw: &[RawPage]) -> Vec<Vec<bool>> {
     let edge = |r: &Row, p: &RawPage| r.y < 0.12 * p.height || r.y > 0.86 * p.height;
-    let key = |r: &Row| {
-        // "Page 3" repeats from page to page; "PROBLEME 3" does not, it counts.
-        let counts = matches!(title_form(&r.text), Some(TitleForm::Numbered(t)) if matches!(t.series, Series::Word(_)));
-        let digits_out: String = fold(&r.text)
+    // Same text, page numbers aside, at the same height.
+    let masked = |text: &str, counts: bool, y: f64| {
+        let digits_out: String = fold(text)
             .chars()
             .map(|c| if c.is_ascii_digit() && !counts { '#' } else { c })
             .collect();
-        (digits_out, (r.y / 6.0).round() as i64)
+        (digits_out, (y / 6.0).round() as i64)
+    };
+    let key = |r: &Row| {
+        // "Page 3" repeats from page to page; "PROBLEME 3" does not, it counts.
+        let counts = matches!(title_form(&r.text), Some(TitleForm::Numbered(t)) if matches!(t.series, Series::Word(_)));
+        masked(&r.text, counts, r.y)
     };
     let mut seen: HashMap<(String, i64), usize> = HashMap::new();
     for (page, raw) in rows.iter().zip(raw) {
@@ -488,6 +492,35 @@ fn furniture(rows: &[Vec<Row>], raw: &[RawPage]) -> Vec<Vec<bool>> {
             *seen.entry(key(r)).or_default() += 1;
         }
     }
+    // A running footer often names the chapter, which changes, beside the title of the
+    // course, which does not: one part that comes back is enough, on the outermost line.
+    let part = |text: &str, y: f64| {
+        let long = text.chars().filter(|c| c.is_alphabetic()).count() >= 8;
+        let (mut mask, y) = masked(text.trim(), false, y);
+        // "Page 9" and "Page 10" are the same part.
+        while mask.contains("##") {
+            mask = mask.replace("##", "#");
+        }
+        long.then_some((mask, y))
+    };
+    let outermost =
+        |page: &[Row], r: &Row| page.iter().all(|o| o.y <= r.y + 2.0) || page.iter().all(|o| o.y >= r.y - 2.0);
+    let mut parts: HashMap<(String, i64), usize> = HashMap::new();
+    for (page, raw) in rows.iter().zip(raw) {
+        for r in page.iter().filter(|r| edge(r, raw) && outermost(page, r)) {
+            for cell in r.text.split('\t').filter_map(|c| part(c, r.y)) {
+                *parts.entry(cell).or_default() += 1;
+            }
+        }
+    }
+    let often = (rows.len() / 10).max(5);
+    let runs = |r: &Row| {
+        r.text.contains('\t')
+            && r.text
+                .split('\t')
+                .filter_map(|c| part(c, r.y))
+                .any(|k| parts.get(&k).is_some_and(|n| *n >= often))
+    };
     let number = |r: &Row| {
         let core = r.text.trim_matches(|c: char| !c.is_alphanumeric());
         core.len() <= 4 && core.bytes().all(|b| b.is_ascii_digit()) && !core.is_empty()
@@ -499,7 +532,7 @@ fn furniture(rows: &[Vec<Row>], raw: &[RawPage]) -> Vec<Vec<bool>> {
             let bottom = page.iter().map(|r| r.y).fold(f64::MIN, f64::max);
             let alone = |r: &Row| number(r) && (r.y <= top || r.y >= bottom) && r.starts.len() == 1;
             page.iter()
-                .map(|r| alone(r) || (edge(r, raw) && seen[&key(r)] >= 3))
+                .map(|r| alone(r) || (edge(r, raw) && (seen[&key(r)] >= 3 || (outermost(page, r) && runs(r)))))
                 .collect()
         })
         .collect()
@@ -758,6 +791,26 @@ mod tests {
         assert_eq!(page.text, "Organe\tFonction\nCoeur\tPompe\nRein\tFiltre\nFoie\tStocke");
         assert_eq!(page.blocks.len(), 1);
         assert_eq!(page.blocks[0].kind, BlockKind::TableCandidate);
+    }
+
+    /// The chapter changes, the title of the course and its year do not.
+    #[test]
+    fn a_footer_that_names_the_chapter_is_furniture() {
+        let chapters = ["Les nombres", "Les fractions", "Les angles"];
+        let pages: Vec<RawPage> = (1..=12)
+            .map(|n| {
+                let mut p = sheet();
+                write(&mut p, 50.0, 200.0, 10.0, &format!("En {} le roi abdique.", 1800 + n));
+                let (left, right) = (format!("{n} - Cours complet (2022-2023)"), chapters[n / 5]);
+                write(&mut p, 50.0, 780.0, 9.0, &left);
+                write(&mut p, 350.0, 780.0, 9.0, right);
+                p
+            })
+            .collect();
+        for page in build_pages(pages, &[]) {
+            let kinds: Vec<BlockKind> = page.blocks.iter().map(|b| b.kind).collect();
+            assert_eq!(kinds, [BlockKind::Paragraph, BlockKind::Furniture], "{:?}", page.blocks);
+        }
     }
 
     #[test]
