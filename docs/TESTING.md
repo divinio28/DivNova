@@ -29,7 +29,11 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 
 Code testé : `9d6174f`, avec la lecture des fractions. L'APK debug de cette exécution (20,5 Mo) est gardé comme artefact GitHub Actions jusqu'au 8 janvier 2027. L'exécution précédente ([53063325241](https://github.com/divinio28/DivNova/actions/runs/53063325241), `1b13365`) avait réussi aussi, après trois échecs conservés plus bas.
 
-**Plus récent, pas encore passé sur Android :** la mise à l'écart des formules douteuses et l'affichage de leur image d'origine. Deux parcours sont écrits pour eux, en français et en anglais (`FormulaFlowTest`). Le code Kotlin de ces écrans n'a pas encore été compilé : il n'y a pas de SDK Android hors de la CI.
+**Formules douteuses et image d'origine :** premiers parcours réussis sur Android 14 et 8, en français et en anglais, 25 tests sur chaque version ([exécution 53147559987](https://github.com/divinio28/DivNova/actions/runs/53147559987), `bbbf3cb`).
+
+**Deux échecs conservés.** Les tests plus stricts ajoutés ensuite ne compilaient pas, donc aucun test d'écran n'a tourné :
+- [53150550842](https://github.com/divinio28/DivNova/actions/runs/53150550842), `5c080b8` : type d'une liste non déduit ;
+- [53152311561](https://github.com/divinio28/DivNova/actions/runs/53152311561), `7e3e273` : `FormulaFlowTest.kt` utilisait `proof`, une extension de `core:engine`, sans l'importer. L'import manquant est ajouté ; aucun contrôle n'est retiré. Le corps de ce test est désormais compilé aussi hors de la CI avant l'envoi.
 
 **Relecture à l'œil** de ces écrans dans les deux langues. Elle a trouvé quatre défauts, corrigés : un écart de 4,4 milliards d'années affiché « 88 532 704 ans », la question suivante cachée par l'ancienne position de défilement, l'exemple résolu identique à l'exercice similaire, la correction cachée par le clavier.
 

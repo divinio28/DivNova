@@ -11,6 +11,7 @@ import org.divnova.core.engine.ffi.ExerciseItem
 import org.divnova.core.engine.ffi.ExerciseKind
 import org.divnova.core.engine.ffi.PracticeRequest
 import org.divnova.core.engine.ffi.SessionMode
+import org.divnova.core.engine.proof
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
