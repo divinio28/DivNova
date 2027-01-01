@@ -10,7 +10,7 @@
 | Images d'un PDF | Comptées et signalées, ni extraites ni comprises |
 | Tableaux | Repérés, leurs cellules ne sont pas encore interprétées |
 | Exercices | Tirés du texte, avec contrôle de fidélité |
-| Diagrammes UML | Moteur de diagrammes de classes en Rust ; pas encore relié à l'application |
+| Diagrammes UML | Diagrammes de classes, dans l'application ; sujets pas encore tirés du cours |
 
 ## Principe retenu
 

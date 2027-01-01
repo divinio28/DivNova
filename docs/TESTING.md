@@ -160,7 +160,7 @@ La seconde colonne est **optimiste** : les règles ont été corrigées à parti
 - **Position du surlignage** sur l'image de la page : affichée, mais pas contrôlée automatiquement.
 - **APK release en fonctionnement.** Il est assemblé et réduit par R8, mais seul l'APK debug a été exécuté.
 - Vrai téléphone : mémoire, fluidité, TalkBack, processeurs ARM.
-- PDF réels d'enseignants : seuls trois documents écrits pour le projet (deux LaTeX, un LibreOffice) ont été essayés.
+- Cours réels **dans l'application** : deux seulement, sur émulateur. Le moteur seul en a lu 3 232 ([détail](PDF_LIMITS.md)), sans relecture humaine de chacun.
 
 ## Limites connues
 

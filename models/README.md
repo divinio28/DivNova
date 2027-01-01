@@ -11,7 +11,7 @@
 
 ## Reconnaître le rôle d'une phrase
 
-`divcore::model::SentenceClassifier` attribue un rôle à des phrases (définition, exemple, cause, règle, question, autre). L'implémentation par défaut, `RuleClassifier`, utilise des mots repères. Un réseau la remplace avec `Engine::with_classifier`, sans toucher au reste.
+`divcore::model::SentenceClassifier` attribue un rôle à des phrases (définition, exemple, cause, règle, question, autre). L'implémentation par défaut, `RuleClassifier`, utilise des mots repères. Un réseau la remplace avec `Engine::with_classifier`, sans toucher au reste du moteur. L'application, elle, ne sait pas encore en choisir un : son pont utilise toujours les règles.
 
 Garanties, vérifiées par des tests :
 - le modèle étiquette ; il n'écrit pas de texte et ne fournit pas de source, donc les citations restent exactes ;

@@ -21,7 +21,7 @@
 | `math-engine` | Exercices de calcul exacts, solution, correction, second calcul ([règles](CALCULATION.md)) |
 | `chronology-engine` | Dates, événements, frise et exercices d'ordre ([règles](CHRONOLOGY.md)) |
 | `diagram-engine` | Diagrammes UML : structure, contrôle, dessin, correction. Exercices bilingues et explications |
-| `android-bridge` | Conversion de types pour Kotlin, sans logique |
+| `android-bridge` | Conversion de types pour Kotlin ; choisit encore l'exemple résolu et la séance de calcul, à déplacer |
 
 ## Règles qui ne se négocient pas
 
