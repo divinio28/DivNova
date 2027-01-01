@@ -56,7 +56,7 @@ internal fun ExerciseKind.label(): Int = when (this) {
 /** The learner chooses what to practise; the course says what it can offer. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PracticeSetup(viewModel: CourseViewModel, chapters: List<Chapter>, onStart: (PracticeChoice) -> Unit) {
+internal fun PracticeSetup(viewModel: CourseViewModel, chapters: List<Chapter>, onStart: (PracticeChoice) -> Unit, onOpenSheet: () -> Unit) {
     var chapter by rememberSaveable { mutableIntStateOf(WHOLE_COURSE) }
     var kinds by rememberSaveable { mutableStateOf(listOf<String>()) }
     var count by rememberSaveable { mutableIntStateOf(10) }
@@ -75,6 +75,17 @@ internal fun PracticeSetup(viewModel: CourseViewModel, chapters: List<Chapter>, 
         contentPadding = PaddingValues(Spacing.medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
+        // The exercises of the document come first: they are what its author wanted done.
+        val written = (state as? Load.Ready)?.value?.written ?: 0
+        if (written > 0) {
+            item(key = "written") {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                    SectionTitle(stringResource(R.string.sheet_title))
+                    Text(pluralStringResource(R.plurals.sheet_count, written, written))
+                    Button(onOpenSheet, Modifier.fillMaxWidth().testTag("sheet-open")) { Text(stringResource(R.string.sheet_start)) }
+                }
+            }
+        }
         item {
             SectionTitle(stringResource(R.string.practice_chapter))
             OutlinedButton(onClick = { choosing = true }, modifier = Modifier.fillMaxWidth()) { Text(title(chapter)) }

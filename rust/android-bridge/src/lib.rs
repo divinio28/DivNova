@@ -19,19 +19,21 @@ mod math;
 mod progress;
 mod time;
 mod training;
+mod worksheet;
 
 pub use diagram::*;
 pub use math::*;
 pub use progress::*;
 pub use time::*;
 pub use training::*;
+pub use worksheet::*;
 
 uniffi::setup_scaffolding!();
 
 /// Version of this interface.
 #[uniffi::export]
 pub fn api_version() -> u32 {
-    5
+    6
 }
 
 /// Version of the engine.

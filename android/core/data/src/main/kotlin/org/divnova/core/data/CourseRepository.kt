@@ -32,6 +32,7 @@ import org.divnova.core.engine.ffi.ExerciseKind
 import org.divnova.core.engine.ffi.MasteryLevel
 import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.SessionStep
+import org.divnova.core.engine.ffi.SheetExercise
 import org.divnova.core.engine.ffi.SubjectGuess
 import org.divnova.core.engine.ffi.TimeExercise
 import org.divnova.core.engine.ffi.TimeVerdict
@@ -341,6 +342,18 @@ class CourseRepository(
         timeLog(courseId).save(exercise.activity, verdict.right, verdict.missed.map { exercise.items[it.toInt()].key })
 
     private fun timeLog(courseId: String) = TrainingLog(training, Area.TIME, courseId)
+
+    /** Exercises written in the document, and for each one whether its last answer was right. Null when never done. */
+    suspend fun worksheet(courseId: String): List<Pair<SheetExercise, Boolean?>> {
+        val course = open(courseId)
+        val last = sheetLog(courseId).attempts().associate { it.exercise to it.missed.isEmpty() }
+        return engine.read(course) { worksheet() }.map { it to last[it.activity.exercise] }
+    }
+
+    suspend fun recordSheetAnswer(courseId: String, exercise: SheetExercise, right: Boolean) =
+        sheetLog(courseId).save(exercise.activity, right)
+
+    private fun sheetLog(courseId: String) = TrainingLog(training, Area.SHEET, courseId)
 
     private suspend fun timeAttempts(courseId: String) = timeLog(courseId).attempts()
 

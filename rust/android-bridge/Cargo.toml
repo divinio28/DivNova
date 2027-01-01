@@ -30,6 +30,7 @@ lesson-engine.workspace = true
 math-engine.workspace = true
 progress-engine.workspace = true
 text-engine.workspace = true
+worksheet-engine.workspace = true
 uniffi = "0.33.0"
 
 [lints.rust]

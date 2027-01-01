@@ -57,7 +57,12 @@ data class PracticeChoice(
 )
 
 /** What the course can offer for a chapter. */
-data class PracticeOffer(val available: Map<ExerciseKind, Int>, val weakNotions: List<String>)
+data class PracticeOffer(
+    val available: Map<ExerciseKind, Int>,
+    val weakNotions: List<String>,
+    /** Exercises written in the document itself. */
+    val written: Int = 0,
+)
 
 /** Time in a course, with the level of each event then of each step. */
 data class TimelineOverview(val timeline: CourseTimeline, val levels: List<MasteryLevel>)
@@ -125,7 +130,7 @@ class CourseViewModel(private val repository: CourseRepository, private val cour
                     practice(request(PracticeChoice(chapter = chapter, kinds = setOf(kind), count = 0))).available.toInt()
                 }
             }
-            PracticeOffer(available, weak)
+            PracticeOffer(available, weak, repository.engine.read(course) { worksheet().size })
         }
     }
 

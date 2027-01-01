@@ -153,7 +153,7 @@
     <string name="practice_count">Number of exercises</string>
     <string name="practice_mistakes">Start with my mistakes</string>
     <string name="practice_none_title">No reliable exercise here</string>
-    <string name="practice_none_text">DivNova only asks questions whose answer is certain in your document. It mainly relies on definitions, and this part does not contain enough of them. Problems to solve are not supported yet.</string>
+    <string name="practice_none_text">DivNova only asks questions whose answer is certain in your document. It mainly relies on definitions, and this part does not contain enough of them.</string>
     <string name="practice_position">Exercise %1$d of %2$d</string>
     <string name="practice_results">See my result</string>
     <string name="practice_score">%1$d right out of %2$d</string>
@@ -377,5 +377,29 @@
     <plurals name="time_years">
         <item quantity="one">%1$s year later</item>
         <item quantity="other">about %1$s years later</item>
+    </plurals>
+    <string name="sheet_title">Exercises of the document</string>
+    <string name="sheet_start">Do these exercises</string>
+    <string name="sheet_intro">These exercises and their solutions are written in your document. DivNova quotes them unchanged.</string>
+    <string name="sheet_no_solution">No solution in this document</string>
+    <string name="sheet_to_do">To do</string>
+    <string name="sheet_done">Done</string>
+    <string name="sheet_again">To do again</string>
+    <string name="sheet_context">Read this first</string>
+    <string name="sheet_doubtful">A formula of this exercise may have been misread. Check it on the page.</string>
+    <string name="sheet_show_solution">See the solution</string>
+    <string name="sheet_solution">Solution of the document</string>
+    <string name="sheet_compare">Compare with the solution, then say whether you were right.</string>
+    <string name="sheet_i_was_right">I was right</string>
+    <string name="sheet_i_was_wrong">To do again</string>
+    <string name="sheet_marked_again">To do again</string>
+    <string name="sheet_no_solution_text">This document gives no certain solution for this exercise. DivNova cannot check your answer.</string>
+    <plurals name="sheet_count">
+        <item quantity="one">%1$d exercise found in this document.</item>
+        <item quantity="other">%1$d exercises found in this document.</item>
+    </plurals>
+    <plurals name="sheet_solutions">
+        <item quantity="one">%1$d solution found for %2$d exercises.</item>
+        <item quantity="other">%1$d solutions found for %2$d exercises.</item>
     </plurals>
 </resources>

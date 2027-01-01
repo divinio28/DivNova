@@ -1,0 +1,17 @@
+[package]
+name = "worksheet-engine"
+description = "Exercises and solutions already written in a document: found, paired, never rewritten"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+activity.workspace = true
+divcore.workspace = true
+
+[dev-dependencies]
+document-parser.workspace = true
+
+[lints]
+workspace = true

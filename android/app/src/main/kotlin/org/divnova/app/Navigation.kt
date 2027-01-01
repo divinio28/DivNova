@@ -27,6 +27,8 @@ import org.divnova.feature.course.PracticeScreen
 import org.divnova.feature.course.ReaderScreen
 import org.divnova.feature.course.SessionScreen
 import org.divnova.feature.course.SessionViewModel
+import org.divnova.feature.course.SheetScreen
+import org.divnova.feature.course.SheetViewModel
 import org.divnova.feature.course.TimeExerciseScreen
 import org.divnova.feature.course.TimeViewModel
 import org.divnova.feature.diagram.DiagramScreen
@@ -137,7 +139,16 @@ fun DivNovaNavigation(container: AppContainer) {
                 onPractise = { navigation.navigate(practiceRoute(id, it)) },
                 onStartSession = { mode, chapter -> navigation.navigate(sessionRoute(id, mode, chapter)) },
                 onPractiseTime = { navigation.navigate("course/$id/time") },
+                onOpenSheet = { navigation.navigate("course/$id/sheet") },
                 onOpenDocument = { navigation.navigate(readerRoute(id)) },
+                onOpenSource = { navigation.navigate(readerRoute(id, it)) },
+            )
+        }
+        courseScreen("course/{id}/sheet", listOf(courseArgument)) { entry ->
+            val id = entry.courseId()
+            SheetScreen(
+                viewModel = viewModel(entry, factory = viewModelFactory { initializer { SheetViewModel(container.courses, id) } }),
+                onBack = back,
                 onOpenSource = { navigation.navigate(readerRoute(id, it)) },
             )
         }

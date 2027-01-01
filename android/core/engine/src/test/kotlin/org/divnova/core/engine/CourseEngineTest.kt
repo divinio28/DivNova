@@ -34,6 +34,10 @@ import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.SessionStep
 import org.divnova.core.engine.ffi.StepReason
 import org.divnova.core.engine.ffi.overallLevel
+import org.divnova.core.engine.ffi.analyzeText
+import org.divnova.core.engine.ffi.SheetCheck
+import org.divnova.core.engine.ffi.remember
+import org.divnova.core.engine.ffi.sameNumber
 
 /** Runs the real Rust library through the generated bindings, without any double. */
 class CourseEngineTest {
@@ -337,7 +341,25 @@ class CourseEngineTest {
 
     @Test
     fun `versions are exposed`() {
-        assertEquals(5, engine.interfaceVersion)
+        assertEquals(6, engine.interfaceVersion)
         assertTrue(engine.version.isNotEmpty())
+    }
+
+    @Test
+    fun `exercises of the document come with their own solutions`() = runBlocking {
+        val text = "Exercise 1. Calculate 12 / 0.5.\n\nExercise 2. Which metal? (a) glass (b) copper\n\nExercise 3. Why?\n\n" +
+            "Solutions\n\nSolution 2. (b) copper.\n\nSolution 1. 12 / 0.5 = 24\n"
+        analyzeText(text, CourseLanguage.ENGLISH).use { course ->
+            val found = course.worksheet()
+            assertEquals(listOf("12 / 0.5 = 24", "(b) copper.", null), found.map { it.solution?.text })
+            assertEquals(SheetCheck.Number("24"), found[0].check)
+            assertEquals(SheetCheck.Choice(listOf("glass", "copper"), 1u), found[1].check)
+            assertTrue(sameNumber("24", "24.0 ohms") && !sameNumber("24", "twelve"))
+            val page = course.pageText(1u)!!
+            for (source in found.flatMap { it.statement.sources }) {
+                assertTrue(page.substring(source.start.toInt(), source.end.toInt()).trim() in found.map { it.statement.text })
+            }
+            assertEquals(listOf(found[0].activity.exercise), remember(found[0].activity, false, emptyList(), false, 1).missed)
+        }
     }
 }

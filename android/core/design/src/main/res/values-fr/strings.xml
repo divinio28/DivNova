@@ -153,7 +153,7 @@
     <string name="practice_count">Nombre d\'exercices</string>
     <string name="practice_mistakes">Commencer par mes erreurs</string>
     <string name="practice_none_title">Aucun exercice fiable ici</string>
-    <string name="practice_none_text">DivNova ne pose que des questions dont la réponse est certaine dans votre document. Elle s\'appuie surtout sur les définitions, et cette partie n\'en contient pas assez. Les problèmes à résoudre ne sont pas encore pris en charge.</string>
+    <string name="practice_none_text">DivNova ne pose que des questions dont la réponse est certaine dans votre document. Elle s\'appuie surtout sur les définitions, et cette partie n\'en contient pas assez.</string>
     <string name="practice_position">Exercice %1$d sur %2$d</string>
     <string name="practice_results">Voir mon résultat</string>
     <string name="practice_score">Réussite : %1$d sur %2$d</string>
@@ -385,5 +385,31 @@
         <item quantity="one">%1$s an plus tard</item>
         <item quantity="many">environ %1$s ans plus tard</item>
         <item quantity="other">environ %1$s ans plus tard</item>
+    </plurals>
+    <string name="sheet_title">Exercices du document</string>
+    <string name="sheet_start">Faire ces exercices</string>
+    <string name="sheet_intro">Ces exercices et leurs corrigés sont écrits dans votre document. DivNova les cite sans les modifier.</string>
+    <string name="sheet_no_solution">Sans corrigé dans ce document</string>
+    <string name="sheet_to_do">À faire</string>
+    <string name="sheet_done">Réussi</string>
+    <string name="sheet_again">À refaire</string>
+    <string name="sheet_context">À lire d\'abord</string>
+    <string name="sheet_doubtful">Une formule de cet exercice a peut-être été mal lue. Vérifiez-la sur la page.</string>
+    <string name="sheet_show_solution">Voir le corrigé</string>
+    <string name="sheet_solution">Corrigé du document</string>
+    <string name="sheet_compare">Comparez avec le corrigé, puis dites si vous aviez juste.</string>
+    <string name="sheet_i_was_right">J\'avais juste</string>
+    <string name="sheet_i_was_wrong">À refaire</string>
+    <string name="sheet_marked_again">À refaire</string>
+    <string name="sheet_no_solution_text">Ce document ne donne pas de corrigé sûr pour cet exercice. DivNova ne peut pas vérifier votre réponse.</string>
+    <plurals name="sheet_count">
+        <item quantity="one">%1$d exercice trouvé dans ce document.</item>
+        <item quantity="many">%1$d exercices trouvés dans ce document.</item>
+        <item quantity="other">%1$d exercices trouvés dans ce document.</item>
+    </plurals>
+    <plurals name="sheet_solutions">
+        <item quantity="one">%1$d corrigé trouvé pour %2$d exercices.</item>
+        <item quantity="many">%1$d corrigés trouvés pour %2$d exercices.</item>
+        <item quantity="other">%1$d corrigés trouvés pour %2$d exercices.</item>
     </plurals>
 </resources>

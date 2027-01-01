@@ -124,6 +124,11 @@ fn understand(path: &str, questions: &[String]) -> Value {
         "definitions": course.definitions().iter().map(|d| &d.term).collect::<Vec<_>>(),
         "concepts": course.concepts(60).iter().map(|c| &c.label).collect::<Vec<_>>(),
         "events": timeline.events.iter().map(|e| json!({"date": e.date, "text": e.label})).collect::<Vec<_>>(),
+        "document_exercises": course.worksheet().iter().map(|e| json!({
+            "label": e.label, "section": e.section, "page": e.statement.sources.first().map(|s| s.page),
+            "context": e.context.as_ref().map(|c| &c.text), "statement": e.statement.text,
+            "solution": e.solution.as_ref().map(|s| &s.text), "check": format!("{:?}", e.check), "doubtful": e.doubtful,
+        })).collect::<Vec<_>>(),
         "exercises": practice.exercises.iter().map(exercise).collect::<Vec<_>>(),
         "answers": questions.iter().map(|q| {
             let a = course.ask(q.clone(), 3);

@@ -65,6 +65,7 @@ fun CourseScreen(
     onPractise: (PracticeChoice) -> Unit,
     onStartSession: (SessionMode, Int?) -> Unit,
     onPractiseTime: () -> Unit,
+    onOpenSheet: () -> Unit,
     onOpenDocument: () -> Unit,
     onOpenSource: (Source) -> Unit,
 ) {
@@ -98,7 +99,7 @@ fun CourseScreen(
                 }
                 when (tab) {
                     0 -> Chapters(course, onOpenLesson)
-                    1 -> PracticeSetup(viewModel, course.chapters, onPractise)
+                    1 -> PracticeSetup(viewModel, course.chapters, onPractise, onOpenSheet)
                     2 -> ProgressTab(viewModel, course.chapters, onStartSession, onOpenConcept)
                     3 -> TimelineTab(viewModel, course.paginated, onPractiseTime, onOpenSource)
                     4 -> Concepts(course, onOpenConcept)

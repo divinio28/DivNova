@@ -100,9 +100,9 @@ data class SkillEntity(
 )
 
 /** Which kind of training an answer belongs to. The names are stored. */
-enum class Area { MATH, TIME, UML }
+enum class Area { MATH, TIME, UML, SHEET }
 
-/** Answer to a calculation, to an exercise about the order of events of a course, or about a diagram. */
+/** Answer to a calculation, to an exercise about the order of events of a course, about a diagram, or to an exercise written in a course. */
 @Entity(tableName = "training", indices = [Index("area", "courseId")])
 data class TrainingEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
