@@ -45,14 +45,16 @@ Le notebook est [`divnova-training.ipynb`](../models/training/kaggle/divnova-tra
 
 1. Sur Kaggle : *Create → New Notebook*, puis *File → Import Notebook*, et choisir ce fichier. Le garder privé.
 2. À droite, *Accelerator → GPU T4 x2* et *Internet → On*. Kaggle demande un numéro de téléphone vérifié. Lire le quota restant.
-3. Laisser `MODE = "check"`, puis *Save Version → Save & Run All*. Cette session mesure le modèle ouvert seul et n'entraîne rien.
-4. Regarder le résultat dans *Output* avant de continuer.
-5. Pour entraîner : *Add Input → Your Work → ce notebook*, `MODE = "train"`, puis *Save & Run All*. Le programme s'arrête avant 10 heures et garde son dernier point.
-6. Session coupée ou terminée avant la fin : refaire l'étape 5. Il reprend au dernier point.
+3. Laisser `MODE = "check"`, puis *Save Version → Save & Run All*. Le modèle ouvert répond à un échantillon de questions. **Rien n'est entraîné.**
+4. Lire `lora-001/rapport.md` dans *Output* : notes par source, tâche et langue, avec des réponses justes et fausses.
+5. **S'arrêter là.** L'entraînement est verrouillé : il est refusé tant que le mainteneur n'écrit pas lui-même `MODE = "train"` **et** `ALLOW_TRAINING = True`.
+6. Plus tard, pour entraîner : *Add Input → Your Work → ce notebook*, ces deux réglages, puis *Save & Run All*. Le programme s'arrête avant 10 heures et garde son dernier point. Session coupée : refaire cette étape, il reprend au dernier point.
+
+`SPEED_STEPS = 30` ajoute au contrôle quelques pas d'entraînement aussitôt jetés, pour estimer la durée. Éteint par défaut.
 
 Ne rien installer de payant, ne jamais coller de mot de passe ni de clé dans une cellule.
 
-**English.** The [notebook](../models/training/kaggle/divnova-training.ipynb) has **never run on Kaggle**, only dry on a processor with a tiny random model. It needs no password, key or bank card. Import it (*Create → New Notebook → File → Import Notebook*), keep it private, choose *GPU T4 x2* and *Internet on*. Run once with `MODE = "check"`, which measures the open model and trains nothing, and read the output. To train, add the output of that notebook as input, set `MODE = "train"` and run again; repeat the same step to go on after an interruption.
+**English.** The [notebook](../models/training/kaggle/divnova-training.ipynb) has **never run on Kaggle**, only dry on a processor with a tiny random model. It needs no password, key or bank card. Import it (*Create → New Notebook → File → Import Notebook*), keep it private, choose *GPU T4 x2* and *Internet on*. Keep `MODE = "check"` and run: the open model answers a sample of questions and **nothing is trained**. Read `lora-001/rapport.md` in *Output*, then stop there. Training is locked: it is refused until the maintainer writes both `MODE = "train"` **and** `ALLOW_TRAINING = True`. To go on after an interruption, add the output of the notebook as input and run again. `SPEED_STEPS = 30` adds a few training steps, thrown away at once, to estimate the time; it is off by default.
 
 ## Suivi
 

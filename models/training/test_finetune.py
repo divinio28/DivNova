@@ -2,7 +2,10 @@
 
 import json
 import pathlib
+import os
 import shutil
+import subprocess
+import sys
 import unittest
 
 import corpus_path  # noqa: F401
@@ -122,6 +125,18 @@ class Chain(unittest.TestCase):
         self.assertEqual(together, [finetune.generate(words, model, device, [a], 12)[0] for a in asked])
         for name in ("test-once", "test-twice"):
             shutil.rmtree(finetune.RUNS / name)
+
+
+class Kaggle(unittest.TestCase):
+    def test_training_is_locked_and_the_notebook_only_checks(self):
+        for lock in ({}, {"ALLOW_TRAINING": "no"}):
+            out = subprocess.run([sys.executable, HERE / "kaggle/run.py"], env={**os.environ, "MODE": "train", **lock}, capture_output=True, text=True)
+            self.assertNotEqual(out.returncode, 0)
+            self.assertIn("Training refused", out.stderr)
+        cells = json.loads((HERE / "kaggle/divnova-training.ipynb").read_text(encoding="utf-8"))["cells"]
+        settings = {}
+        exec("".join(cells[1]["source"]), settings)
+        self.assertEqual((settings["MODE"], settings["ALLOW_TRAINING"], settings["SPEED_STEPS"]), ("check", False, 0))
 
 
 if __name__ == "__main__":
