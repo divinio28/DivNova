@@ -180,7 +180,6 @@
     <string name="diagram_open">Practise UML diagrams</string>
     <string name="diagram_origin">Read a text, then correct, complete or build the diagram. These subjects come with DivNova: they are not taken from your courses.</string>
     <string name="diagram_language">Language of the exercises</string>
-    <string name="diagram_classes">Class diagrams</string>
     <string name="diagram_find">Find the mistake</string>
     <string name="diagram_find_text">One element of the diagram contradicts the text. Touch it.</string>
     <string name="diagram_complete">Complete</string>
@@ -214,6 +213,10 @@
     <string name="diagram_see_right">See the right diagram</string>
     <string name="diagram_see_mistakes">See the mistakes again</string>
     <string name="diagram_next">Another exercise</string>
+    <string name="diagram_free">Choose a kind of exercise</string>
+    <string name="diagram_reason_new">Something new: a short explanation, then your turn.</string>
+    <string name="diagram_remember">To remember</string>
+    <string name="diagram_session_done">Your levels are up to date. Mistakes will come back, explained, in the next session.</string>
     <string name="diagram_failed">The exercise could not be prepared.</string>
     <string name="subject_mathematics">Mathematics</string>
     <string name="subject_physics_chemistry">Physics and chemistry</string>

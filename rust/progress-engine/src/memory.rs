@@ -10,7 +10,7 @@
 //! falls as `1 / (1 + t / 9S)`, reviews when about nine chances in ten are left).
 //! The numbers below are choices of DivNova: they have not been fitted on learners.
 
-use exercise_engine::Kind;
+use activity::{Attempt, Kind};
 use std::collections::{BTreeMap, BTreeSet};
 
 const DAY: f64 = 86_400_000.0;
@@ -53,25 +53,6 @@ impl Level {
         Self::Advanced,
         Self::Expert,
     ];
-}
-
-/// One answer, about one or several notions.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Attempt {
-    /// Exercise answered.
-    pub exercise: String,
-    /// Notions practised.
-    pub notions: Vec<String>,
-    /// Those the learner got wrong. Empty when everything was right.
-    pub missed: Vec<String>,
-    /// Kind of exercise; `None` for answers older than this record.
-    pub kind: Option<Kind>,
-    /// From 1 (recognise) to 4 (recall).
-    pub difficulty: u8,
-    /// Whether it was asked to find out what the learner already knew.
-    pub diagnostic: bool,
-    /// When, in milliseconds.
-    pub at: i64,
 }
 
 /// What the answers say about one notion.

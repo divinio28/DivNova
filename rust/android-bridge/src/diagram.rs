@@ -1,9 +1,10 @@
 //! Exercises about UML diagrams. Same rules as the rest of the bridge: types are converted, nothing is decided.
 
-use crate::{CoreError, CourseLanguage};
+use crate::training::choose;
+use crate::{ActivityInfo, AttemptRecord, CoreError, CourseLanguage, SessionMode, StepReason, TrainingArea};
 use diagram_engine::{
-    kind_name, Anchor, Exercise, Highlights, LayoutError, Relation, RelationKind, Scene, Target, Task, TextStyle,
-    Verdict, NUMBERS,
+    kind_name, Anchor, Exercise, Highlights, LayoutError, Relation, RelationKind, Scene, Skill, Target, Task,
+    TextStyle, Verdict, NUMBERS,
 };
 use std::sync::Arc;
 use text_engine::Language;
@@ -140,6 +141,8 @@ pub struct DiagramVerdict {
     pub correct: bool,
     pub explanations: Vec<String>,
     pub scene: DiagramScene,
+    /// Stable names of the skills to work on.
+    pub missed: Vec<String>,
 }
 
 /// Drawing of the links added so far, or the reason why the last one cannot exist.
@@ -255,6 +258,7 @@ fn verdict(verdict: Result<Verdict, LayoutError>) -> Result<DiagramVerdict, Core
         correct: v.correct,
         explanations: v.explanations,
         scene: scene(v.scene, &v.highlights),
+        missed: v.missed.iter().map(|s| s.id().to_owned()).collect(),
     })
 }
 
@@ -280,6 +284,75 @@ pub fn diagram_exercise(
         detail: "no diagram exercise".into(),
     })?;
     Ok(Arc::new(DiagramExercise { inner }))
+}
+
+/// Short explanation of a skill, in the words of DivNova.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SkillLesson {
+    /// Name of the skill.
+    pub name: String,
+    /// What it means, how it is drawn, how not to confuse it.
+    pub lines: Vec<String>,
+}
+
+/// Explanation of a diagram skill, or nothing when the name is unknown.
+#[uniffi::export]
+pub fn diagram_lesson(skill: String, language: CourseLanguage) -> Option<SkillLesson> {
+    Skill::from_id(&skill).map(|s| lesson(s, language.into()))
+}
+
+fn lesson(skill: Skill, language: Language) -> SkillLesson {
+    SkillLesson {
+        name: skill.name(language).to_owned(),
+        lines: skill.lesson(language).map(str::to_owned).to_vec(),
+    }
+}
+
+/// Next exercise of a session.
+#[derive(uniffi::Record)]
+pub struct DiagramTurn {
+    /// Exercise.
+    pub exercise: Arc<DiagramExercise>,
+    /// Its task.
+    pub task: DiagramTask,
+    /// To read first, when the skill is new or was never known.
+    pub lesson: Option<SkillLesson>,
+    /// Why this one.
+    pub reason: StepReason,
+    /// Position in the session, from 1.
+    pub position: u32,
+    /// Expected length of the session.
+    pub length: u32,
+}
+
+/// Next exercise, or nothing when the session is over. `skill` keeps to one skill.
+#[uniffi::export]
+pub fn diagram_next(
+    skill: Option<String>,
+    mode: SessionMode,
+    records: Vec<AttemptRecord>,
+    answered: u32,
+    now: i64,
+    seed: u64,
+    language: CourseLanguage,
+) -> Option<DiagramTurn> {
+    let (choice, seen) = choose(TrainingArea::Diagrams, skill.as_deref(), mode, records, answered, now)?;
+    let chosen = Skill::ALL[choice.topic];
+    let seen: Vec<&str> = seen.iter().map(String::as_str).collect();
+    let seed = seed.wrapping_add(u64::from(answered) * 1000);
+    let inner = Exercise::about(chosen, choice.difficulty, language.into(), seed, &seen)?;
+    Some(DiagramTurn {
+        task: match inner.task {
+            Task::FindMistake => DiagramTask::FindMistake,
+            Task::Complete => DiagramTask::Complete,
+            Task::Build => DiagramTask::Build,
+        },
+        exercise: Arc::new(DiagramExercise { inner }),
+        lesson: choice.explain.then(|| lesson(chosen, language.into())),
+        reason: choice.reason.into(),
+        position: choice.position as u32,
+        length: choice.length as u32,
+    })
 }
 
 impl DiagramExercise {
@@ -314,6 +387,11 @@ fn unknown() -> CoreError {
 
 #[uniffi::export]
 impl DiagramExercise {
+    /// What to remember of it.
+    pub fn activity(&self) -> ActivityInfo {
+        ActivityInfo::of(&self.inner)
+    }
+
     /// Name of the subject.
     pub fn topic(&self) -> String {
         self.inner.topic.clone()

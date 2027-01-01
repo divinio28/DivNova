@@ -20,27 +20,13 @@ mod generate;
 pub mod recall;
 pub mod select;
 
+pub use activity::Kind;
 pub use audit::{audit, Auditor};
 pub use generate::{is_self_contained, pool};
 pub use select::{select, Request, Selection};
 
 /// Method recorded with every exercise.
 pub const METHOD: &str = "exercise/v1";
-
-/// Kind of exercise.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Kind {
-    /// One right answer among several.
-    Choice,
-    /// True or false.
-    TrueFalse,
-    /// Sentences to complete with a list of words.
-    FillBlanks,
-    /// Terms to link with their definitions.
-    Matching,
-    /// Term to write, without a list to choose from.
-    Recall,
-}
 
 /// Sentence of the document with a passage hidden.
 /// `before + hidden + after` is exactly the sentence.
@@ -146,6 +132,44 @@ impl Exercise {
             Body::Choice { clue, .. } | Body::TrueFalse { clue, .. } | Body::Recall { clue, .. } => vec![clue.sentence],
             Body::FillBlanks { clues, .. } | Body::Matching { clues, .. } => clues.iter().map(|c| c.sentence).collect(),
         }
+    }
+}
+
+/// An exercise with the course it comes from, which holds the names of its notions and
+/// the sentences that prove its answer.
+#[derive(Debug, Clone, Copy)]
+pub struct CourseActivity<'a> {
+    /// Exercise.
+    pub exercise: &'a Exercise,
+    /// Document it was made from.
+    pub document: &'a divcore::Document,
+    /// Its analysis.
+    pub knowledge: &'a divcore::KnowledgeBase,
+}
+
+impl activity::Activity for CourseActivity<'_> {
+    fn id(&self) -> String {
+        self.exercise.id.clone()
+    }
+
+    fn skills(&self) -> Vec<String> {
+        let label = |c: &usize| self.knowledge.concepts()[*c].label.clone();
+        self.exercise.concepts.iter().map(label).collect()
+    }
+
+    fn kind(&self) -> Kind {
+        self.exercise.kind()
+    }
+
+    fn difficulty(&self) -> u8 {
+        self.exercise.difficulty
+    }
+
+    fn proof(&self) -> Vec<String> {
+        let sentences = self.exercise.evidence().into_iter();
+        sentences
+            .filter_map(|s| self.document.quote(self.knowledge.sentences()[s].source))
+            .collect()
     }
 }
 

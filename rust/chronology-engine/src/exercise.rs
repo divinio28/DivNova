@@ -4,8 +4,7 @@
 //! "in 1789" and "on 14 July 1789" are never asked together.
 
 use crate::timeline::{hash, Event, Timeline};
-use exercise_engine::Kind;
-use progress_engine::{study, Attempt};
+use progress_engine::{step, study, Activity, Attempt, Kind, Urgency};
 use std::collections::HashSet;
 
 /// Exercises of one session.
@@ -58,6 +57,35 @@ pub struct Exercise {
     pub length: usize,
 }
 
+impl Activity for Exercise {
+    fn id(&self) -> String {
+        self.id.clone()
+    }
+
+    fn skills(&self) -> Vec<String> {
+        self.items.iter().map(|e| e.key.clone()).collect()
+    }
+
+    fn kind(&self) -> Kind {
+        self.task.kind()
+    }
+
+    fn difficulty(&self) -> u8 {
+        self.difficulty
+    }
+
+    /// The text of the course, from the first event to the last.
+    fn proof(&self) -> Vec<String> {
+        let mut events: Vec<&Event> = self.items.iter().collect();
+        if self.task == Task::Dates {
+            events.sort_by_key(|e| e.span().map(|s| s.first));
+        } else {
+            events = self.answer.iter().map(|i| &self.items[*i]).collect();
+        }
+        events.iter().map(|e| e.text.clone()).collect()
+    }
+}
+
 /// One thing to understand about a wrong answer. Both numbers are indexes of `items`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Gap {
@@ -105,14 +133,7 @@ pub fn next_step(timeline: &Timeline, attempts: &[Attempt], answered: usize, now
     }
     let skills = study(attempts);
     let session = &attempts[attempts.len().saturating_sub(answered)..];
-    // One step up after a success, one down after a mistake.
-    let difficulty = attempts.last().map_or(1, |a| {
-        if a.missed.is_empty() {
-            (a.difficulty + 1).min(4)
-        } else {
-            a.difficulty.saturating_sub(1).max(1)
-        }
-    });
+    let difficulty = attempts.last().map_or(1, step);
     let seen: HashSet<&str> = session.iter().map(|a| a.exercise.as_str()).collect();
     let mut draw = Draw(seed ^ (answered as u64) << 32);
     let groups: Vec<(&[Event], bool)> = std::iter::once((&timeline.events[..], false))
@@ -122,15 +143,10 @@ pub fn next_step(timeline: &Timeline, attempts: &[Attempt], answered: usize, now
         // Dated events and steps take turns.
         let (events, undated) = groups[(answered + attempt) % groups.len()];
         // Missed first, then forgotten or never met, then the rest.
-        let mut order: Vec<(u32, u64, usize)> = (0..events.len())
+        let mut order: Vec<(Urgency, u64, usize)> = (0..events.len())
             .filter(|i| events[*i].clear && events[*i].label.chars().count() <= MAX_TEXT)
             .map(|i| {
-                let rank = match skills.get(&events[i].key) {
-                    Some(s) if s.is_weak() => 0,
-                    Some(s) if s.is_due(now) => 1,
-                    None => 2,
-                    Some(_) => 3,
-                };
+                let rank = Urgency::of(skills.get(&events[i].key), now);
                 (rank, draw.next(), i)
             })
             .collect();

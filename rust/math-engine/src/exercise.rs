@@ -3,6 +3,7 @@
 use crate::number::{fraction, show, Ratio};
 use crate::say;
 use crate::skill::Skill;
+use activity::{Activity, Kind};
 use text_engine::Language;
 
 /// One line of a solution.
@@ -126,4 +127,30 @@ pub struct Exercise {
     pub context: Option<String>,
     /// Questions, each one relying on those before.
     pub parts: Vec<Part>,
+}
+
+impl Activity for Exercise {
+    fn id(&self) -> String {
+        self.id.clone()
+    }
+
+    fn skills(&self) -> Vec<String> {
+        vec![self.skill.id().to_owned()]
+    }
+
+    /// The result is written, so luck plays no part.
+    fn kind(&self) -> Kind {
+        Kind::Recall
+    }
+
+    fn difficulty(&self) -> u8 {
+        self.difficulty
+    }
+
+    fn proof(&self) -> Vec<String> {
+        let steps = self.parts.iter().flat_map(|p| &p.steps);
+        steps
+            .map(|s| format!("{} {}", s.rule, s.work).trim().to_owned())
+            .collect()
+    }
 }

@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "activity"
+version = "0.1.0"
+
+[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -38,6 +42,7 @@ dependencies = [
 name = "android-bridge"
 version = "0.1.0"
 dependencies = [
+ "activity",
  "chronology-engine",
  "diagram-engine",
  "divcore",
@@ -246,6 +251,7 @@ dependencies = [
 name = "chronology-engine"
 version = "0.1.0"
 dependencies = [
+ "activity",
  "divcore",
  "document-parser",
  "exercise-engine",
@@ -360,6 +366,7 @@ dependencies = [
 name = "diagram-engine"
 version = "0.1.0"
 dependencies = [
+ "activity",
  "text-engine",
 ]
 
@@ -443,6 +450,7 @@ dependencies = [
 name = "exercise-engine"
 version = "0.1.0"
 dependencies = [
+ "activity",
  "divcore",
  "document-parser",
  "text-engine",
@@ -626,6 +634,7 @@ dependencies = [
 name = "math-engine"
 version = "0.1.0"
 dependencies = [
+ "activity",
  "text-engine",
 ]
 
@@ -761,6 +770,7 @@ dependencies = [
 name = "progress-engine"
 version = "0.1.0"
 dependencies = [
+ "activity",
  "divcore",
  "document-parser",
  "exercise-engine",

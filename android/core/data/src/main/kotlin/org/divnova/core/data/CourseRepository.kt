@@ -17,6 +17,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.divnova.core.engine.CourseEngine
+import org.divnova.core.engine.DiagramEngine
 import org.divnova.core.engine.MathEngine
 import org.divnova.core.engine.Notion
 import org.divnova.core.engine.Verdict
@@ -111,6 +112,8 @@ class Storage(private val context: Context) {
     )
 
     fun math(engine: MathEngine) = MathRepository(database.training(), engine)
+
+    fun diagrams(engine: DiagramEngine) = DiagramRepository(database.training(), engine)
 }
 
 /** Answers of one day. */
@@ -334,23 +337,12 @@ class CourseRepository(
         return engine.read(course) { timeExercise(attempts, answered.toUInt(), System.currentTimeMillis(), seed.toULong()) }
     }
 
-    suspend fun recordTimeAnswer(courseId: String, exercise: TimeExercise, verdict: TimeVerdict) {
-        training.insert(
-            TrainingEntity(
-                area = Area.TIME.name,
-                courseId = courseId,
-                exerciseId = exercise.id,
-                skills = exercise.items.joinToString("\n") { it.key },
-                missed = verdict.missed.joinToString("\n") { exercise.items[it.toInt()].key },
-                kind = exercise.kind.name,
-                difficulty = exercise.difficulty.toInt(),
-                diagnostic = false,
-                answeredAt = System.currentTimeMillis(),
-            ),
-        )
-    }
+    suspend fun recordTimeAnswer(courseId: String, exercise: TimeExercise, verdict: TimeVerdict) =
+        timeLog(courseId).save(exercise.activity, verdict.right, verdict.missed.map { exercise.items[it.toInt()].key })
 
-    private suspend fun timeAttempts(courseId: String) = training.of(Area.TIME.name, courseId).map { it.toAttempt() }
+    private fun timeLog(courseId: String) = TrainingLog(training, Area.TIME, courseId)
+
+    private suspend fun timeAttempts(courseId: String) = timeLog(courseId).attempts()
 
     /** Removes a course, its document and its answers, or nothing at all. */
     suspend fun delete(id: String) {

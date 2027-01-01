@@ -184,7 +184,6 @@
     <string name="diagram_open">S\'exercer sur les diagrammes UML</string>
     <string name="diagram_origin">Lisez un énoncé, puis corrigez, complétez ou construisez le diagramme. Ces sujets sont fournis par DivNova : ils ne viennent pas de vos cours.</string>
     <string name="diagram_language">Langue des exercices</string>
-    <string name="diagram_classes">Diagrammes de classes</string>
     <string name="diagram_find">Trouver l\'erreur</string>
     <string name="diagram_find_text">Un seul élément du diagramme contredit l\'énoncé. Touchez-le.</string>
     <string name="diagram_complete">Compléter</string>
@@ -218,6 +217,10 @@
     <string name="diagram_see_right">Voir le bon diagramme</string>
     <string name="diagram_see_mistakes">Revoir les erreurs</string>
     <string name="diagram_next">Autre exercice</string>
+    <string name="diagram_free">Choisir un type d\'exercice</string>
+    <string name="diagram_reason_new">Nouveau point : une courte explication, puis à vous.</string>
+    <string name="diagram_remember">À retenir</string>
+    <string name="diagram_session_done">Vos niveaux sont à jour. Les erreurs reviendront, expliquées, à la prochaine séance.</string>
     <string name="diagram_failed">L\'exercice n\'a pas pu être préparé.</string>
     <string name="subject_mathematics">Mathématiques</string>
     <string name="subject_physics_chemistry">Physique-chimie</string>

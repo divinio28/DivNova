@@ -111,6 +111,8 @@ fun LibraryScreen(
                     Button(onClick = { picker.launch(acceptedTypes) }) { Text(stringResource(R.string.library_import)) }
                     TextButton(onClick = onOpenMath) { Text(stringResource(R.string.math_open)) }
                     TextButton(onClick = onOpenDiagrams) { Text(stringResource(R.string.diagram_open)) }
+                    // Calculation and diagrams are followed even without a course.
+                    TextButton(onClick = onOpenProgress) { Text(stringResource(R.string.progress_title)) }
                 }
             }
             else -> LazyColumn(

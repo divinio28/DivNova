@@ -32,6 +32,7 @@ pub fn introduce_mistake(diagram: &ClassDiagram, seed: u64) -> Option<Altered> {
             RelationKind::Composition => RelationKind::Aggregation,
             RelationKind::Aggregation => RelationKind::Composition,
             RelationKind::Realization => RelationKind::Dependency,
+            RelationKind::Association => RelationKind::Aggregation,
             _ => RelationKind::Association,
         };
         with(&|d| d.relations[i].kind = confused);

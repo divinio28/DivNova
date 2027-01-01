@@ -60,7 +60,7 @@ class TimelineTest {
                     assertEquals(e.items.size - 1, wrong.gaps.size)
                 }
                 assertNull(checkTime(e.task, e.answer, emptyList()))
-                past += AttemptRecord(e.id, e.items.map { it.key }, emptyList(), e.kind, e.difficulty, false, past.size * 60_000L)
+                past += AttemptRecord(e.id, e.items.map { it.key }, emptyList(), e.activity.kind, e.difficulty, false, past.size * 60_000L)
             }
             assertEquals(TimeTask.entries.toSet(), tasks)
             val levels = engine.read(course) { timeLevels(past) }

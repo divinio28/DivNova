@@ -78,3 +78,80 @@ link inheritance Autobus Véhicule
 link composition Véhicule Moteur 1 1
 link association Conducteur Véhicule 0..1 * conduit|drives
 link dependency Garage Véhicule
+
+topic La banque|The bank
+class Compte|Account abstract : solde|balance=Réel|Real ; créditer|credit
+class CompteCourant|CurrentAccount : découvert|overdraft=Réel|Real
+class CompteÉpargne|SavingsAccount : taux|rate=Réel|Real
+class Client|Customer : nom|name=Texte|Text
+class Opération|Transaction : montant|amount=Réel|Real ; annuler|cancel
+class Guichet|CashMachine : adresse|address=Texte|Text ; retirer|withdraw
+link inheritance CompteCourant Compte
+link inheritance CompteÉpargne Compte
+link association Client Compte 1..* * possède|owns
+link composition Compte Opération 1 *
+link dependency Guichet Compte
+
+topic Le restaurant|The restaurant
+class Restaurant|Restaurant : nom|name=Texte|Text
+class Table|Table : places|seats=Entier|Integer
+class Réservation|Booking : heure|time=Heure|Time ; confirmer|confirm
+class Menu|Menu : prix|price=Réel|Real
+class Plat|Dish : nom|name=Texte|Text
+class Cuisinier|Cook : grade|rank=Texte|Text ; préparer|prepare
+link composition Restaurant Table 1 1..*
+link association Réservation Table * 1 porte sur|is for
+link aggregation Menu Plat * 1..*
+link dependency Cuisinier Plat
+
+topic L'entreprise|The company
+class Salarié|Employee abstract : nom|name=Texte|Text ; travailler|work
+class Technicien|Technician : spécialité|speciality=Texte|Text
+class Commercial|Salesperson : secteur|area=Texte|Text
+class Entreprise|Company : adresse|address=Texte|Text
+class Service|Department : budget=Réel|Real
+class Projet|Project : échéance|deadline=Date ; clore|close
+link inheritance Technicien Salarié
+link inheritance Commercial Salarié
+link composition Entreprise Service 1 1..*
+link aggregation Service Salarié 0..1 *
+link association Salarié Projet * * participe à|takes part in
+
+topic La musique|Music
+class Écoutable|Playable interface : ; écouter|play
+class Titre|Track : durée|length=Entier|Integer
+class Album|Album : année|year=Entier|Integer
+class Artiste|Artist : nom|name=Texte|Text
+class Liste|Playlist : nom|name=Texte|Text ; mélanger|shuffle
+class Lecteur|Player : volume=Entier|Integer
+link realization Titre Écoutable
+link dependency Lecteur Écoutable
+link aggregation Liste Titre * *
+link association Artiste Album 1..* * enregistre|records
+link composition Album Titre 1 1..*
+
+topic La maison connectée|The smart home
+class Appareil|Device abstract : marque|brand=Texte|Text ; allumer|switchOn
+class Lampe|Lamp : couleur|colour=Texte|Text
+class Thermostat|Thermostat : température|temperature=Réel|Real
+class Réglable|Adjustable interface : ; régler|adjust
+class Maison|House : adresse|address=Texte|Text
+class Pièce|Room : surface|area=Réel|Real
+link inheritance Lampe Appareil
+link inheritance Thermostat Appareil
+link realization Thermostat Réglable
+link composition Maison Pièce 1 1..*
+link aggregation Pièce Appareil 0..1 *
+
+topic Le laboratoire|The laboratory
+class Chercheur|Researcher : nom|name=Texte|Text ; publier|publish
+class Expérience|Experiment : date=Date
+class Mesure|Measurement : valeur|value=Réel|Real
+class Instrument|Instrument : précision|accuracy=Réel|Real ; calibrer|calibrate
+class Rapport|Report : titre|title=Texte|Text
+class Exportable|Exportable interface : ; exporter|export
+link association Chercheur Expérience 1..* * mène|runs
+link composition Expérience Mesure 1 1..*
+link association Mesure Instrument * 1 est prise avec|is taken with
+link dependency Rapport Mesure
+link realization Rapport Exportable

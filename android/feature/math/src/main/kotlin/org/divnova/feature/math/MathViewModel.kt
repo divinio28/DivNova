@@ -12,10 +12,10 @@ import kotlinx.coroutines.launch
 import org.divnova.core.data.MathRepository
 import org.divnova.core.engine.ffi.CourseLanguage
 import org.divnova.core.engine.ffi.MathExercise
-import org.divnova.core.engine.ffi.MathSkill
 import org.divnova.core.engine.ffi.MathVerdict
 import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.StepReason
+import org.divnova.core.engine.ffi.TrainingSkill
 
 /** One question of an exercise, as the learner left it. */
 data class PartWork(
@@ -63,7 +63,7 @@ class MathViewModel(private val repository: MathRepository) : ViewModel() {
     private var answered = 0
     private var right = 0
 
-    fun skills(language: CourseLanguage): Flow<List<MathSkill>> = repository.skills(language)
+    fun skills(language: CourseLanguage): Flow<List<TrainingSkill>> = repository.skills(language)
 
     fun start(skill: String?, mode: SessionMode, language: CourseLanguage) {
         session = Session(skill, mode, language, Random.nextLong(1, Int.MAX_VALUE.toLong()))

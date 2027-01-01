@@ -37,6 +37,7 @@ class Learner(private val compose: AndroidComposeTestRule<ActivityScenarioRule<M
     private val container get() = (compose.activity.application as DivNovaApplication).container
     val courses get() = container.courses
     val math get() = container.math
+    val diagrams get() = container.diagrams
 
     fun text(id: Int, vararg values: Any): String = compose.activity.getString(id, *values)
 

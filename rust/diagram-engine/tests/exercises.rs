@@ -18,7 +18,7 @@ fn exercises(task: Task) -> impl Iterator<Item = (Language, u64, Exercise)> {
 #[test]
 fn every_subject_is_valid_and_drawable_in_both_languages() {
     let [french, english] = LANGUAGES.map(|l| topics(l).expect("topics.txt is readable"));
-    assert_eq!((french.len(), english.len()), (6, 6));
+    assert_eq!((french.len(), english.len()), (12, 12));
     for (f, e) in french.iter().zip(&english) {
         assert_eq!(validate(&f.diagram), [], "{}", f.name);
         assert_eq!(validate(&e.diagram), [], "{}", e.name);
@@ -65,10 +65,10 @@ fn every_subject_is_valid_and_drawable_in_both_languages() {
 #[test]
 fn successive_exercises_change_subject() {
     for task in [Task::FindMistake, Task::Complete, Task::Build] {
-        let names: HashSet<String> = (0..6)
+        let names: HashSet<String> = (0..12)
             .map(|s| Exercise::new(task, Language::French, s).unwrap().topic)
             .collect();
-        assert_eq!(names.len(), 6);
+        assert_eq!(names.len(), 12);
     }
 }
 

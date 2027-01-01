@@ -1,7 +1,6 @@
 package org.divnova.feature.math
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,9 +20,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -51,15 +48,15 @@ import org.divnova.core.design.ExperimentalNote
 import org.divnova.core.design.Message
 import org.divnova.core.design.R
 import org.divnova.core.design.SectionTitle
+import org.divnova.core.design.SkillRow
 import org.divnova.core.design.Spacing
-import org.divnova.core.design.levelNames
 import org.divnova.core.engine.ffi.CourseLanguage
 import org.divnova.core.engine.ffi.MathExercise
 import org.divnova.core.engine.ffi.MathPart
-import org.divnova.core.engine.ffi.MathSkill
 import org.divnova.core.engine.ffi.MathVerdict
 import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.StepReason
+import org.divnova.core.engine.ffi.TrainingSkill
 
 private val StepReason?.text: Int
     get() = when (this) {
@@ -102,7 +99,7 @@ fun MathScreen(viewModel: MathViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Skills(skills: List<MathSkill>, padding: PaddingValues, onStart: (String?, SessionMode) -> Unit) {
+private fun Skills(skills: List<TrainingSkill>, padding: PaddingValues, onStart: (String?, SessionMode) -> Unit) {
     LazyColumn(
         modifier = Modifier.padding(padding).testTag("math-skills"),
         contentPadding = PaddingValues(Spacing.medium),
@@ -124,18 +121,9 @@ private fun Skills(skills: List<MathSkill>, padding: PaddingValues, onStart: (St
         skills.groupBy { it.family }.forEach { (family, group) ->
             item(key = family) { SectionTitle(family) }
             items(group, key = { it.id }) { skill ->
-                ListItem(
-                    headlineContent = { Text(skill.name) },
-                    supportingContent = {
-                        Column {
-                            Text(stringResource(levelNames[skill.level.ordinal]))
-                            val total = (skill.right + skill.wrong).toInt()
-                            if (total > 0) Text(stringResource(R.string.progress_answers, skill.right.toInt(), total))
-                        }
-                    },
-                    modifier = Modifier.testTag("skill-${skill.id}").clickable { onStart(skill.id, SessionMode.ADAPTIVE) },
-                )
-                HorizontalDivider()
+                SkillRow(skill.name, skill.level.ordinal, skill.right.toInt(), skill.wrong.toInt(), Modifier.testTag("skill-${skill.id}")) {
+                    onStart(skill.id, SessionMode.ADAPTIVE)
+                }
             }
         }
     }

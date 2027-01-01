@@ -1,7 +1,7 @@
 //! Timeline of a course, as seen by the application. See `chronology_engine`.
 
 use crate::progress::attempts;
-use crate::{AttemptRecord, Course, ExerciseKind, MasteryLevel, Quote, SentenceRole};
+use crate::{ActivityInfo, AttemptRecord, Course, MasteryLevel, Quote, SentenceRole};
 use chronology_engine as engine;
 use progress_engine::study;
 
@@ -125,8 +125,8 @@ pub struct TimeExercise {
     pub answer: Vec<u32>,
     /// From 1 to 4.
     pub difficulty: u8,
-    /// Kind to store with the answer.
-    pub kind: ExerciseKind,
+    /// What to remember of it; its skills are the keys of the events.
+    pub activity: ActivityInfo,
     /// Whether the order comes from the text and not from dates.
     pub undated: bool,
     /// Position in the session, from 1.
@@ -284,6 +284,7 @@ impl Course {
     ) -> Option<TimeExercise> {
         let e = engine::next_step(self.read_timeline(), &attempts(records), answered as usize, now, seed)?;
         Some(TimeExercise {
+            activity: ActivityInfo::of(&e),
             task: match e.task {
                 engine::Task::First => TimeTask::First,
                 engine::Task::Order => TimeTask::Order,
@@ -293,10 +294,6 @@ impl Course {
             dates: e.dates,
             answer: e.answer.iter().map(|a| *a as u32).collect(),
             difficulty: e.difficulty,
-            kind: match e.task {
-                engine::Task::First => ExerciseKind::TrueFalse,
-                _ => ExerciseKind::Matching,
-            },
             undated: e.undated,
             position: e.position as u32,
             length: e.length as u32,

@@ -100,14 +100,14 @@ data class SkillEntity(
 )
 
 /** Which kind of training an answer belongs to. The names are stored. */
-enum class Area { MATH, TIME }
+enum class Area { MATH, TIME, UML }
 
-/** Answer to a calculation, or to an exercise about the order of events of a course. */
+/** Answer to a calculation, to an exercise about the order of events of a course, or about a diagram. */
 @Entity(tableName = "training", indices = [Index("area", "courseId")])
 data class TrainingEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val area: String,
-    /** Empty for calculation, which needs no course. */
+    /** Empty for calculation and diagrams, which need no course. */
     val courseId: String,
     val exerciseId: String,
     /** Skills or events practised, one per line. */
@@ -235,7 +235,7 @@ interface LibraryDao {
     /** Removes a course and everything that was learnt about it. */
     @Transaction
     suspend fun deleteCourse(id: String) {
-        require(id.isNotEmpty()) // calculation is stored without a course
+        require(id.isNotEmpty()) // calculation and diagrams are stored without a course
         forgetAnswers(id)
         forgetSkills(id)
         forgetTraining(id)

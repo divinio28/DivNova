@@ -8,6 +8,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.divnova.core.engine.ffi.AttemptRecord
 import org.divnova.core.engine.ffi.CoreException
 import org.divnova.core.engine.ffi.CourseLanguage
 import org.divnova.core.engine.ffi.DiagramLink
@@ -15,8 +16,11 @@ import org.divnova.core.engine.ffi.DiagramLinkKind
 import org.divnova.core.engine.ffi.DiagramPreview
 import org.divnova.core.engine.ffi.DiagramTarget
 import org.divnova.core.engine.ffi.DiagramTask
+import org.divnova.core.engine.ffi.SessionMode
+import org.divnova.core.engine.ffi.StepReason
 import org.divnova.core.engine.ffi.diagramLinkNames
 import org.divnova.core.engine.ffi.diagramNumbers
+import org.divnova.core.engine.ffi.remember
 
 /** The diagram exercises as the app uses them, with the real Rust library. */
 class DiagramEngineTest {
@@ -97,6 +101,44 @@ class DiagramEngineTest {
             assertTrue("hériterait" in refused.reason)
             assertFailsWith<CoreException.Internal> { exercise.preview(listOf(links[0].copy(from = 99u))) }
             Unit
+        }
+    }
+
+    @Test
+    fun `a session follows the answers in both languages`() = runBlocking {
+        for (language in CourseLanguage.entries) {
+            val past = mutableListOf<AttemptRecord>()
+            suspend fun play(mode: SessionMode, now: Long, right: Boolean): List<StepReason> {
+                val reasons = mutableListOf<StepReason>()
+                while (true) {
+                    val turn = engine.next(null, mode, past, reasons.size, now, now + 3, language) ?: break
+                    val activity = turn.exercise.use { it.activity() }
+                    assertTrue(activity.proof.isNotEmpty() && activity.skills.isNotEmpty())
+                    assertEquals(3, turn.lesson?.lines?.size ?: 3)
+                    past += remember(activity, right, emptyList(), mode == SessionMode.DIAGNOSTIC, now + reasons.size)
+                    reasons += turn.reason
+                }
+                return reasons
+            }
+            assertEquals(List(8) { StepReason.DIAGNOSTIC }, play(SessionMode.DIAGNOSTIC, 0, right = false))
+            val next = play(SessionMode.ADAPTIVE, 86_400_000, right = true)
+            assertEquals(10, next.size)
+            assertEquals(StepReason.MISTAKE, next.first())
+            val skills = engine.skills(past, language)
+            assertEquals(8, skills.size)
+            assertTrue(skills.all { it.wrong > 0u } && skills.any { it.right > 0u })
+            assertEquals(skills[4].name, engine.lessons(listOf("uml.composition", "unknown"), language).single().name)
+        }
+    }
+
+    @Test
+    fun `a wrong choice names the point to work on`() = runBlocking {
+        val turn = engine.next("uml.composition", SessionMode.ADAPTIVE, emptyList(), 0, 0, 1, CourseLanguage.FRENCH)!!
+        turn.exercise.use { exercise ->
+            assertEquals("Composition", turn.lesson!!.name)
+            val verdicts = (0u..3u).map { exercise.checkChoices(listOf(it)) }
+            assertEquals(1, verdicts.count { it.correct && it.missed.isEmpty() })
+            assertEquals(3, verdicts.count { it.missed == listOf("uml.composition") })
         }
     }
 }

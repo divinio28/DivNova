@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import org.divnova.core.data.Area
 import org.divnova.core.engine.ffi.ExerciseKind
 import org.divnova.core.engine.ffi.SessionMode
 import org.divnova.core.engine.ffi.Source
@@ -112,9 +113,10 @@ fun DivNovaNavigation(container: AppContainer) {
         }
         composable("progress") {
             ProgressScreen(
-                viewModel = viewModel(factory = viewModelFactory { initializer { ProgressViewModel(container.courses) } }),
+                viewModel = viewModel(factory = viewModelFactory { initializer { ProgressViewModel(container.courses, container.math, container.diagrams) } }),
                 onBack = back,
                 onOpenCourse = { navigation.navigate("course/$it") },
+                onOpenTraining = { navigation.navigate(if (it == Area.UML) "diagrams" else "math") },
             )
         }
         composable("settings") {

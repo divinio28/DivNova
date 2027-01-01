@@ -293,3 +293,16 @@ fn a_course_without_dates_has_no_timeline() {
     assert!(next_step(&t, &[], 0, 0, 1).is_none());
     assert_eq!(t.position(3), (0.0, 0.0));
 }
+
+#[test]
+fn every_exercise_keeps_the_common_contract() {
+    for course in COURSES {
+        let (_, t) = read(course);
+        let mut past: Vec<Attempt> = Vec::new();
+        while let Some(e) = next_step(&t, &past, past.len(), 0, 3) {
+            assert_eq!(activity::defects(&e), [""; 0], "{}", e.id);
+            past.push(activity::Activity::attempt(&e, true, &[], false, past.len() as i64));
+        }
+        assert!(past.iter().any(|a| a.difficulty >= 2));
+    }
+}

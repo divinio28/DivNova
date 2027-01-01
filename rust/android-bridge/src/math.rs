@@ -1,9 +1,8 @@
 //! Exact calculation, as seen by the application. See `math_engine`.
 
-use crate::progress::attempts;
-use crate::{AttemptRecord, CourseLanguage, MasteryLevel, SessionMode, StepReason};
+use crate::training::choose;
+use crate::{ActivityInfo, AttemptRecord, CourseLanguage, MasteryLevel, SessionMode, StepReason, TrainingArea};
 use math_engine as engine;
-use progress_engine::{next_topic, study, Topic};
 use text_engine::Language;
 
 impl From<CourseLanguage> for Language {
@@ -59,11 +58,14 @@ pub struct MathExercise {
     /// Whether "no solution" and "every number" can be answered. True for a whole kind
     /// of exercise, so that it gives nothing away.
     pub special_answers: bool,
+    /// What to remember of it.
+    pub activity: ActivityInfo,
 }
 
 impl From<engine::Exercise> for MathExercise {
     fn from(e: engine::Exercise) -> Self {
         Self {
+            activity: ActivityInfo::of(&e),
             skill: e.skill.id().to_string(),
             skill_name: e.skill.name(e.language).to_string(),
             difficulty: e.difficulty,
@@ -129,50 +131,6 @@ pub struct MathTurn {
     pub length: u32,
 }
 
-/// Where a learner stands on one skill.
-#[derive(Debug, Clone, PartialEq, uniffi::Record)]
-pub struct MathSkill {
-    /// Stable name.
-    pub id: String,
-    /// Name for the learner.
-    pub name: String,
-    /// Name of its family.
-    pub family: String,
-    /// Level proved by the answers.
-    pub level: MasteryLevel,
-    /// Whether the last answer was wrong.
-    pub weak: bool,
-    /// When to see it again, in milliseconds. Nothing if it was never met.
-    pub next_review: Option<i64>,
-    /// Right answers.
-    pub right: u32,
-    /// Wrong answers.
-    pub wrong: u32,
-}
-
-/// Every skill, in the order to learn them, with what past answers prove.
-#[uniffi::export]
-pub fn math_skills(records: Vec<AttemptRecord>, language: CourseLanguage) -> Vec<MathSkill> {
-    let skills = study(&attempts(records));
-    let language = language.into();
-    engine::Skill::ALL
-        .iter()
-        .map(|s| {
-            let skill = skills.get(s.id()).cloned().unwrap_or_default();
-            MathSkill {
-                id: s.id().to_string(),
-                name: s.name(language).to_string(),
-                family: s.domain().name(language),
-                level: skill.level().into(),
-                weak: skill.is_weak(),
-                next_review: (skill.right + skill.wrong > 0).then(|| skill.next_review()),
-                right: skill.right,
-                wrong: skill.wrong,
-            }
-        })
-        .collect()
-}
-
 /// Next exercise, or nothing when the session is over. `skill` keeps to one skill.
 #[uniffi::export]
 pub fn math_next(
@@ -184,43 +142,26 @@ pub fn math_next(
     seed: u64,
     language: CourseLanguage,
 ) -> Option<MathTurn> {
-    let needs: Vec<Vec<&str>> = engine::Skill::ALL
-        .iter()
-        .map(|s| s.needs().iter().map(|n| n.id()).collect())
-        .collect();
-    let topics: Vec<Topic> = engine::Skill::ALL
-        .iter()
-        .zip(&needs)
-        .map(|(s, needs)| Topic {
-            id: s.id(),
-            family: s.domain() as usize,
-            needs,
-        })
-        .collect();
-    let records = attempts(records);
-    let wanted = |t: &Topic| skill.as_deref().is_none_or(|s| s == t.id);
-    let choice = next_topic(&topics, wanted, &records, answered as usize, mode.into(), now)?;
+    let (choice, seen) = choose(
+        TrainingArea::Calculation,
+        skill.as_deref(),
+        mode,
+        records,
+        answered,
+        now,
+    )?;
     let chosen = engine::Skill::ALL[choice.topic];
     // A new draw for each exercise; never one already answered in this session.
-    let seen: Vec<&str> = records.iter().rev().take(200).map(|a| a.exercise.as_str()).collect();
     let language: Language = language.into();
     let exercise = (0..50)
         .filter_map(|i| {
             let seed = seed.wrapping_add(u64::from(answered) * 1000 + i);
             engine::generate(chosen, choice.difficulty, seed, language)
         })
-        .find(|e| !seen.contains(&e.id.as_str()))?;
-    let unknown = matches!(
-        choice.level,
-        progress_engine::Level::NotStarted | progress_engine::Level::Discovery
-    );
-    let explained = match choice.reason {
-        progress_engine::Reason::New => true,
-        progress_engine::Reason::Mistake => unknown,
-        _ => false,
-    };
+        .find(|e| !seen.contains(&e.id))?;
     Some(MathTurn {
-        example: explained
+        example: choice
+            .explain
             .then(|| solved_example(&exercise, seed, language))
             .flatten()
             .map(Into::into),

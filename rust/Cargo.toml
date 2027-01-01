@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["text-engine", "divcore", "document-parser", "exercise-engine", "lesson-engine", "diagram-engine", "progress-engine", "math-engine", "chronology-engine", "android-bridge"]
+members = ["activity", "text-engine", "divcore", "document-parser", "exercise-engine", "lesson-engine", "diagram-engine", "progress-engine", "math-engine", "chronology-engine", "android-bridge"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,6 +13,7 @@ unsafe_code = "deny"
 missing_docs = "warn"
 
 [workspace.dependencies]
+activity = { path = "activity" }
 divcore = { path = "divcore" }
 document-parser = { path = "document-parser" }
 exercise-engine = { path = "exercise-engine" }

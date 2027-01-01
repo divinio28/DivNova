@@ -1,6 +1,7 @@
 package org.divnova.core.design
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,5 +67,23 @@ fun LevelCounts(counts: List<Int>, modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+}
+
+/** One skill of a training: its name, its level and the answers behind it. Touch it to practise it alone. */
+@Composable
+fun SkillRow(name: String, level: Int, right: Int, wrong: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column {
+        ListItem(
+            headlineContent = { Text(name) },
+            supportingContent = {
+                Column {
+                    Text(stringResource(levelNames[level]))
+                    if (right + wrong > 0) Text(stringResource(R.string.progress_answers, right, right + wrong))
+                }
+            },
+            modifier = modifier.clickable(onClick = onClick),
+        )
+        HorizontalDivider()
     }
 }

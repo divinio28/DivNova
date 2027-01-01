@@ -360,3 +360,20 @@ fn no_question_rests_on_a_formula_that_may_be_misread() {
         assert!(exercises.iter().any(|e| strict.check(e).is_err()));
     }
 }
+
+#[test]
+fn every_exercise_keeps_the_common_contract() {
+    for (name, bytes, _) in COURSES {
+        let (document, kb) = read(bytes);
+        let (exercises, _) = pool(&document, &kb, 1);
+        assert!(!exercises.is_empty());
+        for e in &exercises {
+            let activity = CourseActivity {
+                exercise: e,
+                document: &document,
+                knowledge: &kb,
+            };
+            assert_eq!(activity::defects(&activity), [""; 0], "{name} {}", e.id);
+        }
+    }
+}

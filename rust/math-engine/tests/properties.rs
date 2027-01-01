@@ -257,3 +257,10 @@ fn skills_can_be_learned_in_order() {
         assert_ne!(s.name(Language::French), "");
     }
 }
+
+#[test]
+fn every_exercise_keeps_the_common_contract() {
+    for e in every(0..12) {
+        assert_eq!(activity::defects(&e), [""; 0], "{}", e.id);
+    }
+}

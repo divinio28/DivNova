@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -24,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,16 +38,22 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.divnova.core.design.DivTopBar
+import org.divnova.core.design.ExperimentalNote
 import org.divnova.core.design.IconAction
 import org.divnova.core.design.Message
 import org.divnova.core.design.R
 import org.divnova.core.design.SectionTitle
+import org.divnova.core.design.SkillRow
 import org.divnova.core.design.Spacing
 import org.divnova.core.engine.ffi.CourseLanguage
 import org.divnova.core.engine.ffi.DiagramLink
 import org.divnova.core.engine.ffi.DiagramLinkKind
 import org.divnova.core.engine.ffi.DiagramTarget
 import org.divnova.core.engine.ffi.DiagramTask
+import org.divnova.core.engine.ffi.SessionMode
+import org.divnova.core.engine.ffi.SkillLesson
+import org.divnova.core.engine.ffi.StepReason
+import org.divnova.core.engine.ffi.TrainingSkill
 import org.divnova.core.engine.linksInstances
 
 private val DiagramTask.title: Int
@@ -60,6 +68,15 @@ private val DiagramTask.instruction: Int
         DiagramTask.FIND_MISTAKE -> R.string.diagram_find_text
         DiagramTask.COMPLETE -> R.string.diagram_complete_text
         DiagramTask.BUILD -> R.string.diagram_build_text
+    }
+
+private val StepReason.text: Int
+    get() = when (this) {
+        StepReason.DIAGNOSTIC -> R.string.math_reason_diagnostic
+        StepReason.MISTAKE -> R.string.math_reason_mistake
+        StepReason.REVIEW -> R.string.math_reason_review
+        StepReason.NEW -> R.string.diagram_reason_new
+        StepReason.DEEPEN -> R.string.math_reason_deepen
     }
 
 /** Exercises about class diagrams: choice of an exercise, then the exercise itself. */
@@ -77,7 +94,10 @@ fun DiagramScreen(viewModel: DiagramViewModel, onBack: () -> Unit) {
     ) { padding ->
         val modifier = Modifier.padding(padding)
         when (val current = state) {
-            DiagramState.Choosing -> Choice(language, viewModel::chooseLanguage, { viewModel.start(it, language) }, modifier)
+            DiagramState.Choosing -> {
+                val skills by remember(language) { viewModel.skills(language) }.collectAsStateWithLifecycle(emptyList())
+                Choice(language, skills, viewModel, modifier)
+            }
             DiagramState.Loading -> Message(
                 stringResource(R.string.diagram_title),
                 stringResource(R.string.diagram_loading),
@@ -89,7 +109,12 @@ fun DiagramScreen(viewModel: DiagramViewModel, onBack: () -> Unit) {
                 stringResource(R.string.diagram_failed),
                 modifier,
             ) { Button(onClick = viewModel::leave) { Text(stringResource(R.string.back)) } }
-            is DiagramState.Working -> Work(current.work, viewModel, language, modifier)
+            is DiagramState.Working -> Work(current.work, viewModel, modifier)
+            is DiagramState.Finished -> Message(
+                stringResource(R.string.practice_score, current.right, current.total),
+                stringResource(R.string.diagram_session_done),
+                modifier.testTag("diagram-results"),
+            ) { Button(onClick = viewModel::leave) { Text(stringResource(R.string.lesson_finish)) } }
         }
     }
 }
@@ -98,8 +123,8 @@ fun DiagramScreen(viewModel: DiagramViewModel, onBack: () -> Unit) {
 @Composable
 private fun Choice(
     language: CourseLanguage,
-    onLanguage: (CourseLanguage) -> Unit,
-    onStart: (DiagramTask) -> Unit,
+    skills: List<TrainingSkill>,
+    viewModel: DiagramViewModel,
     modifier: Modifier,
 ) {
     Column(
@@ -107,16 +132,24 @@ private fun Choice(
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
         Text(stringResource(R.string.diagram_origin), style = MaterialTheme.typography.bodyMedium)
+        ExperimentalNote()
         SectionTitle(stringResource(R.string.diagram_language))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
             // Each language is written in itself, so that it can be found again.
             for ((value, label) in listOf(CourseLanguage.FRENCH to "Français", CourseLanguage.ENGLISH to "English")) {
-                FilterChip(selected = language == value, onClick = { onLanguage(value) }, label = { Text(label) })
+                FilterChip(selected = language == value, onClick = { viewModel.chooseLanguage(value) }, label = { Text(label) })
             }
         }
-        SectionTitle(stringResource(R.string.diagram_classes))
+        Button({ viewModel.startSession(null, SessionMode.ADAPTIVE, language) }, Modifier.fillMaxWidth().testTag("diagram-session")) {
+            Text(stringResource(R.string.session_adaptive))
+        }
+        OutlinedButton(
+            { viewModel.startSession(null, SessionMode.DIAGNOSTIC, language) },
+            Modifier.fillMaxWidth().testTag("diagram-diagnostic"),
+        ) { Text(stringResource(R.string.session_diagnostic)) }
+        SectionTitle(stringResource(R.string.diagram_free))
         for (task in DiagramTask.entries) {
-            Card(Modifier.fillMaxWidth().testTag("diagram-task-${task.name}").clickable { onStart(task) }) {
+            Card(Modifier.fillMaxWidth().testTag("diagram-task-${task.name}").clickable { viewModel.start(task, language) }) {
                 Column(Modifier.padding(Spacing.medium)) {
                     Text(stringResource(task.title), style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -127,18 +160,59 @@ private fun Choice(
                 }
             }
         }
+        skills.groupBy { it.family }.forEach { (family, group) ->
+            SectionTitle(family)
+            Column {
+                group.forEach { skill ->
+                    SkillRow(skill.name, skill.level.ordinal, skill.right.toInt(), skill.wrong.toInt(), Modifier.testTag("skill-${skill.id}")) {
+                        viewModel.startSession(skill.id, SessionMode.ADAPTIVE, language)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Where the learner is in the session, and why this exercise. */
+@Composable
+private fun Place(place: DiagramPlace) {
+    LinearProgressIndicator(progress = { place.position.toFloat() / place.length }, modifier = Modifier.fillMaxWidth())
+    Text(
+        stringResource(R.string.practice_position, place.position, place.length),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(stringResource(place.reason.text), style = MaterialTheme.typography.bodyMedium)
+}
+
+@Composable
+private fun Lesson(lesson: SkillLesson) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.medium), verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+            Text(lesson.name, style = MaterialTheme.typography.titleLarge)
+            lesson.lines.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        }
     }
 }
 
 @Composable
-private fun Work(work: DiagramWork, viewModel: DiagramViewModel, language: CourseLanguage, modifier: Modifier) {
+private fun Work(work: DiagramWork, viewModel: DiagramViewModel, modifier: Modifier) {
     // A new exercise starts from the top, with nothing left from the previous one.
-    key(work.topic, work.task, work.statement) {
+    key(work.id, work.reading) {
         var reading by rememberSaveable { mutableStateOf(true) }
         Column(
             modifier.testTag("diagram-page").verticalScroll(rememberScrollState()).padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
+            work.place?.let { Place(it) }
+            val lesson = work.lesson
+            if (work.reading && lesson != null) {
+                Lesson(lesson)
+                Button(viewModel::startExercise, Modifier.fillMaxWidth().testTag("diagram-ready")) {
+                    Text(stringResource(R.string.math_example_ready))
+                }
+                return@Column
+            }
             Text(work.topic, style = MaterialTheme.typography.headlineSmall)
             Text(
                 stringResource(work.task.instruction),
@@ -165,7 +239,7 @@ private fun Work(work: DiagramWork, viewModel: DiagramViewModel, language: Cours
                     Text(stringResource(R.string.exercise_check))
                 }
             } else {
-                Correction(work, viewModel, language)
+                Correction(work, viewModel)
             }
         }
     }
@@ -300,7 +374,7 @@ private fun Links(work: DiagramWork, onAdd: (DiagramLink) -> Unit, onRemove: (In
 }
 
 @Composable
-private fun Correction(work: DiagramWork, viewModel: DiagramViewModel, language: CourseLanguage) {
+private fun Correction(work: DiagramWork, viewModel: DiagramViewModel) {
     val verdict = work.verdict ?: return
     Column(
         Modifier.testTag("diagram-verdict").semantics { liveRegion = LiveRegionMode.Polite },
@@ -321,8 +395,12 @@ private fun Correction(work: DiagramWork, viewModel: DiagramViewModel, language:
                 }
             }
         }
-        Button(onClick = { viewModel.start(work.task, language) }, modifier = Modifier.testTag("diagram-next")) {
-            Text(stringResource(R.string.diagram_next))
+        if (work.advice.isNotEmpty()) {
+            SectionTitle(stringResource(R.string.diagram_remember))
+            work.advice.forEach { Lesson(it) }
+        }
+        Button(onClick = viewModel::next, modifier = Modifier.testTag("diagram-next")) {
+            Text(stringResource(if (work.place == null) R.string.diagram_next else R.string.lesson_next))
         }
     }
 }

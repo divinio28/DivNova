@@ -6,19 +6,20 @@ import kotlinx.coroutines.withContext
 import org.divnova.core.engine.ffi.AttemptRecord
 import org.divnova.core.engine.ffi.CourseLanguage
 import org.divnova.core.engine.ffi.MathExercise
-import org.divnova.core.engine.ffi.MathSkill
 import org.divnova.core.engine.ffi.MathTurn
 import org.divnova.core.engine.ffi.MathVerdict
 import org.divnova.core.engine.ffi.SessionMode
+import org.divnova.core.engine.ffi.TrainingArea
+import org.divnova.core.engine.ffi.TrainingSkill
 import org.divnova.core.engine.ffi.mathCheck
 import org.divnova.core.engine.ffi.mathNext
 import org.divnova.core.engine.ffi.mathSimilar
-import org.divnova.core.engine.ffi.mathSkills
+import org.divnova.core.engine.ffi.trainingSkills
 
 /** Exact calculation, done in Rust. Every call leaves the calling thread. */
 class MathEngine(private val dispatcher: CoroutineDispatcher = Dispatchers.Default) {
-    suspend fun skills(attempts: List<AttemptRecord>, language: CourseLanguage): List<MathSkill> =
-        withContext(dispatcher) { mathSkills(attempts, language) }
+    suspend fun skills(attempts: List<AttemptRecord>, language: CourseLanguage): List<TrainingSkill> =
+        withContext(dispatcher) { trainingSkills(TrainingArea.CALCULATION, attempts, language) }
 
     @Suppress("LongParameterList") // the state of a session, passed as it is
     suspend fun next(

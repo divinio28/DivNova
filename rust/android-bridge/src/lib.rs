@@ -18,18 +18,20 @@ mod diagram;
 mod math;
 mod progress;
 mod time;
+mod training;
 
 pub use diagram::*;
 pub use math::*;
 pub use progress::*;
 pub use time::*;
+pub use training::*;
 
 uniffi::setup_scaffolding!();
 
 /// Version of this interface.
 #[uniffi::export]
 pub fn api_version() -> u32 {
-    4
+    5
 }
 
 /// Version of the engine.
@@ -309,6 +311,18 @@ pub enum ExerciseKind {
     FillBlanks,
     Matching,
     Recall,
+}
+
+impl From<exercises::Kind> for ExerciseKind {
+    fn from(kind: exercises::Kind) -> Self {
+        match kind {
+            exercises::Kind::Choice => Self::Choice,
+            exercises::Kind::TrueFalse => Self::TrueFalse,
+            exercises::Kind::FillBlanks => Self::FillBlanks,
+            exercises::Kind::Matching => Self::Matching,
+            exercises::Kind::Recall => Self::Recall,
+        }
+    }
 }
 
 impl From<ExerciseKind> for exercises::Kind {
