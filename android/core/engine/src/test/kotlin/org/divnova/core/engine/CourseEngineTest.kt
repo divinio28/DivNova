@@ -1,14 +1,22 @@
 package org.divnova.core.engine
 
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.DeflaterOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.divnova.core.engine.ffi.BlockType
 import org.divnova.core.engine.ffi.CoreException
@@ -270,6 +278,55 @@ class CourseEngineTest {
         assertFailsWith<CoreException.Io> { engine.open(File("/nowhere.pdf")) }
     }
 
+    /** A few kilobytes that become a hundred megabytes once decompressed. */
+    private fun bomb(): File {
+        val packed = ByteArrayOutputStream()
+        val piece = "q 1 0 0 1 0 0 cm Q ".repeat(1000).toByteArray()
+        DeflaterOutputStream(packed).use { out -> repeat(5263) { out.write(piece) } }
+        val file = ByteArrayOutputStream()
+        val places = mutableListOf<Int>()
+        fun write(text: String) = file.write(text.toByteArray())
+        fun add(start: String, data: ByteArray = ByteArray(0), end: String = "") {
+            places += file.size()
+            write("${places.size} 0 obj\n$start")
+            file.write(data)
+            write("$end\nendobj\n")
+        }
+        write("%PDF-1.5\n")
+        add("<</Type/Catalog/Pages 2 0 R>>")
+        add("<</Type/Pages/Kids[3 0 R]/Count 1>>")
+        add("<</Type/Page/Parent 2 0 R/MediaBox[0 0 600 800]/Resources<<>>/Contents 4 0 R>>")
+        add("<</Filter/FlateDecode/Length ${packed.size()}>>stream\n", packed.toByteArray(), "\nendstream")
+        val table = file.size()
+        write("xref\n0 5\n0000000000 65535 f \n" + places.joinToString("") { "%010d 00000 n \n".format(it) })
+        write("trailer<</Size 5/Root 1 0 R>>\nstartxref\n$table\n%%EOF")
+        return File.createTempFile("bomb", ".pdf").apply { writeBytes(file.toByteArray()); deleteOnExit() }
+    }
+
+    @Test
+    fun `a file made to fill the memory is refused`() = runBlocking<Unit> {
+        val file = bomb()
+        assertTrue(file.length() < 400_000)
+        assertFailsWith<CoreException.TooComplex> { engine.open(file) }
+    }
+
+    @Test
+    fun `a cancelled opening stops the engine`() = runBlocking<Unit> {
+        // Several minutes of work for the debug library.
+        val line = "La cellule numéro %d est l'unité de base du vivant dans le tissu %d de la plante. "
+        val long = File.createTempFile("long", ".txt").apply { deleteOnExit() }
+        long.bufferedWriter().use { out -> repeat(70_000) { out.write(line.format(it, it % 977)); if (it % 5 == 0) out.write("\n\n") } }
+        val opening = launch(Dispatchers.Default) { engine.open(long) }
+        delay(300)
+        assertTrue(opening.isActive)
+        val time = measureTime { opening.cancelAndJoin() }
+        assertTrue(opening.isCancelled)
+        println("stopped after $time")
+        assertTrue(time < 60.seconds, "$time")
+        // The engine is ready for the next course.
+        engine.open(fixture("digestion_fr.txt")).close()
+    }
+
     @Test
     fun `one course can be read from several coroutines`() = runBlocking<Unit> {
         engine.open(fixture("cours_latex.pdf")).use { course ->
@@ -280,7 +337,7 @@ class CourseEngineTest {
 
     @Test
     fun `versions are exposed`() {
-        assertEquals(3, engine.interfaceVersion)
+        assertEquals(4, engine.interfaceVersion)
         assertTrue(engine.version.isNotEmpty())
     }
 }

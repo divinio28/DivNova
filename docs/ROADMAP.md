@@ -12,7 +12,7 @@
 | 6. Images, graphiques et diagrammes | 🟡 | **Prochaine priorité** : comprendre images, graphiques, courbes, tableaux, cartes et schémas des PDF, avec des exercices interactifs selon la matière · 🧪 diagrammes de classes UML : trois exercices avec correction visuelle dans l'application, deux langues · ⬜ autres diagrammes UML, graphiques, images des PDF ([étude](research/VISUAL_ARCHITECTURE.md)) |
 | 7. Mathématiques | 🔬 | 🔬 [calcul exact](CALCULATION.md) : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes · 🔬 [lecture des fractions](benchmarks/MATH_READING.md), non terminée · ⬜ [vrais exercices tirés du cours](research/EXERCISE_FORMATS.md) : étapes, tableaux, graphiques, géométrie, devoirs |
 | 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · 🔬 [progression adaptative](PROGRESSION.md), en attente d'un essai sur téléphone · 🔬 [chronologie](CHRONOLOGY.md) · ⬜ évaluations, fiches |
-| 9. Optimisation et sécurité | 🟡 | ✅ fichiers abîmés, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
+| 9. Optimisation et sécurité | 🟡 | ✅ fichiers abîmés ou [piégés](PDF_LIMITS.md), import annulable, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
 | 10. Publication | ⬜ | Signature et APK, sur autorisation uniquement |
 
 ## Français et anglais

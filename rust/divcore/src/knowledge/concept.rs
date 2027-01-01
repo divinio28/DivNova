@@ -1,12 +1,14 @@
 //! Concepts: candidate noun groups, ranking and location of their mentions.
 
 use super::{Concept, Definition, Section, Sentence};
-use crate::SourceRef;
+use crate::{DivError, SourceRef, Watch};
 use std::collections::{HashMap, HashSet};
 use text_engine::{is_stopword, stem, tokenize, Language, Token, TokenKind};
 
 const MAX_CONCEPTS: usize = 150;
 const MAX_WORDS: usize = 3;
+/// How often the work is asked whether it must stop, in sentences or notions.
+const CHECK_EVERY: usize = 512;
 
 const FR_DET: &[&str] = &[
     "le", "la", "les", "l'", "un", "une", "des", "du", "au", "aux", "ce", "cet", "cette", "ces", "son", "sa", "ses",
@@ -190,10 +192,14 @@ pub(crate) fn extract(
     sections: &[Section],
     definitions: &[Definition],
     language: Language,
-) -> Vec<Concept> {
+    watch: &Watch,
+) -> Result<Vec<Concept>, DivError> {
     let det = if language == Language::French { FR_DET } else { EN_DET };
     let mut counts: HashMap<Vec<String>, Count> = HashMap::new();
-    for a in analyzed {
+    for (s, a) in analyzed.iter().enumerate() {
+        if s.is_multiple_of(CHECK_EVERY) {
+            watch.check()?;
+        }
         for i in 0..a.tokens.len() {
             if HOLLOW.contains(&a.tokens[i].folded.as_str()) {
                 continue;
@@ -243,13 +249,22 @@ pub(crate) fn extract(
         .filter(|(k, _)| k.len() > 1)
         .map(|(k, _)| (k.clone(), counts.get(k).map_or(1, |c| c.total)))
         .collect();
+    let (mut seen, mut stopped) = (0usize, Ok(()));
     keys.retain(|(key, _)| {
+        seen += 1;
+        if seen.is_multiple_of(CHECK_EVERY) && stopped.is_ok() {
+            stopped = watch.check();
+        }
+        if stopped.is_err() {
+            return false;
+        }
         let total = counts.get(key).map_or(1, |c| c.total);
         defined.contains(key)
             || !longer
                 .iter()
                 .any(|(l, n)| l.len() > key.len() && l.windows(key.len()).any(|w| w == key) && n * 10 >= total * 8)
     });
+    stopped?;
     keys.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
     keys.truncate(MAX_CONCEPTS);
 
@@ -258,6 +273,9 @@ pub(crate) fn extract(
     let mut mentions: Vec<Vec<(usize, SourceRef)>> = vec![Vec::new(); keys.len()];
     let mut forms: Vec<HashMap<String, usize>> = vec![HashMap::new(); keys.len()];
     for (s, a) in analyzed.iter().enumerate() {
+        if s.is_multiple_of(CHECK_EVERY) {
+            watch.check()?;
+        }
         for i in 0..a.tokens.len() {
             for (key, last) in groups(a, i, longest, language) {
                 if let Some(c) = position.get(&key) {
@@ -276,7 +294,8 @@ pub(crate) fn extract(
             }
         }
     }
-    keys.into_iter()
+    Ok(keys
+        .into_iter()
         .zip(mentions)
         .zip(forms)
         .filter(|((_, m), _)| !m.is_empty())
@@ -301,5 +320,5 @@ pub(crate) fn extract(
                 definitions,
             }
         })
-        .collect()
+        .collect())
 }

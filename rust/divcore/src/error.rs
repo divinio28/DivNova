@@ -10,6 +10,10 @@ pub enum DivError {
         /// Accepted limit in bytes.
         limit: u64,
     },
+    /// Reading it would take more memory or time than a phone can give. Says which limit.
+    TooComplex(String),
+    /// The learner stopped the work.
+    Cancelled,
     /// Not a format DivCore reads.
     UnsupportedFormat,
     /// The file is damaged or not what it claims to be.
@@ -31,6 +35,8 @@ impl fmt::Display for DivError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::TooLarge { limit } => write!(f, "file larger than {limit} bytes"),
+            Self::TooComplex(what) => write!(f, "document over the limit of {what}"),
+            Self::Cancelled => write!(f, "stopped on request"),
             Self::UnsupportedFormat => write!(f, "unsupported format"),
             Self::Malformed(why) => write!(f, "malformed document: {why}"),
             Self::PasswordProtected => write!(f, "password-protected document"),

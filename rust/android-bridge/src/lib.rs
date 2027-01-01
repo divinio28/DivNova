@@ -9,7 +9,8 @@
 //!
 //! Changes that break Kotlin code must increase [`api_version`].
 
-use divcore::{self as core, Document, Engine, KnowledgeBase, SourceRef, Span};
+use divcore::{self as core, Document, Engine, KnowledgeBase, SourceRef, Span, Watch};
+use document_parser::Limits;
 use exercise_engine::{self as exercises, Body, Exercise};
 use std::sync::{Arc, OnceLock};
 
@@ -28,7 +29,7 @@ uniffi::setup_scaffolding!();
 /// Version of this interface.
 #[uniffi::export]
 pub fn api_version() -> u32 {
-    3
+    4
 }
 
 /// Version of the engine.
@@ -45,6 +46,13 @@ pub enum CoreError {
         /// Limit in bytes.
         limit: u64,
     },
+    /// Reading it would take more memory or time than a phone can give.
+    TooComplex {
+        /// Limit that was reached, for a log.
+        detail: String,
+    },
+    /// Stopped on request.
+    Cancelled,
     /// Unknown format.
     UnsupportedFormat,
     /// Damaged file.
@@ -81,6 +89,8 @@ impl From<core::DivError> for CoreError {
         use core::DivError as E;
         match error {
             E::TooLarge { limit } => Self::TooLarge { limit },
+            E::TooComplex(detail) => Self::TooComplex { detail },
+            E::Cancelled => Self::Cancelled,
             E::UnsupportedFormat => Self::UnsupportedFormat,
             E::Malformed(detail) => Self::Malformed { detail },
             E::PasswordProtected => Self::PasswordProtected,
@@ -498,21 +508,53 @@ pub struct Course {
 /// Opens and analyses a file of the application's private storage.
 #[uniffi::export]
 pub fn open_course(path: String, language: Option<CourseLanguage>) -> Result<Arc<Course>, CoreError> {
-    course(document_parser::parse_file(path.as_ref())?, language)
+    Opening::new().open(path, language)
 }
 
 /// Analyses a text typed or pasted by the user.
 #[uniffi::export]
 pub fn analyze_text(text: String, language: Option<CourseLanguage>) -> Result<Arc<Course>, CoreError> {
-    course(document_parser::parse_bytes(text.as_bytes())?, language)
+    let limits = Limits::default();
+    let document = document_parser::parse_with(text.into_bytes(), &limits, &Watch::default())?;
+    course(document, language, &Watch::with_limit(limits.time))
 }
 
-fn course(document: Document, language: Option<CourseLanguage>) -> Result<Arc<Course>, CoreError> {
+/// One opening, that another thread can stop.
+#[derive(uniffi::Object)]
+pub struct Opening {
+    watch: Watch,
+}
+
+#[uniffi::export]
+impl Opening {
+    /// Nothing is read yet.
+    #[uniffi::constructor]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self {
+            watch: Watch::default(),
+        })
+    }
+
+    /// Opens and analyses a file of the application's private storage.
+    pub fn open(&self, path: String, language: Option<CourseLanguage>) -> Result<Arc<Course>, CoreError> {
+        let limits = Limits::default();
+        let watch = self.watch.limited(limits.time);
+        let document = document_parser::parse_file_with(path.as_ref(), &limits, &watch)?;
+        course(document, language, &watch)
+    }
+
+    /// Stops the opening: it ends soon after with `Cancelled`.
+    pub fn stop(&self) {
+        self.watch.stop();
+    }
+}
+
+fn course(document: Document, language: Option<CourseLanguage>, watch: &Watch) -> Result<Arc<Course>, CoreError> {
     let language = language.map(|l| match l {
         CourseLanguage::French => core::Language::French,
         CourseLanguage::English => core::Language::English,
     });
-    let knowledge = Engine::default().analyze(&document, language)?;
+    let knowledge = Engine::default().analyze_with(&document, language, watch)?;
     Ok(Arc::new(Course {
         document,
         knowledge,

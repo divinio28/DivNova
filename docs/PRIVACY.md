@@ -12,5 +12,5 @@
 
 - Les cours ne sont pas chiffrés par l'application. Ils dépendent du chiffrement et du verrouillage du téléphone.
 - Un téléphone déverrouillé, débridé ou compromis donne accès aux fichiers.
-- Un PDF fabriqué pour nuire peut consommer beaucoup de mémoire : la taille du fichier, les pages et les caractères sont limités, mais pas la décompression faite par la bibliothèque PDF.
+- Un PDF fabriqué pour nuire est refusé avant d'épuiser la mémoire, avec des [limites mesurées](PDF_LIMITS.md). Un défaut encore inconnu de la bibliothèque PDF reste possible.
 - L'affichage des pages utilise le lecteur PDF d'Android, dont la sécurité dépend des mises à jour du téléphone.

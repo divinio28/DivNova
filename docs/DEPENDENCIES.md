@@ -5,6 +5,7 @@
 | Bibliothèque | Pourquoi | Licence |
 |---|---|---|
 | `pdf-extract` 0.12 (avec `lopdf`) | Décodage du format PDF et de ses polices | MIT |
+| `flate2` 1, `weezl` 0.1 | Mesurer ce que le PDF décompresserait, avant la bibliothèque PDF qui les utilise déjà | MIT ou Apache-2.0 |
 | `unicode-normalization` 0.1 | Accents et formes Unicode | MIT ou Apache-2.0, et Unicode-3.0 |
 | `uniffi` 0.33 | Pont vers Kotlin | MPL-2.0 |
 

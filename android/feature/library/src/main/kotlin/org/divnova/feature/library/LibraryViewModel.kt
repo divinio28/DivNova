@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,14 +31,18 @@ class LibraryViewModel(private val repository: CourseRepository) : ViewModel() {
     private val _importState = MutableStateFlow<ImportState>(ImportState.Idle)
     val importState: StateFlow<ImportState> = _importState.asStateFlow()
 
+    private var running: Job? = null
+
     fun import(uri: Uri) {
         if (_importState.value == ImportState.Running) return
         _importState.value = ImportState.Running
-        viewModelScope.launch {
+        running = viewModelScope.launch {
             _importState.value = try {
                 ImportState.Done(repository.import(uri).id)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
+            } catch (stopped: CancellationException) {
+                // Nothing is left of the import: the library is shown again.
+                _importState.value = ImportState.Idle
+                throw stopped
             } catch (failure: CoreException) {
                 ImportState.Failed(failure)
             } catch (failure: IOException) {
@@ -46,6 +51,11 @@ class LibraryViewModel(private val repository: CourseRepository) : ViewModel() {
                 ImportState.Failed(CoreException.Io(failure.message.orEmpty()))
             }
         }
+    }
+
+    /** Stops the import that is running. Its copy of the document is removed. */
+    fun stopImport() {
+        running?.cancel()
     }
 
     fun acknowledgeImport() {

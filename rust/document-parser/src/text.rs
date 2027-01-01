@@ -1,20 +1,24 @@
 //! Plain text.
 
 use crate::layout::close_level_gaps;
+use crate::limits::Limits;
 use crate::structure::{is_contents_entry, is_formula, is_list_item, statement_start, title_form, TitleForm};
 use divcore::outline::Series;
 use divcore::{Block, BlockKind, DivError, Document, Format, Line, Page, Span};
 
-pub(crate) fn parse(bytes: &[u8]) -> Result<Document, DivError> {
+pub(crate) fn parse(bytes: &[u8], limits: &Limits) -> Result<Document, DivError> {
     if bytes.is_empty() {
         return Err(DivError::NoText);
     }
     let text = decode(bytes)?.replace("\r\n", "\n").replace('\r', "\n");
+    if text.len() > limits.text_bytes {
+        return Err(DivError::TooComplex("text".into()));
+    }
     // A form feed is the only page mark plain text has.
     let paginated = text.trim_matches('\u{c}').contains('\u{c}');
     let mut pages: Vec<Page> = text.split('\u{c}').map(page).collect();
-    if pages.len() > crate::MAX_PAGES {
-        return Err(DivError::Malformed("too many pages".into()));
+    if pages.len() > limits.pages {
+        return Err(DivError::TooComplex("pages".into()));
     }
     close_level_gaps(&mut pages);
     Document::new(Format::Text, paginated, pages)
@@ -173,12 +177,15 @@ fn title(line: &str, alone: bool) -> Option<(u8, usize)> {
 mod tests {
     use super::*;
 
+    fn read(bytes: &[u8]) -> Result<Document, DivError> {
+        parse(bytes, &Limits::default())
+    }
+
     #[test]
     fn structure_and_pages() {
-        let d = parse(
-            "# Cours\n\nLa cellule est\nvivante.\n- le noyau\n- la membrane\n\nE = mc²\u{c}Page deux.".as_bytes(),
-        )
-        .unwrap();
+        let d =
+            read("# Cours\n\nLa cellule est\nvivante.\n- le noyau\n- la membrane\n\nE = mc²\u{c}Page deux.".as_bytes())
+                .unwrap();
         assert!(d.is_paginated());
         let kinds: Vec<BlockKind> = d.pages()[0].blocks.iter().map(|b| b.kind).collect();
         assert_eq!(
@@ -197,7 +204,7 @@ mod tests {
     #[test]
     fn a_title_right_above_its_text() {
         let kinds = |text: &str| -> Vec<BlockKind> {
-            let d = parse(text.as_bytes()).unwrap();
+            let d = read(text.as_bytes()).unwrap();
             d.pages()[0].blocks.iter().map(|b| b.kind).collect()
         };
         let titled = "Les fractions\nUne fraction est un nombre qui représente une partie d'un tout.";
@@ -217,7 +224,7 @@ mod tests {
 
     #[test]
     fn encodings() {
-        let text = |b: &[u8]| parse(b).map(|d| d.pages()[0].text.clone());
+        let text = |b: &[u8]| read(b).map(|d| d.pages()[0].text.clone());
         assert_eq!(text(b"\xEF\xBB\xBF\xC3\xA9t\xC3\xA9").unwrap(), "été");
         assert_eq!(text(b"\xE9t\xE9 \x9Cuf \x80").unwrap(), "été œuf €");
         assert_eq!(text(b"\xFF\xFE\xE9\x00t\x00").unwrap(), "ét");

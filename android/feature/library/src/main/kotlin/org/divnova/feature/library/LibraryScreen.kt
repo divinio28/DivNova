@@ -98,7 +98,9 @@ fun LibraryScreen(
                 stringResource(R.string.library_importing_text),
                 Modifier.padding(padding),
                 loading = true,
-            )
+            ) {
+                TextButton(onClick = viewModel::stopImport) { Text(stringResource(R.string.cancel)) }
+            }
             list == null -> Unit
             list.isEmpty() -> Message(
                 stringResource(R.string.library_empty_title),
@@ -253,10 +255,12 @@ private fun CourseCard(
 @Composable
 private fun explain(cause: CoreException): String = when (cause) {
     is CoreException.TooLarge -> stringResource(R.string.error_too_large, (cause.limit / (1024uL * 1024uL)).toInt())
+    is CoreException.TooComplex -> stringResource(R.string.error_too_complex)
     is CoreException.UnsupportedFormat -> stringResource(R.string.error_unsupported)
     is CoreException.Malformed -> stringResource(R.string.error_malformed)
     is CoreException.PasswordProtected -> stringResource(R.string.error_password)
     is CoreException.NoText -> stringResource(R.string.error_no_text)
     is CoreException.Io -> stringResource(R.string.error_io)
-    is CoreException.Internal -> stringResource(R.string.error_internal)
+    // A stopped import shows the library again, without any message.
+    is CoreException.Internal, is CoreException.Cancelled -> stringResource(R.string.error_internal)
 }

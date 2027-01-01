@@ -28,6 +28,7 @@
     <string name="error_title">This document cannot be used</string>
     <string name="error_too_large">The file is larger than %1$d MB.</string>
     <string name="error_unsupported">DivNova reads PDF and text files only for now.</string>
+    <string name="error_too_complex">This document needs too much memory or time. It was refused to protect your phone. If it is a real course, try to import it in several parts.</string>
     <string name="error_malformed">The file is damaged or incomplete.</string>
     <string name="error_password">The PDF is protected by a password. Remove the protection, then import it again.</string>
     <string name="error_no_text">No text was found. It is probably a scan, which DivNova cannot read yet.</string>

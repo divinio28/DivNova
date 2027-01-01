@@ -10,6 +10,9 @@ license.workspace = true
 divcore.workspace = true
 text-engine.workspace = true
 pdf-extract = "0.12.1"
+# Same versions as the PDF library: they measure what it would decompress.
+flate2 = "1"
+weezl = "0.1"
 
 [lints]
 workspace = true

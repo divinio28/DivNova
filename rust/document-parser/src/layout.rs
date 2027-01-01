@@ -73,26 +73,56 @@ pub(crate) struct Row {
     pub(crate) doubt: bool,
 }
 
-/// Builds all pages; document-wide statistics (body size, repeated headers) need
-/// them together.
-pub fn build_pages(mut raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
-    for page in &mut raw {
+/// Page whose characters have become lines. Much smaller than [`RawPage`].
+pub struct Draft {
+    /// What is left of the page: its size, its bars and what was noticed, without characters.
+    page: RawPage,
+    rows: Vec<Row>,
+    multi: bool,
+}
+
+impl Draft {
+    /// Puts the characters of a page into lines and columns.
+    pub fn new(mut page: RawPage) -> Self {
         one_euro(&mut page.glyphs);
         crate::doubt::unnamed(&mut page.glyphs);
         crate::accents::place(&mut page.glyphs);
-        (page.glyphs, page.bars) = fractions::join(std::mem::take(&mut page.glyphs), &page.bars);
-    }
-    let mut rows: Vec<Vec<Row>> = Vec::with_capacity(raw.len());
-    let mut multi = Vec::with_capacity(raw.len());
-    for page in &raw {
-        let mut segments = segments(&page.glyphs);
+        let (glyphs, bars) = fractions::join(std::mem::take(&mut page.glyphs), &page.bars);
+        page.bars = bars;
+        let mut segments = segments(&glyphs);
         // Headers and footers would otherwise be mistaken for column content.
         segments.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x0.total_cmp(&b.x0)));
-        let mut out = Vec::new();
+        let mut rows = Vec::new();
         let mut columns = 0;
-        order(segments, 0, &mut columns, &mut out);
-        multi.push(columns > 0);
-        rows.push(out);
+        order(segments, 0, &mut columns, &mut rows);
+        Self {
+            page,
+            rows,
+            multi: columns > 0,
+        }
+    }
+
+    /// Length of its text.
+    pub fn text_bytes(&self) -> usize {
+        self.rows.iter().map(|r| r.text.len()).sum()
+    }
+}
+
+/// Builds all pages from their characters.
+pub fn build_pages(raw: Vec<RawPage>, bookmarks: &[Bookmark]) -> Vec<Page> {
+    finish(raw.into_iter().map(Draft::new).collect(), bookmarks)
+}
+
+/// Last steps: document-wide statistics (body size, repeated headers) need all the pages
+/// together.
+pub fn finish(drafts: Vec<Draft>, bookmarks: &[Bookmark]) -> Vec<Page> {
+    let mut raw = Vec::with_capacity(drafts.len());
+    let mut rows = Vec::with_capacity(drafts.len());
+    let mut multi = Vec::with_capacity(drafts.len());
+    for draft in drafts {
+        raw.push(draft.page);
+        rows.push(draft.rows);
+        multi.push(draft.multi);
     }
     crate::decimals::close(&mut rows);
     for (rows, page) in rows.iter_mut().zip(&raw) {

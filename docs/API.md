@@ -1,10 +1,11 @@
 # Interface Kotlin ↔ Rust
 
-Version : `apiVersion()` = 3. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
+Version : `apiVersion()` = 4. Elle augmente à chaque changement incompatible. Le code Kotlin est généré par `scripts/generate-bindings.sh` et n'est pas versionné ; la référence est `rust/android-bridge/src/lib.rs`.
 
 | Fonction | Rôle |
 |---|---|
 | `openCourse(path, language?)` | Lit et analyse un fichier privé |
+| `Opening.open(path, language?)`, `Opening.stop()` | Même lecture, qu'un autre fil peut arrêter. Passer par `CourseEngine.open`, qui le fait quand la coroutine est annulée |
 | `analyzeText(text, language?)` | Analyse un texte saisi |
 | `Course.info()` | Langue, pages, nombre de phrases et de définitions |
 | `Course.subject(titre)`, `subjects()` | Matière reconnue ou rien, confiance, trois propositions, mots repérés ; liste des matières |
@@ -30,4 +31,4 @@ Version : `apiVersion()` = 3. Elle augmente à chaque changement incompatible. L
 - `Course` est immuable et utilisable depuis plusieurs coroutines.
 - `Source.start` et `Source.end` sont des positions dans la chaîne Kotlin de `pageText`.
 - Quand `info().paginated` est faux, ne pas afficher de numéro de page.
-- Erreurs : `CoreException.TooLarge`, `UnsupportedFormat`, `Malformed`, `PasswordProtected`, `NoText`, `Io`, `Internal`. Les champs `detail` sont techniques et ne s'affichent pas.
+- Erreurs : `CoreException.TooLarge`, `TooComplex` (trop de mémoire ou de temps), `Cancelled`, `UnsupportedFormat`, `Malformed`, `PasswordProtected`, `NoText`, `Io`, `Internal`. Les champs `detail` sont techniques et ne s'affichent pas.

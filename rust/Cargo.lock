@@ -385,8 +385,10 @@ name = "document-parser"
 version = "0.1.0"
 dependencies = [
  "divcore",
+ "flate2",
  "pdf-extract",
  "text-engine",
+ "weezl",
 ]
 
 [[package]]

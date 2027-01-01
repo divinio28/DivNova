@@ -21,6 +21,7 @@ pub mod model;
 pub mod outline;
 pub mod provenance;
 pub mod subject;
+mod watch;
 
 pub use document::{BBox, Block, BlockKind, Document, Format, Line, Page, PageIssue};
 pub use engine::Engine;
@@ -29,3 +30,4 @@ pub use knowledge::*;
 pub use provenance::{Evidence, Provenance, SourceRef};
 pub use subject::{Confidence, Recognition, Subject};
 pub use text_engine::{Language, Span};
+pub use watch::Watch;

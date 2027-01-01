@@ -7,6 +7,7 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 ### 1er janvier 2027
 
 **Ajouté**
+- Un import peut être annulé ; il n'en reste rien.
 - Calcul exact, expérimental : 28 compétences, 4 difficultés, deux langues, solution ligne par ligne, erreurs expliquées, exercice similaire. Second calcul dans l'application, et un autre en Python dans les contrôles. [Mesures](docs/CALCULATION.md).
 - Chronologie, expérimentale : dates et événements du cours, frise à l'échelle, liens, étapes sans date, exercices où l'on déplace les événements. Les dates incertaines sont montrées à part. [Mesures](docs/CHRONOLOGY.md).
 - Progression essayée sur 136 vrais PDF, pages vérifiées par un autre lecteur. [Résultats](docs/benchmarks/PROGRESSION_REAL_PDF.md). [Guide d'essai sur téléphone](docs/PHONE_TRIAL.md).
@@ -19,6 +20,8 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Corpus pédagogique v3 : 26 sources examinées, 33 511 exemples vérifiés par calcul ou exécution, tests séparés, registre des licences. Chaîne d'adaptation LoRA avec reprise exacte, essayée à blanc. Aucun modèle entraîné. [Détail](docs/research/EDUCATIONAL_DATA.md).
 
 **Corrigé**
+- **Sécurité** : un PDF piégé de quelques kilooctets pouvait prendre des gigaoctets et fermer l'application. Il est maintenant refusé, et les vrais cours prennent deux à trois fois moins de mémoire. 3 232 vrais PDF relus : aucun refusé. [Limites et mesures](docs/PDF_LIMITS.md).
+- Des pages perdues parce qu'une image était lue comme des instructions sont maintenant lues.
 - Barres de fraction des documents Word, invisibles jusque-là, et formules de Word oubliées en silence.
 - Virgule décimale lue « ; », symbole € lu « AC » ou « e », accents séparés de leur lettre, mots collés dans les lignes serrées.
 - Les très grands écarts de la chronologie étaient faux (« 88 532 704 ans » pour 4,4 milliards d'années).

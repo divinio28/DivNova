@@ -2,7 +2,7 @@
 
 use crate::knowledge::{concept, definition, relation};
 use crate::model::{run_checked, RuleClassifier, SentenceClassifier};
-use crate::{BlockKind, Definition, DivError, Document, KnowledgeBase, Language, Section, Sentence, SourceRef};
+use crate::{BlockKind, Definition, DivError, Document, KnowledgeBase, Language, Section, Sentence, SourceRef, Watch};
 use std::sync::Arc;
 use text_engine::{detect_language, split_sentences, stem, textrank, TfIdf, TokenKind};
 
@@ -31,6 +31,16 @@ impl Engine {
     /// given; text too short to tell is treated as French, the main language of
     /// the project.
     pub fn analyze(&self, document: &Document, language: Option<Language>) -> Result<KnowledgeBase, DivError> {
+        self.analyze_with(document, language, &Watch::default())
+    }
+
+    /// Same as [`Self::analyze`], stopped between two steps when `watch` says so.
+    pub fn analyze_with(
+        &self,
+        document: &Document,
+        language: Option<Language>,
+        watch: &Watch,
+    ) -> Result<KnowledgeBase, DivError> {
         let language = language.or_else(|| detect(document)).unwrap_or(Language::French);
         let (sections, mut sentences) = segment(document);
         let raws: Vec<&str> = sentences
@@ -42,6 +52,7 @@ impl Engine {
             })
             .collect::<Result<_, _>>()?;
 
+        watch.check()?;
         let texts: Vec<&str> = sentences.iter().map(|s| s.text.as_str()).collect();
         let labels = run_checked(self.classifier.as_ref(), &texts, language)?;
         for (sentence, label) in sentences.iter_mut().zip(labels) {
@@ -49,6 +60,7 @@ impl Engine {
             sentence.confidence = label.confidence;
         }
 
+        watch.check()?;
         let definitions: Vec<Definition> = raws
             .iter()
             .enumerate()
@@ -68,6 +80,7 @@ impl Engine {
             .collect();
 
         let analyzed: Vec<concept::Analyzed> = raws.iter().map(|r| concept::analyze(r, language)).collect();
+        watch.check()?;
         // Numbers are searchable but are not concepts.
         let stems: Vec<Vec<String>> = analyzed
             .iter()
@@ -82,10 +95,14 @@ impl Engine {
                     .collect()
             })
             .collect();
-        let concepts = concept::extract(&sentences, &raws, &analyzed, &sections, &definitions, language);
+        watch.check()?;
+        let concepts = concept::extract(&sentences, &raws, &analyzed, &sections, &definitions, language, watch)?;
+        watch.check()?;
         let relations = relation::extract(&sentences, &analyzed, &concepts, language);
+        watch.check()?;
         let index = TfIdf::fit(&stems);
         let vectors: Vec<_> = stems.iter().map(|s| index.transform(s)).collect();
+        watch.check()?;
         // Centrality says what the text keeps coming back to. For a learner a
         // definition matters more, an illustration less.
         let importance: Vec<f64> = textrank(&vectors)
@@ -98,6 +115,7 @@ impl Engine {
             })
             .collect();
 
+        watch.check()?;
         let knowledge = KnowledgeBase {
             language,
             classifier: self.classifier.info().method(),

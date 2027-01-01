@@ -35,6 +35,8 @@
 
 Caractères → lignes de base strictes → suites de lettres dans l'ordre du fichier, triées par leur début (les largeurs déclarées sont parfois fausses) → exposants rattachés au caractère voisin → segments → gouttières de colonnes → lignes → blocs. Les seuils dépendent de la taille des caractères. Une page illisible ne bloque pas les autres et porte un `PageIssue`, que l'application affiche.
 
+**Mémoire.** Un PDF est mesuré avant d'être décompressé, et une page de caractères à la fois est en mémoire : [limites et mesures](PDF_LIMITS.md). `Watch` arrête la lecture et l'analyse, sur demande ou quand le temps est écoulé.
+
 ## Plan d'un document
 
 Les indices, du plus sûr au moins sûr : signets du PDF, série numérotée (« PROBLEME 1 », « 2.1 »), taille des caractères, ligne isolée en capitales. Tous les membres d'une série ont le même niveau, même tapés dans une autre taille. Un numéro manquant est signalé, jamais inventé.
