@@ -37,7 +37,22 @@ venv/bin/python train.py 001 --stop-after 250
 
 ## Corpus pédagogique et adaptation LoRA
 
-Étude, couverture et plan : [EDUCATIONAL_DATA](research/EDUCATIONAL_DATA.md). Le corpus v3 se refabrique avec `models/corpus/corpus.py`. L'adaptation (`finetune.py`) s'arrête et reprend à l'identique ; elle n'a tourné qu'à blanc. Sur Kaggle : mettre son nom de compte dans `models/training/kaggle/kernel-metadata.json`, puis `kaggle kernels push -p models/training/kaggle`. Rien ne démarre tout seul.
+Étude, couverture et plan : [EDUCATIONAL_DATA](research/EDUCATIONAL_DATA.md). Le corpus v3 se refabrique avec `models/corpus/corpus.py`. L'adaptation (`finetune.py`) s'arrête et reprend à l'identique ; elle n'a tourné qu'à blanc. Rien ne démarre tout seul.
+
+### Sur Kaggle, sans frais
+
+Le notebook est [`divnova-training.ipynb`](../models/training/kaggle/divnova-training.ipynb). Il n'a **jamais tourné sur Kaggle** : seulement à blanc, sur un processeur, avec un minuscule modèle au hasard. Il ne demande ni mot de passe, ni clé, ni carte bancaire.
+
+1. Sur Kaggle : *Create → New Notebook*, puis *File → Import Notebook*, et choisir ce fichier. Le garder privé.
+2. À droite, *Accelerator → GPU T4 x2* et *Internet → On*. Kaggle demande un numéro de téléphone vérifié. Lire le quota restant.
+3. Laisser `MODE = "check"`, puis *Save Version → Save & Run All*. Cette session mesure le modèle ouvert seul et n'entraîne rien.
+4. Regarder le résultat dans *Output* avant de continuer.
+5. Pour entraîner : *Add Input → Your Work → ce notebook*, `MODE = "train"`, puis *Save & Run All*. Le programme s'arrête avant 10 heures et garde son dernier point.
+6. Session coupée ou terminée avant la fin : refaire l'étape 5. Il reprend au dernier point.
+
+Ne rien installer de payant, ne jamais coller de mot de passe ni de clé dans une cellule.
+
+**English.** The [notebook](../models/training/kaggle/divnova-training.ipynb) has **never run on Kaggle**, only dry on a processor with a tiny random model. It needs no password, key or bank card. Import it (*Create → New Notebook → File → Import Notebook*), keep it private, choose *GPU T4 x2* and *Internet on*. Run once with `MODE = "check"`, which measures the open model and trains nothing, and read the output. To train, add the output of that notebook as input, set `MODE = "train"` and run again; repeat the same step to go on after an interruption.
 
 ## Suivi
 

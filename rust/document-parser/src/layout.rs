@@ -447,6 +447,8 @@ fn cut_at(row: Vec<&Glyph>, baseline: Option<f64>) -> Vec<Segment> {
 /// then a better limit than a fixed one.
 fn word_gap(row: &[&Glyph], size: f64) -> f64 {
     const USUAL: f64 = 0.17;
+    // Above this, a gap says nothing about a squeezed line.
+    const WIDE: f64 = 0.25;
     let signs: Vec<&&Glyph> = row.iter().filter(|g| !g.text.trim().is_empty()).collect();
     if signs.len() < 20 {
         return USUAL;
@@ -467,7 +469,7 @@ fn word_gap(row: &[&Glyph], size: f64) -> f64 {
     let limit = (step[0] + step[1]) / 2.0;
     let words = gaps.iter().filter(|g| **g > limit).count();
     // The whole line is squeezed, not one pair of letters, and words are longer than that.
-    let squeezed = gaps.iter().filter(|g| **g > limit && **g <= USUAL).count();
+    let squeezed = gaps.iter().filter(|g| **g > limit && **g <= WIDE).count();
     if squeezed >= 3 && 3 * squeezed > 2 * words && 3 * words < signs.len() {
         limit
     } else {
@@ -843,6 +845,19 @@ mod tests {
         write(&mut p, 58.5, 100.0, 10.0, "O x");
         write(&mut p, 73.5, 96.0, 7.0, "2");
         assert_eq!(build_pages(vec![p], &[])[0].text, "H₂O x²");
+    }
+
+    /// Gaps measured on a real course, in parts of the character size: 0.16 to 0.19.
+    #[test]
+    fn words_of_a_squeezed_line_stay_apart() {
+        let words = ["alors", "que", "la", "longueur", "est", "le", "rayon", "du", "cercle"];
+        let mut p = sheet();
+        let mut x = 50.0;
+        for (word, gap) in words.iter().zip([1.7, 1.9, 1.6, 1.7, 1.9, 1.6, 1.8, 1.7, 0.0]) {
+            write(&mut p, x, 100.0, 10.0, word);
+            x += 5.0 * word.len() as f64 + gap;
+        }
+        assert_eq!(build_pages(vec![p], &[])[0].text, words.join(" "));
     }
 
     /// Same as [`write`], but the file declares widths `factor` times too large or small.

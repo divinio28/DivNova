@@ -1,7 +1,7 @@
 # Infrastructure d'entraînement sans frais
 
 État vérifié le 31 décembre 2026. Les quotas changent : les revérifier avant chaque campagne longue.
-**Mise à jour du 1er janvier 2027 :** la carte P100 de Kaggle est retirée depuis le 15 septembre 2026 ; restent deux T4, environ 30 heures par semaine et 12 heures par session, selon plusieurs sources récentes. Un [lanceur Kaggle](../../models/training/kaggle/run.py) est écrit, pas encore lancé.
+**Mise à jour du 1er janvier 2027 :** la carte P100 de Kaggle est retirée depuis le 15 septembre 2026 ; restent deux T4, environ 30 heures par semaine et 12 heures par session, selon plusieurs sources récentes. Un [notebook](../TRAINING.md) est prêt, essayé à blanc, jamais lancé sur Kaggle.
 
 Statut : étape A en cours sur GitHub Actions. Kaggle et Hugging Face ne sont pas encore configurés.
 

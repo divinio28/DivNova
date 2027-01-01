@@ -227,3 +227,49 @@ fn statements_next_to_a_title_are_not_lost() {
     let first = kb.sentences().iter().find(|s| s.section == section).unwrap();
     assert_eq!(first.text, "Une école compte 420 élèves.");
 }
+
+/// Every expected formula, sign for sign, and no slash where nothing was divided. Spaces
+/// are left aside: inside a formula they depend on how tightly the line was set.
+fn reads(bytes: &[u8], expected: &[&str], untouched: &str) {
+    let course = parse_bytes(bytes).unwrap();
+    let text = &course.pages()[0].text;
+    let flat = text.split_whitespace().collect::<String>();
+    let tight = |s: &str| s.split_whitespace().collect::<String>();
+    for wanted in expected {
+        assert!(flat.contains(&tight(wanted)), "{wanted} is missing from:\n{text}");
+    }
+    assert!(flat.contains(&tight(untouched)), "{untouched} is missing from:\n{text}");
+    let slashes = expected.iter().map(|e| e.matches('/').count()).sum::<usize>();
+    assert_eq!(flat.matches('/').count(), slashes, "{text}");
+}
+
+#[test]
+fn fractions_and_decimals_of_a_french_course() {
+    reads(
+        include_bytes!("fixtures/calculs_fr.pdf"),
+        &[
+            "Une baguette coûte 0,75 € et un cahier coûte 2,40 €. Léa paie 3,15 € en tout.",
+            "Elle mange 3/4 de la tarte, puis 1/8 de la tarte. Il en reste 1 − 7/8 = 1/8.",
+            "f(x) = (2x + 1)/(x − 3) pour tout réel",
+            "x = (−b + √∆)/(2a) lorsque",
+            "v = d/t et l’énergie cinétique vaut E = 1/2 mv²",
+            "(prix de vente − coût)/coût et se donne en pourcentage",
+        ],
+        "Cette phrase soulignée ne contient aucune fraction",
+    );
+}
+
+#[test]
+fn fractions_and_decimals_of_an_english_course() {
+    reads(
+        include_bytes!("fixtures/calculations_en.pdf"),
+        &[
+            "A notebook costs $2.40 and a pencil costs $0.75, so both cost $3.15 together.",
+            "She eats 3/4 of the pie, then 1/8 of the pie. What is left is 1 − 7/8 = 1/8.",
+            "m = (a + b + c)/3 and the standard error is e = s/(√n) for",
+            "c = n/V and the dilution factor is 1/100 here",
+            "(∆Q/Q)/(∆P/P) and the average cost is C(q)/q for each unit",
+        ],
+        "This underlined sentence holds no fraction",
+    );
+}

@@ -93,7 +93,7 @@ Kaggle gratuit, d'après plusieurs sources récentes : deux cartes T4, environ 3
 
 ### Ce qui demande une décision du mainteneur
 
-- Un accès Kaggle, à créer par lui. Aucune clé ne doit être envoyée dans une conversation.
+- Lancer lui-même la session de contrôle sur Kaggle ([mode d'emploi](../TRAINING.md)). Aucun mot de passe ni clé n'est nécessaire.
 - Écrire aux auteurs d'Exo7, de Sésamath, de CoopMaths et du corpus `sanaa-11` : c'est ce qui ferait le plus progresser le français.
 - Accepter ou non des sources en partage à l'identique (Wikibooks, CoopMaths), dans une partie séparée.
 - Bridge contient de vrais échanges avec des enfants : ne pas l'utiliser sans examen de la vie privée.
@@ -132,4 +132,4 @@ The Rust engine chooses the numbers, works out and corrects. The model writes wh
 
 ### Training
 
-The LoRA chain is tried **dry** on a tiny random model: a stopped training goes on with exactly the same weights. Measuring the open model, then experiment `lora-001`, wait for a free GPU account that the maintainer must create. **Accepted if** the adapted model clearly beats the open one on situations without losing more than 2 points on French MGSM. Otherwise the failure is published and the model stays out of the app. Current free Kaggle limits, as recent sources report them: two T4 cards, about 30 hours a week, 12-hour sessions, verified phone, no bank card.
+The LoRA chain is tried **dry** on a tiny random model: a stopped training goes on with exactly the same weights. Measuring the open model, then experiment `lora-001`, wait for the maintainer to start the [Kaggle notebook](../TRAINING.md). **Accepted if** the adapted model clearly beats the open one on situations without losing more than 2 points on French MGSM. Otherwise the failure is published and the model stays out of the app. Current free Kaggle limits, as recent sources report them: two T4 cards, about 30 hours a week, 12-hour sessions, verified phone, no bank card.

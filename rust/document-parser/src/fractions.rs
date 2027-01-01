@@ -21,15 +21,17 @@ pub struct Bar {
 const MOST_SIGNS: usize = 120;
 
 /// Replaces every stacked fraction by one sign holding its text.
-pub(crate) fn join(glyphs: Vec<Glyph>, bars: &[Bar]) -> Vec<Glyph> {
+pub(crate) fn join(mut glyphs: Vec<Glyph>, bars: &[Bar]) -> Vec<Glyph> {
     let bars = candidates(bars);
+    // Before, for the sums inside a fraction; after, for the brackets around one.
+    settle(&mut glyphs, true);
     if bars.is_empty() || glyphs.is_empty() {
         return glyphs;
     }
     let mut glyphs: Vec<Option<Glyph>> = glyphs.into_iter().map(Some).collect();
     // Small bars first: a fraction can be inside another one.
     for bar in &bars {
-        if let Some(found) = root(&glyphs, *bar) {
+        if let Some(found) = root(&glyphs, *bar, &bars) {
             replace(&mut glyphs, found);
             continue;
         }
@@ -39,7 +41,7 @@ pub(crate) fn join(glyphs: Vec<Glyph>, bars: &[Bar]) -> Vec<Glyph> {
         replace(&mut glyphs, found);
     }
     let mut glyphs: Vec<Glyph> = glyphs.into_iter().flatten().collect();
-    settle(&mut glyphs);
+    settle(&mut glyphs, false);
     glyphs
 }
 
@@ -51,12 +53,16 @@ fn replace(glyphs: &mut [Option<Glyph>], found: Found) {
 }
 
 /// A root: its sign, then a bar over what it covers.
-fn root(glyphs: &[Option<Glyph>], bar: Bar) -> Option<Found> {
+fn root(glyphs: &[Option<Glyph>], bar: Bar, bars: &[Bar]) -> Option<Found> {
     let (place, sign) = glyphs.iter().enumerate().find_map(|(i, g)| {
         let g = g.as_ref().filter(|g| !g.composed && g.text.contains('√'))?;
-        let joined = (bar.x0 - (g.x + g.width)).abs() < 0.25 * g.size;
-        let level = (-1.7 * g.size..0.35 * g.size).contains(&(bar.y - g.y));
-        (joined && level).then_some((i, g))
+        let fits = |b: &Bar| {
+            let joined = (b.x0 - (g.x + g.width)).abs() < 0.25 * g.size;
+            joined && (-1.7 * g.size..0.35 * g.size).contains(&(b.y - g.y))
+        };
+        // The bar of a fraction on the line above can start at the same place.
+        let closer = |b: &Bar| fits(b) && (b.y - g.y).abs() < (bar.y - g.y).abs();
+        (fits(&bar) && !bars.iter().any(closer)).then_some((i, g))
     })?;
     let under = |g: &Glyph| {
         let middle = g.x + g.width / 2.0;
@@ -104,16 +110,21 @@ fn root(glyphs: &[Option<Glyph>], bar: Bar) -> Option<Found> {
 }
 
 /// Large brackets, sums and integrals hang from their top: puts them on their line.
-fn settle(glyphs: &mut Vec<Glyph>) {
+fn settle(glyphs: &mut Vec<Glyph>, sums_only: bool) {
     const OPEN: [char; 15] = [
         '(', '[', '{', '⌊', '⌈', '∑', '∏', '∫', '∮', '⋃', '⋂', '√', '|', '∣', '∥',
     ];
     const CLOSE: [char; 8] = [')', ']', '}', '⌋', '⌉', '|', '∣', '∥'];
     let one = |g: &Glyph| (!g.composed).then(|| g.text.chars().next()).flatten();
     let large = |g: &Glyph| one(g).is_some_and(|c| OPEN.contains(&c) || CLOSE.contains(&c));
+    let sum = |g: &Glyph| one(g).is_some_and(|c| "∑∏∫∮⋃⋂".contains(c));
     let level = |a: &Glyph, b: &Glyph| (a.y - b.y).abs() < 0.12 * a.size;
     let mut moves: Vec<(usize, f64)> = Vec::new();
-    for (i, g) in glyphs.iter().enumerate().filter(|(_, g)| large(g)) {
+    for (i, g) in glyphs
+        .iter()
+        .enumerate()
+        .filter(|(_, g)| if sums_only { sum(g) } else { large(g) })
+    {
         let others = || {
             glyphs
                 .iter()
@@ -123,21 +134,23 @@ fn settle(glyphs: &mut Vec<Glyph>) {
         };
         let gap = |h: &Glyph| (h.x - (g.x + g.width)).max(g.x - (h.x + h.width));
         // Already on a line of text.
-        if others().any(|h| !large(h) && level(g, h) && gap(h) < 1.2 * g.size && h.size > 0.85 * g.size) {
+        if others().any(|h| !large(h) && level(g, h) && gap(h) < 4.0 * g.size && h.size > 0.85 * g.size) {
             continue;
         }
         let below =
             |h: &&Glyph| (0.35 * g.size..2.3 * g.size).contains(&(h.y - g.y)) && h.size > 0.85 * g.size && !large(h);
+        // The next line of text is also below: the closest counts, in both directions.
+        let away = |h: &Glyph| gap(h).max(0.0) + (h.y - g.y);
         let opens = one(g).is_some_and(|c| OPEN.contains(&c));
         let closes = one(g).is_some_and(|c| CLOSE.contains(&c));
         let right = others()
             .filter(below)
             .filter(|h| h.x > g.x && gap(h) < 3.5 * g.size)
-            .min_by(|a, b| a.x.total_cmp(&b.x));
+            .min_by(|a, b| away(a).total_cmp(&away(b)));
         let left = others()
             .filter(below)
             .filter(|h| h.x < g.x && gap(h) < 1.5 * g.size)
-            .max_by(|a, b| (a.x + a.width).total_cmp(&(b.x + b.width)));
+            .min_by(|a, b| away(a).total_cmp(&away(b)));
         let host = match (opens, closes) {
             (true, false) => right.or(left),
             (false, true) => left.or(right),
@@ -289,7 +302,7 @@ fn side(glyphs: &[Option<Glyph>], bar: Bar, bars: &[Bar], up: bool) -> Option<Si
     };
     let within = |g: &Glyph| over(g, &bar);
     // A large bracket hangs from the level of the numerator without belonging to it.
-    let bracket = |g: &Glyph| g.text.chars().all(|c| "()[]{}⌊⌋⌈⌉|∣∥".contains(c));
+    let bracket = |g: &Glyph| !g.composed && g.text.chars().all(|c| "()[]{}⌊⌋⌈⌉|∣∥∑∏∫∮".contains(c));
     // Two fractions side by side: the characters next door have a bar of their own.
     let next_door = |g: &Glyph| {
         bars.iter()
@@ -297,43 +310,57 @@ fn side(glyphs: &[Option<Glyph>], bar: Bar, bars: &[Bar], up: bool) -> Option<Si
     };
     // Distance from the bar to the baseline.
     let far = |g: &Glyph| if up { bar.y - g.y } else { g.y - bar.y };
+    // Under its bar, a root covers a whole sum.
+    let tall = |g: &Glyph| g.composed && g.text.starts_with("√(");
     let reach = |g: &Glyph| {
-        if up {
-            (-0.05 * g.size..1.0 * g.size).contains(&far(g))
-        } else {
-            (0.55 * g.size..1.6 * g.size).contains(&far(g))
-        }
+        let (least, most) = match (up, g.composed) {
+            (true, false) => (-0.05, 1.0),
+            (true, true) => (-0.05, 1.6),
+            (false, false) => (0.55, 1.3),
+            (false, true) => (0.55, if tall(g) { 2.4 } else { 1.8 }),
+        };
+        (least * g.size..most * g.size).contains(&far(g))
     };
-    let seen = |g: &&Glyph| is_written(g);
-    let size = glyphs
-        .iter()
-        .flatten()
-        .filter(seen)
-        .filter(|g| within(g) && reach(g))
-        .map(|g| g.size)
-        .fold(0.0, f64::max);
-    if size == 0.0 {
-        return None;
-    }
-    let baseline = glyphs
-        .iter()
-        .flatten()
-        .filter(seen)
-        .filter(|g| within(g) && reach(g) && g.size > 0.85 * size)
+    let near = || {
+        let all = glyphs.iter().flatten();
+        all.filter(|g| is_written(g) && within(g) && reach(g) && !bracket(g))
+    };
+    // The closest line counts: the one after it may be the sentence above or below.
+    let closest = near().map(far).min_by(f64::total_cmp)?;
+    let line = || near().filter(|g| far(g) <= closest + 0.5 * g.size);
+    let size = line().map(|g| g.size).fold(0.0, f64::max);
+    let baseline = line()
+        .filter(|g| g.size > 0.85 * size)
         .min_by(|a, b| far(a).total_cmp(&far(b)))?
         .y;
     let in_line = |g: &Glyph| (baseline - 0.7 * size..=baseline + 0.35 * size).contains(&g.y);
+    // Tall bars and brackets start from their top, or are made of pieces.
+    let hanging = |g: &Glyph| {
+        let free = if up { g.y < bar.y } else { g.y > bar.y - 0.1 * size };
+        let upright = !g.composed && matches!(g.text.as_str(), "|" | "∣" | "∥");
+        upright && within(g) && free && (baseline - 1.6 * size..=baseline + 0.8 * size).contains(&g.y)
+    };
     let mut places = Vec::new();
+    let mut chosen: Vec<Glyph> = Vec::new();
     let (mut x0, mut x1) = (f64::MAX, f64::MIN);
     for (i, g) in glyphs.iter().enumerate() {
-        let Some(g) = g
-            .as_ref()
-            .filter(|g| in_line(g) && (is_written(g) || g.text.trim().is_empty()))
-        else {
+        let Some(g) = g.as_ref().filter(|g| is_written(g) || g.text.trim().is_empty()) else {
             continue;
         };
         let level = (g.y - baseline).abs() < 0.05 * size;
-        if within(g) {
+        if hanging(g) && !level {
+            places.push(i);
+            let twin = |c: &Glyph| c.text == g.text && (c.x - g.x).abs() < 0.1 * size;
+            if !chosen.iter().any(twin) {
+                (x0, x1) = (x0.min(g.x), x1.max(g.x + g.width));
+                chosen.push(Glyph {
+                    y: baseline,
+                    ..g.clone()
+                });
+            }
+        } else if !in_line(g) {
+            continue;
+        } else if within(g) {
             let crossed = if up {
                 g.y > bar.y + 0.05 * size
             } else {
@@ -341,29 +368,39 @@ fn side(glyphs: &[Option<Glyph>], bar: Bar, bars: &[Bar], up: bool) -> Option<Si
             };
             if !crossed {
                 places.push(i);
+                chosen.push(g.clone());
                 if !g.text.trim().is_empty() {
-                    x0 = x0.min(g.x);
-                    x1 = x1.max(g.x + g.width);
+                    (x0, x1) = (x0.min(g.x), x1.max(g.x + g.width));
                 }
             }
         } else if level && !g.text.trim().is_empty() && !next_door(g) && !bracket(g) {
             // The line goes on past the end of the bar: underlined text, or a cell.
             let gap = (bar.x0 - (g.x + g.width)).max(g.x - bar.x1);
-            // Some files declare false widths, so a long bar needs a clear end.
-            let clear = if bar.x1 - bar.x0 > 6.0 * size { 1.2 } else { 0.3 };
-            if gap < clear * size {
+            if gap < 0.3 * size {
                 return None;
             }
         }
     }
-    if places.is_empty() || places.len() > MOST_SIGNS || x0 > x1 {
+    if chosen.is_empty() || places.len() > MOST_SIGNS || x0 > x1 {
         return None;
     }
-    let chosen: Vec<&Glyph> = places.iter().filter_map(|i| glyphs[*i].as_ref()).collect();
+    let chosen: Vec<&Glyph> = chosen.iter().collect();
     if in_columns(&chosen, size) {
         return None;
     }
     let text = line_text(&chosen, baseline);
+    // Some files declare false widths, so two words in a row need a clear end.
+    let is_word = |w: &str| w.chars().filter(|c| c.is_alphabetic()).count() > 1;
+    let parts: Vec<&str> = text.split_whitespace().collect();
+    if parts.windows(2).any(|w| is_word(w[0]) && is_word(w[1])) {
+        let goes_on = glyphs.iter().flatten().any(|g| {
+            let gap = (bar.x0 - (g.x + g.width)).max(g.x - bar.x1);
+            is_written(g) && !within(g) && (g.y - baseline).abs() < 0.05 * size && gap < 1.2 * size
+        });
+        if goes_on {
+            return None;
+        }
+    }
     is_side(&text).then_some(Side {
         places,
         x0,
@@ -447,7 +484,13 @@ fn enclosed(text: &str) -> bool {
 fn is_side(text: &str) -> bool {
     let step = text.trim_start_matches('(').chars().take(2).collect::<Vec<_>>();
     let numbered = matches!(step[..], [d, ')'] if d.is_ascii_digit());
-    !text.is_empty() && !numbered && !text.contains(['=', '≈', '≃', '≤', '≥', '→', '⇌', '⇒'])
+    // "Préparation, cor-" is a cell of a table.
+    let cell = text.ends_with('-')
+        || text
+            .split(", ")
+            .skip(1)
+            .any(|w| w.chars().take_while(|c| c.is_alphabetic()).count() > 2);
+    !text.is_empty() && !numbered && !cell && !text.contains(['=', '≈', '≃', '≤', '≥', '→', '⇌', '⇒'])
 }
 
 #[cfg(test)]

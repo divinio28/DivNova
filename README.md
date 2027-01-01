@@ -17,6 +17,7 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 | Fonction | État |
 |---|---|
 | Lire les PDF qui contiennent du texte et les fichiers TXT : pages, titres, colonnes, listes | Terminé et testé |
+| Lire les fractions, racines et décimaux d'un PDF dans leur phrase | **Expérimental**, objectif de 95 % non atteint : 61 fractions sur 68 au dernier tirage de pages jamais vues, pas encore testé sur Android ([mesures et limites](docs/benchmarks/MATH_READING.md)) |
 | Extraire définitions, notions et relations, avec la phrase qui les justifie | Terminé et testé |
 | Résumer avec des phrases du cours, retrouver un passage | Terminé et testé |
 | QCM, vrai ou faux, textes à compléter, associations, page à l'appui | Terminé et testé sur émulateur ; essayé sur un téléphone, qui a révélé un défaut corrigé depuis |
@@ -27,7 +28,7 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 | Expliquer un cours dans une autre langue que la sienne | Planifié |
 | Petit modèle de reformulation, français et anglais | Expérimental, **pas prêt et pas dans l'application** : 32 % de réponses exactes en français et 12 % en anglais sur 25 phrases réelles |
 | Calcul exact : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes par étapes. Solution détaillée, erreur expliquée, exercice similaire | **Expérimental**, parcours réussis sur émulateurs, pas sur un téléphone : 10 000 exercices recalculés par un programme indépendant, 0 erreur ([mesures et limites](docs/CALCULATION.md)) |
-| Chronologie : dates et événements du cours, frise, étapes, exercices d'ordre. Une date absente ou ambiguë n'est jamais complétée | **Expérimental**, parcours réussis sur émulateur Android 14, un test à rejouer sur Android 8 : 98 dates justes sur 100 en français et 107 sur 110 en anglais à la première lecture de cours jamais vus ([mesures et limites](docs/CHRONOLOGY.md)) |
+| Chronologie : dates et événements du cours, frise, étapes, exercices d'ordre. Une date absente ou ambiguë n'est jamais complétée | **Expérimental**, parcours réussis sur émulateurs Android 8 et 14, pas sur un téléphone : 98 dates justes sur 100 en français et 107 sur 110 en anglais à la première lecture de cours jamais vus ([mesures et limites](docs/CHRONOLOGY.md)) |
 | Vrais exercices tirés du cours : étapes, tableaux, graphiques, géométrie, devoirs | Planifié, **étude faite** sur un cours de 82 pages : 35 exercices, aucun QCM, alors que DivNova n'en tire que des QCM ([constats et étapes](docs/research/EXERCISE_FORMATS.md)) |
 | Corpus pédagogique et modèle adapté | Expérimental : corpus vérifié de 33 511 exemples, surtout des mathématiques et du code. **Aucun modèle entraîné dessus** ([sources, couverture, plan](docs/research/EDUCATIONAL_DATA.md)) |
 | Autres outils propres à une matière : cartes, langues… | Planifié : [audit et feuille de route](docs/research/AUDIT_SUBJECTS.md). La matière est reconnue, mais ne change pas encore les exercices |
@@ -93,6 +94,7 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | Feature | Status |
 |---|---|
 | Read text PDFs and TXT files: pages, headings, columns, lists | Done and tested |
+| Read the fractions, roots and decimals of a PDF inside their sentence | **Experimental**, 95% target not reached: 61 fractions of 68 in the last draw of unseen pages, not tested on Android yet ([figures and limits](docs/benchmarks/MATH_READING.md#english)) |
 | Extract definitions, concepts and relations, with the sentence that supports them | Done and tested |
 | Summaries made of course sentences, passage search | Done and tested |
 | Multiple choice, true or false, fill in the blanks, matching, with page references | Done and tested on emulators; a phone trial revealed a defect, fixed since |
@@ -103,7 +105,7 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | Explaining a course in a language other than its own | Planned |
 | Small rewording model, French and English | Experimental, **not ready and not in the app**: 32% exact answers in French and 12% in English on 25 real sentences |
 | Exact calculation: fractions, order of operations, percentages, units, linear equations, step-by-step problems. Detailed solution, mistake explained, similar exercise | **Experimental**, journeys pass on emulators, not tried on a phone: 10,000 exercises worked out again by an independent program, 0 errors ([figures and limits](docs/CALCULATION.md#english)) |
-| Timeline: dates and events of the course, line to scale, steps, exercises about the order. A missing or unclear date is never completed | **Experimental**, journeys pass on an Android 14 emulator, one test to run again on Android 8: 98 right dates of 100 in French and 107 of 110 in English on the first reading of unseen courses ([figures and limits](docs/CHRONOLOGY.md#english)) |
+| Timeline: dates and events of the course, line to scale, steps, exercises about the order. A missing or unclear date is never completed | **Experimental**, journeys pass on Android 8 and 14 emulators, not tried on a phone: 98 right dates of 100 in French and 107 of 110 in English on the first reading of unseen courses ([figures and limits](docs/CHRONOLOGY.md#english)) |
 | Real exercises drawn from the course: steps, tables, graphs, geometry, homework | Planned, **study done** on an 82-page course: 35 exercises, no multiple choice, while DivNova only draws multiple choice ([findings and steps](docs/research/EXERCISE_FORMATS.md#english)) |
 | Educational corpus and adapted model | Experimental: checked corpus of 33,511 examples, mostly mathematics and code. **No model trained on it** ([sources, coverage, plan](docs/research/EDUCATIONAL_DATA.md#english)) |
 | Other tools for one subject: maps, languages… | Planned: [audit and roadmap (French)](docs/research/AUDIT_SUBJECTS.md). The subject is recognised but does not change the exercises yet |

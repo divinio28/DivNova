@@ -28,11 +28,9 @@ pub(crate) fn close(pages: &mut [Vec<Row>]) {
         detect_language(&some.join(" ")) == Some(Language::French)
     };
     // Section numbers look like English decimals, so the language comes first.
-    if !french && commas <= points {
-        return;
-    }
+    let french = french || commas > points;
     for row in pages.iter_mut().flatten().filter(|r| r.text.contains(", ")) {
-        row.text = join(&row.text);
+        row.text = join(&row.text, french);
     }
 }
 
@@ -43,7 +41,7 @@ fn decimals(text: &str, mark: char) -> usize {
         .filter(|&i| c[i] == mark && c[i - 1].is_ascii_digit())
         .filter(|&i| {
             let after = c[i + 1..].iter().take_while(|c| c.is_ascii_digit()).count();
-            let before = c[..i].iter().rev().skip_while(|c| c.is_ascii_digit()).next();
+            let before = c[..i].iter().rev().find(|c| !c.is_ascii_digit());
             // 1,000,000 and 1.2.3 are no decimal numbers.
             let more = c.get(i + 1 + after) == Some(&mark) || before == Some(&mark);
             after > 0 && after != 3 && !more
@@ -51,13 +49,13 @@ fn decimals(text: &str, mark: char) -> usize {
         .count()
 }
 
-fn join(text: &str) -> String {
+fn join(text: &str, french: bool) -> String {
     let c: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len());
     let mut i = 0;
     while i < c.len() {
         out.push(c[i]);
-        if c[i] == ',' && c.get(i + 1) == Some(&' ') && is_decimal(&c, i) {
+        if c[i] == ',' && c.get(i + 1) == Some(&' ') && is_decimal(&c, i, french) {
             i += 1;
         }
         i += 1;
@@ -65,7 +63,7 @@ fn join(text: &str) -> String {
     out
 }
 
-fn is_decimal(c: &[char], comma: usize) -> bool {
+fn is_decimal(c: &[char], comma: usize, french: bool) -> bool {
     const SIGNS: &str = "=<>≤≥≈≃+-−–×·÷/±∓*";
     let whole = c[..comma].iter().rev().take_while(|c| c.is_ascii_digit()).count();
     let part = c[comma + 2..].iter().take_while(|c| c.is_ascii_digit()).count();
@@ -83,7 +81,11 @@ fn is_decimal(c: &[char], comma: usize) -> bool {
     // A third number, or a bracket opened just before: a list, a couple, an interval.
     let listed =
         matches!(before, Some(',' | ';' | '(' | '[' | '{' | ']' | '∣' | '|')) || matches!(after, Some(',' | '…'));
-    if listed || rest.starts_with(&['.', '.']) {
+    // "41, 024.2": three digits, then a decimal point, can only be a thousand.
+    if part == 3 && rest.first() == Some(&'.') && rest.get(1).is_some_and(char::is_ascii_digit) && !listed {
+        return true;
+    }
+    if !french || listed || rest.starts_with(&['.', '.']) {
         return false;
     }
     let zero = whole == 1 && c[start] == '0';
@@ -109,6 +111,7 @@ mod tests {
             ("P(A) = 0, 5", "P(A) = 0,5"),
             ("soit + 2, 5 %", "soit + 2,5 %"),
             ("une tension de 4, 32 V avec", "une tension de 4,32 V avec"),
+            ("2[−41, 024.2 − 1]", "2[−41,024.2 − 1]"),
             // Lists, couples and doubtful cases stay as they are printed.
             ("le point A(4, 6)", "le point A(4, 6)"),
             ("[0, 1]", "[0, 1]"),
@@ -117,8 +120,14 @@ mod tests {
             ("les nombres 10, 25", "les nombres 10, 25"),
             ("{0, 1}", "{0, 1}"),
         ] {
-            assert_eq!(join(printed), read);
+            assert_eq!(join(printed, true), read);
         }
+    }
+
+    #[test]
+    fn an_english_course_keeps_its_lists() {
+        assert_eq!(join("for t = 0, 15 and 30", false), "for t = 0, 15 and 30");
+        assert_eq!(join("2[−41, 024.2", false), "2[−41,024.2");
     }
 
     #[test]

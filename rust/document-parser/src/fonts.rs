@@ -33,7 +33,8 @@ fn repair_dictionary(d: &mut Dictionary) {
     }
 }
 
-/// The eurosym package draws € as a C crossed by two bars, which its font calls "A".
+/// The eurosym package draws € as a C crossed by two bars, which its font calls "A",
+/// or as the official sign, which it calls "e".
 fn euro(pdf: &mut Document) {
     let fonts: Vec<_> = pdf
         .objects
@@ -49,7 +50,7 @@ fn euro(pdf: &mut Document) {
     }
     let map = b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapType 2 def\n\
         1 begincodespacerange <00> <ff> endcodespacerange\n\
-        1 beginbfchar <41> <20ac> endbfchar\nendcmap end end\n";
+        2 beginbfchar <41> <20ac> <65> <20ac> endbfchar\nendcmap end end\n";
     let map = pdf.add_object(Stream::new(Dictionary::new(), map.to_vec()));
     for id in fonts {
         if let Ok(font) = pdf.get_object_mut(id).and_then(Object::as_dict_mut) {

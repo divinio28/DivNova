@@ -37,6 +37,8 @@ Ce que DivNova tire aujourd'hui de ce même cours : 7 notions et 17 exercices, *
 | Symbole € | Lu « AC » |
 | Pied de page pris pour un événement de la chronologie | Corrigé : 50 « événements » avant, 9 après |
 
+*Mesures d'avant l'étape A. Après : 1 virgule fausse, € bien lu, fractions dans leur phrase, sept fois moins de mots collés ([mesures](../benchmarks/MATH_READING.md)).*
+
 **Sans lecture juste des fractions et des virgules, aucun exercice ne peut respecter le cours.** C'est la première étape.
 
 ### Un cours peut se tromper
@@ -82,7 +84,7 @@ Chaque étape : français et anglais, Android 8 et 14, résultats présentés av
 
 | | Étape | Accepté si |
 |---|---|---|
-| A | Lecture mathématique | Sur 5 cours jamais vus, 95 % des fractions et décimaux relus à la main sont justes |
+| A | Lecture mathématique | Sur 5 cours jamais vus, 95 % des fractions et décimaux relus à la main sont justes. **Faite, pas atteint : 90 % des fractions au dernier tirage ([mesures](../benchmarks/MATH_READING.md))** |
 | B | Compétences du cours | Aucune compétence absente du cours n'est proposée ; page juste pour toutes |
 | C | Expression, étapes, tableau, ordre, demi-droite | Une erreur glissée à une ligne au hasard est située à la bonne ligne, 10 000 fois sur 10 000 |
 | D | Graphiques et statistiques | Chaque valeur tracée est relue par un second programme |
@@ -113,7 +115,7 @@ From the same course DivNova draws 7 notions and 17 exercises today, **all** mul
 
 ### What stands in the way, measured
 
-All 35 exercises are found. Only 90.2% of words are read well (99.3% on average on 136 other PDFs): 78 glued words, 253 numbers whose decimal comma is read as a semicolon, fractions cut from their sentence, € read as "AC". **Until fractions and decimals are read properly, no exercise can follow the course.** One defect is fixed: the page footer was taken for events of the timeline (50 before, 9 after).
+All 35 exercises are found. Only 90.2% of words are read well (99.3% on average on 136 other PDFs): 78 glued words, 253 numbers whose decimal comma is read as a semicolon, fractions cut from their sentence, € read as "AC". (After step A: 1 wrong comma, € right, fractions back in place, seven times fewer glued words, [figures](../benchmarks/MATH_READING.md#english).) **Until fractions and decimals are read properly, no exercise can follow the course.** One defect is fixed: the page footer was taken for events of the timeline (50 before, 9 after).
 
 ### A course can be wrong
 
@@ -132,7 +134,7 @@ Four mistakes were found in this one (pages 13, 20, 43 twice). The engine refuse
 
 | | Step | Accepted if |
 |---|---|---|
-| A | Reading mathematics | On 5 unseen courses, 95% of the fractions and decimals read by hand are right |
+| A | Reading mathematics | On 5 unseen courses, 95% of the fractions and decimals read by hand are right. **Done, not reached: 90% of fractions in the last draw ([figures](../benchmarks/MATH_READING.md#english))** |
 | B | Skills of the course | No skill absent from the course; right page for all |
 | C | Expression, steps, table, order, number line | A mistake put on a random line is located on that line, 10,000 times out of 10,000 |
 | D | Graphs and statistics | Every value drawn is read back by a second program |

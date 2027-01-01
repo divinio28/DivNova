@@ -7,13 +7,14 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | Vérification | Résultat |
 |---|---|
 | `cargo fmt --check`, `cargo clippy -D warnings` | Aucun défaut |
-| Tests Rust | 158 réussis sur 158 (1er janvier 2027) |
+| Tests Rust | 175 réussis sur 175 (1er janvier 2027) |
 | Tests Kotlin sur la vraie bibliothèque Rust (JVM) | 27 réussis sur 27 |
 | Tests Python : corpus, barème, reprise LoRA à blanc, petit modèle | 16 réussis sur 16 |
 | Leçon ou exercices d'un cours de 600 définitions | 0,06 s |
 | 300 PDF abîmés volontairement | Aucun plantage ; 91 lus, 209 refusés avec une erreur |
 | Cours texte de 300 pages (6 000 phrases) | Lecture 4 ms, analyse 225 ms |
 | Lecture d'un PDF simple | Environ 6 ms par page |
+| Fractions lues sur des pages jamais vues | 61 sur 68 au dernier tirage, **objectif de 95 % non atteint** ([cinq tirages](benchmarks/MATH_READING.md)) |
 | Bibliothèque Rust (x86-64, optimisée) | 2,7 Mo |
 | `cargo audit` | Aucune vulnérabilité connue, 2 dépendances indirectes non maintenues |
 | Contraste des couleurs | 6,7:1 au minimum parmi les paires contrôlées (4,5:1 exigé par WCAG AA) |
@@ -22,10 +23,11 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 
 | Vérification | Android 14 | Android 8 |
 |---|---|---|
-| Tous les parcours, français et anglais, [exécution 53057515896](https://github.com/divinio28/DivNova/actions/runs/53057515896) | 23 réussis sur 23 | 22 réussis, **1 échec** |
-| Arrêt complet puis réouverture, réponses de calcul et de chronologie gardées | Réussi | **Pas encore exécuté** |
+| Tous les parcours, français et anglais, [exécution 53063325241](https://github.com/divinio28/DivNova/actions/runs/53063325241) | 23 réussis sur 23 | 23 réussis sur 23 |
+| Arrêt complet puis réouverture, réponses de calcul et de chronologie gardées, français et anglais | Réussi | Réussi |
+| Installation et démarrage de l'APK debug | Réussi | Réussi |
 
-L'échec d'Android 8 est dans le test anglais de la chronologie : le quatrième événement était sous l'écran, le test ne le remplissait pas et « Vérifier » restait grisé. Le test est corrigé, **mais pas encore rejoué**. Aucun APK de cette exécution n'a été conservé.
+Code testé : `1b13365`. L'APK debug de cette exécution (20,4 Mo) est gardé comme artefact GitHub Actions jusqu'au 8 janvier 2027. **La nouvelle lecture des fractions est plus récente : elle n'a pas encore tourné sur Android.** Trois exécutions avaient échoué avant celle-ci (voir les échecs conservés).
 
 **Relecture à l'œil** de ces écrans dans les deux langues. Elle a trouvé quatre défauts, corrigés : un écart de 4,4 milliards d'années affiché « 88 532 704 ans », la question suivante cachée par l'ancienne position de défilement, l'exemple résolu identique à l'exercice similaire, la correction cachée par le clavier.
 
@@ -108,7 +110,7 @@ Bonnes réponses, corrections, résultat et numéros de page affichés. Un dicti
 | 1er janvier 2027 | Exécutions [53049783235](https://github.com/divinio28/DivNova/actions/runs/53049783235) et [53050875530](https://github.com/divinio28/DivNova/actions/runs/53050875530) : l'application ne compilait pas après le déplacement de la base de données | Corrigé |
 | 1er janvier 2027 | [Exécution 53052728753](https://github.com/divinio28/DivNova/actions/runs/53052728753), Android 14 : quatre tests touchaient la matière au lieu du titre du cours | Tests corrigés |
 | 1er janvier 2027 | [Exécution 53055285086](https://github.com/divinio28/DivNova/actions/runs/53055285086), Android 14 : la question suivante de la chronologie restait hors de l'écran | Vrai défaut, corrigé |
-| 1er janvier 2027 | [Exécution 53057515896](https://github.com/divinio28/DivNova/actions/runs/53057515896), Android 8 : voir plus haut | Test corrigé, à rejouer |
+| 1er janvier 2027 | [Exécution 53057515896](https://github.com/divinio28/DivNova/actions/runs/53057515896), Android 8 : le quatrième événement était sous l'écran, le test ne le remplissait pas | Test corrigé, réussi dans l'[exécution 53063325241](https://github.com/divinio28/DivNova/actions/runs/53063325241) |
 
 Les campagnes sur le modèle sont dans [reports/TEST_HISTORY.md](reports/TEST_HISTORY.md).
 
@@ -136,7 +138,7 @@ La seconde colonne est **optimiste** : les règles ont été corrigées à parti
 **Documents**
 - Pas de DOCX, pas d'OCR : un scan est signalé, pas lu.
 - Les images sont comptées, pas analysées. Le texte pivoté est ignoré et signalé.
-- Une formule sur plusieurs niveaux (fraction, racine) perd sa structure. Elle est isolée et n'est jamais calculée.
+- Une fraction ou une racine simple est lue dans sa phrase. Un exposant posé sur de grandes parenthèses, une matrice ou une somme perdent leur structure ([mesures](benchmarks/MATH_READING.md)). Aucune formule lue n'est calculée.
 - Un tableau à longues cellules peut être pris pour des colonnes, et l'inverse. Un titre en gras de même taille que le texte, sans numéro ni capitales, n'est pas reconnu.
 - Une phrase coupée entre deux pages donne deux fragments. Un mot composé coupé à son trait d'union (« peut-/être ») perd ce trait.
 - Langues écrites de droite à gauche non prises en charge.
