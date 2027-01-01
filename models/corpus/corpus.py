@@ -135,7 +135,8 @@ def runs(program, folder=None, seconds=20):
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
             return done.returncode == 0
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, ValueError):
+            # ValueError: a model can write a null character, that no program may hold.
             return False
 
 

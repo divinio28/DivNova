@@ -12,6 +12,7 @@ import argparse
 import collections
 import hashlib
 import json
+import os
 import pathlib
 import random
 import time
@@ -22,7 +23,7 @@ from tasks import mark, tasks
 
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE.parent / "datasets" / "generated" / "v3"
-RUNS = HERE.parent / "checkpoints"
+RUNS = pathlib.Path(os.environ.get("DIVNOVA_RUNS", HERE.parent / "checkpoints"))
 
 
 def read(split):
@@ -160,35 +161,52 @@ def train(name, config, stop_after=None, hours=11.0):
     return state
 
 
-def assess(name, config, base=False, limit=200):
-    """Marks on the test, for each source, task and language. The open model alone is the bar to pass."""
-    words, model, device = load({**config, "lora": None} if base else config, None if base else RUNS / name / "adapter")
+def generate(words, model, device, requests, most):
+    """Answers to several requests at once; the padding goes on the left."""
+    rows = [encode(words, r, None, 0) for r in requests]
+    longest = max(map(len, rows))
+    ids = torch.tensor([[0] * (longest - len(r)) + r for r in rows], device=device)
+    seen = torch.tensor([[0] * (longest - len(r)) + [1] * len(r) for r in rows], device=device)
+    with torch.no_grad(), torch.autocast(device, torch.float16, enabled=device == "cuda"):
+        out = model.generate(input_ids=ids, attention_mask=seen, max_new_tokens=most, do_sample=False, eos_token_id=words.eos_token_id, pad_token_id=0)
+    return [words.decode(o[longest:], skip_special_tokens=True) for o in out]
+
+
+def assess(name, config, base=False, limit=200, hours=11.0):
+    """Marks on the test, for each source, task and language. The open model alone is the bar to pass.
+
+    A group that is done is saved at once: an interrupted assessment goes on from there."""
+    began, which = time.time(), "base" if base else "adapted"
+    place = RUNS / name
+    place.mkdir(parents=True, exist_ok=True)
+    marks_file, answers_file = place / f"marks_{which}.json", place / f"answers_{which}.jsonl"
+    result = json.loads(marks_file.read_text(encoding="utf-8")) if marks_file.exists() else {}
+    words, model, device = load({**config, "lora": None} if base else config, None if base else place / "adapter")
     model.eval()
     groups = collections.defaultdict(list)
     for row in read("test"):
         for task, request, _ in tasks(row):
             unseen = " unseen" if row["extra"].get("unseen") else ""
             groups[f"{row['source']} {task} {row['lang']}{unseen}"].append((task, row, request))
-    result, answers = {}, []
     for key in sorted(groups):
-        # The same examples for every model.
+        if result.get(key, {}).get("asked", -1) >= min(limit, len(groups[key])) or time.time() - began > hours * 3600:
+            continue
+        started = time.time()
+        # The same examples for every model, then the shortest together.
         rows = sorted(groups[key], key=lambda g: hashlib.sha256(g[1]["id"].encode()).digest())[:limit]
-        marks = []
-        for task, row, request in rows:
-            ids = torch.tensor([encode(words, request, None, 0)], device=device)
-            with torch.no_grad(), torch.autocast(device, torch.float16, enabled=device == "cuda"):
-                out = model.generate(ids, max_new_tokens=config["longest_answer"], do_sample=False, eos_token_id=words.eos_token_id, pad_token_id=0)
-            answer = words.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
-            marks.append(mark(task, row, answer))
-            answers.append({"group": key, "id": row["id"], "request": request, "answer": answer, "right": marks[-1]})
+        rows.sort(key=lambda g: len(g[2]))
+        size, marks, lines = config.get("batch_answers", 16), [], []
+        for i in range(0, len(rows), size):
+            part = rows[i:i + size]
+            for (task, row, request), answer in zip(part, generate(words, model, device, [g[2] for g in part], config["longest_answer"])):
+                marks.append(mark(task, row, answer))
+                lines.append(json.dumps({"group": key, "id": row["id"], "request": request, "answer": answer, "right": marks[-1]}, ensure_ascii=False) + "\n")
         told = [m for m in marks if m is not None]
-        result[key] = {"asked": len(marks), "right": sum(told), "to read by hand": len(marks) - len(told)}
+        result[key] = {"asked": len(marks), "right": sum(told), "to read by hand": len(marks) - len(told), "seconds": round(time.time() - started)}
+        with open(answers_file, "a", encoding="utf-8") as f:
+            f.writelines(lines)
+        marks_file.write_text(json.dumps(result, indent=1), encoding="utf-8")
         print(key, result[key], flush=True)
-    place = RUNS / name
-    place.mkdir(parents=True, exist_ok=True)
-    which = "base" if base else "adapted"
-    (place / f"marks_{which}.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
-    (place / f"answers_{which}.jsonl").write_text("".join(json.dumps(a, ensure_ascii=False) + "\n" for a in answers), encoding="utf-8")
     return result
 
 
@@ -205,4 +223,4 @@ if __name__ == "__main__":
     if o.command == "train":
         train(o.name, settings, o.stop_after, o.hours)
     else:
-        assess(o.name, settings, o.base, o.limit)
+        assess(o.name, settings, o.base, o.limit, o.hours)

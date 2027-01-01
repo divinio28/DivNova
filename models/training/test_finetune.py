@@ -46,6 +46,7 @@ class Marking(unittest.TestCase):
         self.assertTrue(tasks.mark("code", row, "```python\ndef f(x):\n    return 2 * x\n```"))
         self.assertFalse(tasks.mark("code", row, "def f(x):\n    return x"))
         self.assertFalse(tasks.mark("code", row, "while True: pass"))
+        self.assertFalse(tasks.mark("code", row, "def f(x):\0\ud800"))
 
 
 class Corpus(unittest.TestCase):
@@ -112,6 +113,13 @@ class Chain(unittest.TestCase):
         self.assertTrue(all(torch.equal(once[k], twice[k]) for k in once))
         marks = finetune.assess("test-twice", config, limit=2)
         self.assertTrue(any("mgsm solve fr" in k for k in marks))
+        # Nothing is asked twice, and answers made together are those made one by one.
+        self.assertEqual(finetune.assess("test-twice", config, limit=2), marks)
+        words, model, device = finetune.load(config, finetune.RUNS / "test-twice/adapter")
+        model.eval()
+        asked = ["Combien font 2 + 2 ?", "A much longer request about a train that leaves at nine."]
+        together = finetune.generate(words, model, device, asked, 12)
+        self.assertEqual(together, [finetune.generate(words, model, device, [a], 12)[0] for a in asked])
         for name in ("test-once", "test-twice"):
             shutil.rmtree(finetune.RUNS / name)
 
