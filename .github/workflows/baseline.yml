@@ -1,0 +1,54 @@
+# Open models answer DivNova's questions in the 4-bit form a phone would run. Nothing is trained,
+# nothing is committed, no secret is used. Free standard runners only, started by hand.
+name: Référence
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Questions au plus dans chaque groupe
+        default: "20"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseline
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: qwen35-08b, repo: unsloth/Qwen3.5-0.8B-GGUF, file: Qwen3.5-0.8B-Q4_K_M.gguf}
+          - {name: qwen35-2b, repo: unsloth/Qwen3.5-2B-GGUF, file: Qwen3.5-2B-Q4_K_M.gguf}
+          - {name: gemma4-e2b, repo: unsloth/gemma-4-E2B-it-GGUF, file: gemma-4-E2B-it-Q4_K_M.gguf}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The corpus must match its frozen fingerprint
+        working-directory: models/corpus
+        run: python3 corpus.py fetch && python3 corpus.py check
+      - name: Inference engine and model
+        run: |
+          mkdir -p /tmp/engine && cd /tmp/engine
+          gh release download -R ggml-org/llama.cpp -p '*bin-ubuntu-x64*' --clobber
+          ls; for f in *.tar.gz; do [ -e "$f" ] && tar xzf "$f"; done; for f in *.zip; do [ -e "$f" ] && unzip -q "$f"; done
+          echo "SERVER=$(find . -name llama-server -type f | head -1 | xargs realpath)" >> "$GITHUB_ENV"
+          curl -fsSL -o /tmp/model.gguf "https://huggingface.co/${{ matrix.repo }}/resolve/main/${{ matrix.file }}"
+          sha256sum /tmp/model.gguf
+      - name: Questions
+        working-directory: models/training
+        run: |
+          "$SERVER" --version || true
+          LD_LIBRARY_PATH="$(dirname "$SERVER")" python3 bench.py /tmp/model.gguf "/tmp/out/${{ matrix.name }}" --server "$SERVER" --limit "${{ inputs.limit }}" --hours 4.5
+      - name: Results, also in the log
+        if: always()
+        run: |
+          cat "/tmp/out/${{ matrix.name }}/marks.json" || tail -40 "/tmp/out/${{ matrix.name }}/server.log"
+          gzip -9c "/tmp/out/${{ matrix.name }}/answers.jsonl" | base64 -w 180 | sed 's/^/ANSWERS /'

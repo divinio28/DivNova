@@ -10,7 +10,6 @@ weights of the adapter, optimiser, step and order of the examples are all kept.
 
 import argparse
 import collections
-import hashlib
 import json
 import os
 import pathlib
@@ -19,6 +18,7 @@ import time
 
 import torch
 
+from bench import line, questions
 from tasks import mark, tasks
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -174,11 +174,6 @@ def generate(words, model, device, requests, most):
     return [words.decode(o[longest:], skip_special_tokens=True) for o in out]
 
 
-def sealed(row):
-    """Half of the public tests waits for a version that deserves it. Courses are all for diagnosis."""
-    return row["source"] != "course" and int(hashlib.sha256(f"final {row['id']}".encode()).hexdigest()[:8], 16) % 2 == 0
-
-
 def assess(name, config, base=False, limit=200, hours=11.0, final=False):
     """Marks on the test, for each source, task and language. The open model alone is the bar to pass.
 
@@ -190,26 +185,18 @@ def assess(name, config, base=False, limit=200, hours=11.0, final=False):
     result = json.loads(marks_file.read_text(encoding="utf-8")) if marks_file.exists() else {}
     words, model, device = load({**config, "lora": None} if base else config, None if base else place / "adapter")
     model.eval()
-    groups = collections.defaultdict(list)
-    for row in read("test"):
-        if sealed(row) != final:
-            continue
-        for task, request, _ in tasks(row):
-            unseen = " unseen" if row["extra"].get("unseen") else ""
-            groups[f"{row['source']} {task} {row['lang']}{unseen}"].append((task, row, request))
+    groups = questions(read("test"), limit, final)
     for key in sorted(groups):
         if result.get(key, {}).get("asked", -1) >= min(limit, len(groups[key])) or time.time() - began > hours * 3600:
             continue
         started = time.time()
-        # The same examples for every model, then the shortest together.
-        rows = sorted(groups[key], key=lambda g: hashlib.sha256(g[1]["id"].encode()).digest())[:limit]
-        rows.sort(key=lambda g: len(g[2]))
+        rows = groups[key]
         size, marks, lines = config.get("batch_answers", 16), [], []
         for i in range(0, len(rows), size):
             part = rows[i:i + size]
             for (task, row, request), answer in zip(part, generate(words, model, device, [g[2] for g in part], config["longest_answer"])):
                 marks.append(mark(task, row, answer))
-                lines.append(json.dumps({"group": key, "id": row["id"], "subject": row["subject"], "level": row["level"], "lang": row["lang"], "request": request, "answer": answer, "right": marks[-1]}, ensure_ascii=False) + "\n")
+                lines.append(line(key, task, row, request, answer, marks[-1]))
         told = [m for m in marks if m is not None]
         result[key] = {"asked": len(marks), "right": sum(told), "to read by hand": len(marks) - len(told), "seconds": round(time.time() - started)}
         with open(answers_file, "a", encoding="utf-8") as f:
