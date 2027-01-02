@@ -46,6 +46,8 @@ La vision : un professeur personnel multidisciplinaire, bilingue et hors ligne, 
 
 **Aujourd'hui, l'application n'utilise aucun modèle d'IA.** DivCore repose sur des règles et des statistiques : il ne reformule pas et n'invente pas.
 
+**Règle permanente : l'IA de DivNova sera locale, ou ne sera pas.** Aucun service distant, aucun paiement, aucun envoi de document. Un téléphone trop modeste pour un modèle garde les moteurs Rust : lecture, notions, calcul vérifié, exercices et progression. [Règle et contrôles](docs/LOCAL_AI.md) · [Étude par catégorie de téléphone](docs/research/DEVICE_TIERS.md)
+
 ### Limites principales
 
 - Les images et graphiques d'un PDF sont signalés, mais pas compris. Un scan n'est pas lu.
@@ -129,6 +131,8 @@ The vision: a personal, multidisciplinary, bilingual and offline teacher that ma
 | DOCX, OCR | Planned |
 
 **The app uses no AI model today.** DivCore relies on rules and statistics: it does not reword and does not make things up.
+
+**Permanent rule: DivNova's AI will run on the phone, or not at all.** No remote service, no payment, no document sent. A phone too modest for a model keeps the Rust engines: reading, notions, checked calculation, exercises and progress. [Rule and checks](docs/LOCAL_AI.md#english) · [Study by phone category](docs/research/DEVICE_TIERS.md#english)
 
 ### Main limits
 

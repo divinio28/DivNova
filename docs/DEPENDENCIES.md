@@ -23,6 +23,12 @@ AndroidX (Compose, Material 3, Navigation, Lifecycle, Room, DataStore, AppCompat
 
 Aucun service Google Play, aucune statistique d'usage. Les versions de `android/gradle/libs.versions.toml` ont été compilées ensemble par la CI.
 
+## Intelligence artificielle
+
+Aucune dépendance d'IA dans l'application. Toute candidate passe d'abord l'[audit](LOCAL_AI.md) : communications, coûts, licence du code et des poids.
+
+`tokio` figure dans `Cargo.lock` pour les navigateurs web seulement. `cargo tree` confirme qu'aucun composant réseau n'est livré sur Android (2 janvier 2027).
+
 ## Documents de test
 
 Les textes de `rust/document-parser/tests/fixtures` ont été écrits pour le projet. Leurs sources sont dans le sous-dossier `src`. Les PDF contiennent, comme tout PDF, les caractères utilisés de leurs polices : Latin Modern, Computer Modern, Liberation Serif, Inter et OpenSymbol. Ces polices libres gardent leur propre licence ; elles ne sont pas placées sous Apache 2.0.

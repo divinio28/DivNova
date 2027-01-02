@@ -1,0 +1,10 @@
+[package]
+name = "model-policy"
+description = "Prototype: which local model a phone can carry right now, if any"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true

@@ -183,6 +183,7 @@ La seconde colonne est **optimiste** : les règles ont été corrigées à parti
 - **Usage à la main** des leçons sur un vrai téléphone. L'import, la bibliothèque et les exercices l'ont été.
 - **Position du surlignage** sur l'image de la page : affichée, mais pas contrôlée automatiquement.
 - **APK release en fonctionnement.** Il est assemblé et réduit par R8, mais seul l'APK debug a été exécuté.
+- **Contrôle « IA locale »** ([règle](LOCAL_AI.md)) : le script réussit sur le dépôt et attrape 7 infractions fabriquées (2 janvier 2027). Son étape après compilation et `LocalOnlyTest` n'ont **pas encore été exécutés**.
 - Vrai téléphone : mémoire, fluidité, TalkBack, processeurs ARM.
 - Cours réels **dans l'application** : deux seulement, sur émulateur. Le moteur seul en a lu 3 232 ([détail](PDF_LIMITS.md)), sans relecture humaine de chacun.
 

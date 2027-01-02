@@ -9,6 +9,8 @@
 
 **Il n'est prêt pour aucun usage pédagogique.** Il change la construction d'une phrase, mais ne sait pas la dire autrement ([analyse](reports/ERROR_ANALYSIS.md)).
 
+Un modèle n'entrera dans l'application que s'il s'exécute entièrement sur le téléphone : [règle permanente](LOCAL_AI.md).
+
 ## Rôle
 
 Reformuler une phrase du cours sans en changer le sens : la simplifier, la résumer, la présenter par étapes ou en faire une entrée de vocabulaire. DivCore choisit la phrase et garde sa page ; le modèle propose ; un contrôle accepte ou rejette ; en cas de rejet, la phrase du cours est montrée telle quelle.

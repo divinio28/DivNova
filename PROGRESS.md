@@ -19,8 +19,10 @@ Mis à jour le 2 janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan c
 | Petit modèle de reformulation | Expérimental, **pas prêt** | Adapter un modèle ouvert sur GPU |
 | Vrais exercices tirés du cours | Étape A, lecture des fractions et décimaux : **en cours, non terminée** (97 % puis 81 % aux deux derniers tirages, [mesures](docs/benchmarks/MATH_READING.md)). Formules douteuses écartées des exercices, image d'origine montrée | Exposants sur parenthèses et en lettres ; l'[étape B](docs/research/EXERCISE_FORMATS.md) attend |
 | Corpus pédagogique et modèle adapté | Corpus v4 vérifié, [processus d'amélioration](docs/MODEL_CYCLE.md) en place, **aucun modèle entraîné**. [Référence mesurée](docs/reports/models/2027-01-02-baseline/README.md) : Gemma 4 E2B sans erreur grave sur 40 réponses, mais 3,1 Go | Mesure sur un vrai téléphone, puis premier entraînement |
+| **Téléphones modestes** : système adaptatif | **Étude et proposition** ; prototype de décision testé, non relié. Aucune mesure sur téléphone | Décision du mainteneur et mesure du Redmi Note 11 ([étude](docs/research/DEVICE_TIERS.md)) |
+| IA locale, ou pas d'IA | Règle permanente, contrôle automatique écrit ; test sur émulateur pas encore exécuté | [Règle](docs/LOCAL_AI.md) |
 | Professeur multidisciplinaire | Calcul et chronologie : parcours réussis sur émulateurs Android 8 et 14 | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
-| Entraînement sur GPU (Kaggle) | Premier cycle autorisé. Un lancement, **échoué** : pas d'accès à Internet | Vérification du compte par téléphone, par le mainteneur |
+| Entraînement sur GPU (Kaggle) | Premier cycle autorisé. Premier lancement **échoué**, sans Internet ; compte vérifié depuis. Essai de 30 étapes lancé le 2 janvier, pas encore de résultat | Lire la vitesse et le coût réels |
 | Français et anglais partout | En développement, exigence permanente | [État par domaine](docs/ROADMAP.md) ; traduire les documents techniques |
 
 ## Modèle de reformulation
@@ -34,6 +36,7 @@ Mis à jour le 2 janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan c
 
 ## Décisions en attente
 
+- Téléphones modestes : ordre des étapes, import du modèle par fichier, seuils ([étude](docs/research/DEVICE_TIERS.md)).
 - Mesure sur un vrai téléphone : [guide](docs/PHONE_TRIAL.md). Elle dépend du mainteneur.
 - Corpus : accord des auteurs de MathALÉA et du CEA, et choix des premiers lots ([comparaison](docs/research/CORPUS_SOURCES.md)).
 - Demandes d'autorisation à Exo7, Sésamath, CoopMaths et à l'auteur de `sanaa-11/math-dataset`.

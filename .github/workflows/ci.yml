@@ -66,6 +66,10 @@ jobs:
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION" scripts/build-android-libs.sh
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --continue
         working-directory: android
+      - name: The application really built cannot reach the network
+        run: |
+          test -n "$(find android/app/build -path '*merged_manifest*' -name AndroidManifest.xml | head -1)"
+          python3 scripts/check-local-only.py --self-test
       - name: Sizes measured on the APKs really built
         run: ls -l android/app/build/outputs/apk/*/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Allow the emulator to use hardware acceleration

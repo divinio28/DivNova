@@ -1,6 +1,7 @@
 # Vie privée et sécurité
 
 - **Aucune permission Android n'est déclarée, pas même Internet.** L'application ne peut donc rien envoyer.
+- **Aucune IA distante**, ni aujourd'hui ni plus tard : [règle permanente](LOCAL_AI.md), vérifiée à chaque envoi.
 - Ni compte, ni statistiques d'usage, ni publicité.
 - Un cours importé est copié dans le stockage privé de l'application. Le supprimer efface la copie, pas l'original.
 - Les sauvegardes automatiques vers le cloud sont désactivées.

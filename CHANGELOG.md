@@ -16,6 +16,9 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - Variante d'un exercice du document : mêmes étapes, autres nombres, corrigé calculé deux fois, erreurs courantes reconnues. Refusée au moindre doute. [Architecture et mesures](docs/EXERCISE_GENERATION.md).
 - Processus d'amélioration du modèle : mêmes questions pour chaque version, comparaison réponse par réponse, lecture à l'aveugle, jeu final scellé, règles de promotion. Aucun modèle entraîné. [Détail](docs/MODEL_CYCLE.md).
 - Référence avant entraînement : trois modèles ouverts comparés sur 400 questions, avec lecture à l'aveugle. [Rapport](docs/reports/models/2027-01-02-baseline/README.md).
+- **Règle permanente : IA locale, ou pas d'IA.** Documentée et contrôlée à chaque envoi : permissions, bibliothèques, appels réseau, paquets réellement livrés, application installée. [Détail](docs/LOCAL_AI.md).
+- Étude des téléphones de 2 à 12 Go et plus, et prototype du choix d'un modèle, **non relié à l'application**. [Étude](docs/research/DEVICE_TIERS.md).
+- Outil séparé pour mesurer un modèle sur un vrai téléphone (`tools/phone-bench`). Pas encore essayé sur un téléphone.
 - Corpus v4 : questions de PIAF en français, courtes leçons et exercices corrigés par le moteur, 20 cours de test.
 
 **Modifié**

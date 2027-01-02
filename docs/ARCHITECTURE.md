@@ -24,6 +24,7 @@
 | `diagram-engine` | Diagrammes UML : structure, contrôle, dessin, correction. Exercices bilingues et explications |
 | `worksheet-engine` | Exercices et corrigés déjà écrits dans un document : retrouvés et associés, jamais réécrits ([règles](WORKSHEETS.md)) |
 | `android-bridge` | Conversion de types pour Kotlin ; choisit encore l'exemple résolu du calcul, à déplacer |
+| `model-policy` | **Prototype, non relié à l'application** : quel modèle local ce téléphone peut porter maintenant, ou aucun ([étude](research/DEVICE_TIERS.md)) |
 | `validation` | Outil de contrôle, jamais livré : interroge le moteur et joue des élèves simulés ([méthode](VALIDATION.md)) |
 
 ## Règles qui ne se négocient pas
@@ -33,6 +34,7 @@
 3. **Vérification systématique.** À la fin de chaque analyse, `KnowledgeBase::verify` relit chaque extrait à l'endroit annoncé. En cas d'écart, le résultat est retenu et une erreur est renvoyée.
 4. **Aucune confiance inventée.** Une règle n'a pas de probabilité : `confidence` vaut `None`.
 5. **Résultats reproductibles** : même document, même analyse.
+6. **IA locale, ou pas d'IA.** Aucun modèle distant ou payant, même en secours. Sans modèle compatible, les moteurs Rust travaillent seuls. [Règle, audit et contrôles](LOCAL_AI.md).
 
 ## Lecture d'un PDF
 

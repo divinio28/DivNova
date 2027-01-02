@@ -13,6 +13,7 @@
 | 7. Mathématiques | 🔬 | 🔬 [calcul exact](CALCULATION.md) : fractions, priorités, pourcentages, unités, équations du premier degré, problèmes · 🔬 [lecture des fractions](benchmarks/MATH_READING.md), non terminée · ⬜ [vrais exercices tirés du cours](research/EXERCISE_FORMATS.md) : étapes, tableaux, graphiques, géométrie, devoirs |
 | 8. Exercices et progression | 🟡 | ✅ QCM, vrai/faux, textes à compléter, associations, retour sur les erreurs · 🔬 [progression adaptative](PROGRESSION.md), en attente d'un essai sur téléphone · 🧪 [identité stable des notions](LEARNER_DATA.md) · 🔬 [chronologie](CHRONOLOGY.md) · ⬜ évaluations, fiches |
 | 9. Optimisation et sécurité | 🟡 | 🧪 [validation continue](VALIDATION.md) : documents et élèves simulés à réponses connues · ✅ fichiers abîmés ou [piégés](PDF_LIMITS.md), import annulable, temps d'analyse sur ordinateur, audit Rust · ⬜ mesures sur téléphone |
+| 9 bis. Tous les téléphones | ⬜ | [Étude](research/DEVICE_TIERS.md) : moteurs sans IA pour tous, modèle local seulement s'il tient et s'il est validé. [IA locale, ou pas d'IA](LOCAL_AI.md) |
 | 10. Publication | ⬜ | Signature et APK, sur autorisation uniquement |
 
 ## Français et anglais
