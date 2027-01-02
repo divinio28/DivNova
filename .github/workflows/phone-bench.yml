@@ -1,0 +1,62 @@
+# Builds the measuring tool for a real phone. It is not DivNova and is never published as a release.
+name: Mesure sur téléphone
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tool:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NDK_VERSION: 28.2.13676358
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+      - name: Inference engine, the same version as the baseline, for plain arm64 processors
+        run: |
+          git clone -q --depth 1 -b b12939 https://github.com/ggml-org/llama.cpp /tmp/llama
+          test "$(git -C /tmp/llama rev-parse HEAD)" = 0df40737cdbfc607aab2f21a5b75eec6d36be656
+          for abi in arm64-v8a x86_64; do
+            cmake -S /tmp/llama -B /tmp/build-$abi -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/$NDK_VERSION/build/cmake/android.toolchain.cmake" -DANDROID_ABI=$abi -DANDROID_PLATFORM=android-28 \
+              -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+              -DLLAMA_BUILD_APP=OFF -DLLAMA_USE_PREBUILT_UI=OFF > /tmp/cmake-$abi.log || { tail -40 /tmp/cmake-$abi.log; exit 1; }
+            cmake --build /tmp/build-$abi --target llama-server -j "$(nproc)" > /tmp/make-$abi.log 2>&1 || { tail -60 /tmp/make-$abi.log; exit 1; }
+            mkdir -p tools/phone-bench/build/engine/$abi
+            "$ANDROID_HOME/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" -o tools/phone-bench/build/engine/$abi/libllama_server.so "$(find /tmp/build-$abi -name llama-server -type f | head -1)"
+          done
+          ls -l tools/phone-bench/build/engine/*
+      - name: A tiny model for the tests
+        run: |
+          mkdir -p tools/phone-bench/build/tiny
+          curl -fsSL -o tools/phone-bench/build/tiny/tiny.gguf https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories260K.gguf
+      - run: android/gradlew -p tools/phone-bench assembleDebug assembleDebugAndroidTest lintDebug
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: The tool itself, tried on Android 13
+        timeout-minutes: 20
+        uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          script: android/gradlew -p tools/phone-bench connectedDebugAndroidTest || { cat $(find tools/phone-bench/build/outputs/androidTest-results -name '*.xml') | head -150; exit 1; }
+      - name: Only the phone's processor in the file to install
+        run: |
+          rm -rf tools/phone-bench/build/engine/x86_64
+          android/gradlew -p tools/phone-bench assembleDebug
+          ls -l tools/phone-bench/build/outputs/apk/debug/; sha256sum tools/phone-bench/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: divnova-mesure
+          path: tools/phone-bench/build/outputs/apk/debug/*.apk
+          retention-days: 7

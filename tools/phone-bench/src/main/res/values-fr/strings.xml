@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">DivNova Mesure</string>
+    <string name="intro">Outil de test, séparé de DivNova. Il fait répondre un modèle sur ce téléphone et mesure la mémoire, la vitesse et la chaleur. Rien n\'est envoyé : vous partagez le résultat vous-même. Débranchez le chargeur avant de mesurer.</string>
+    <string name="phone">%1$s\nMémoire réelle : %2$d Mo\nExtension et compression : %3$d Mo\nLibre maintenant : %4$d Mo</string>
+    <string name="fetch">Télécharger %1$s (%2$.1f Go)</string>
+    <string name="wifi">Ce téléchargement pèse %1$.1f Go. Utilisez le Wi-Fi.</string>
+    <string name="fetching">Téléchargement de %1$s : %2$d %%</string>
+    <string name="fetched">%1$s est prêt, fichier vérifié.</string>
+    <string name="alone">Mesurer %1$s seul</string>
+    <string name="together">Mesurer %1$s avec DivNova ouverte</string>
+    <string name="together_how">DivNova va s\'ouvrir. Ouvrez un cours, lisez, faites un exercice pendant 5 minutes, puis revenez ici.</string>
+    <string name="no_divnova">DivNova n\'est pas installée sur ce téléphone.</string>
+    <string name="forget">Supprimer le fichier de %1$s</string>
+    <string name="loading">Chargement de %1$s. Cela peut durer plusieurs minutes.</string>
+    <string name="answering">%1$s répond à la question %2$s</string>
+    <string name="running">Mesure en cours</string>
+    <string name="stop">Arrêter</string>
+    <string name="stopped">Arrêté. Le téléchargement reprendra où il en était.</string>
+    <string name="failed">Échec : %1$s</string>
+    <string name="summary">Résultat : %1$s\nVitesse : %2$.1f jetons par seconde\nMémoire maximale du modèle : %3$d Mo\nMémoire libre au plus bas : %4$d Mo\nBatterie : %5$.1f °C au plus chaud</string>
+    <string name="did_it_close">Pendant la mesure, DivNova s\'est-elle fermée ou rechargée toute seule ?</string>
+    <string name="yes">Oui</string>
+    <string name="no">Non</string>
+    <string name="unsure">Je ne sais pas</string>
+    <string name="share">Partager les résultats</string>
+</resources>

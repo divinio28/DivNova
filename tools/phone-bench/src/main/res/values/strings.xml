@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">DivNova Measure</string>
+    <string name="intro">A test tool, apart from DivNova. It makes a model answer on this phone and measures memory, speed and heat. Nothing is sent: you share the result yourself. Unplug the charger before measuring.</string>
+    <string name="phone">%1$s\nReal memory: %2$d MB\nExtension and compression: %3$d MB\nFree now: %4$d MB</string>
+    <string name="fetch">Download %1$s (%2$.1f GB)</string>
+    <string name="wifi">This download is %1$.1f GB. Use Wi-Fi.</string>
+    <string name="fetching">Downloading %1$s: %2$d %%</string>
+    <string name="fetched">%1$s is ready, file checked.</string>
+    <string name="alone">Measure %1$s alone</string>
+    <string name="together">Measure %1$s with DivNova open</string>
+    <string name="together_how">DivNova will open. Open a course, read, do an exercise for 5 minutes, then come back here.</string>
+    <string name="no_divnova">DivNova is not installed on this phone.</string>
+    <string name="forget">Delete the file of %1$s</string>
+    <string name="loading">Loading %1$s. It may take several minutes.</string>
+    <string name="answering">%1$s is answering question %2$s</string>
+    <string name="running">Measuring</string>
+    <string name="stop">Stop</string>
+    <string name="stopped">Stopped. The download will go on from there.</string>
+    <string name="failed">Failed: %1$s</string>
+    <string name="summary">Result: %1$s\nSpeed: %2$.1f tokens per second\nMost memory used by the model: %3$d MB\nLeast free memory: %4$d MB\nBattery: %5$.1f °C at most</string>
+    <string name="did_it_close">During the measure, did DivNova close or reload by itself?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="unsure">I do not know</string>
+    <string name="share">Share the results</string>
+</resources>
