@@ -22,6 +22,14 @@ Mesures du 30 décembre 2026, sur un serveur Linux x86-64 (2 cœurs), Rust 1.100
 | `cargo audit` | Aucune vulnérabilité connue, 2 dépendances indirectes non maintenues |
 | Contraste des couleurs | 6,7:1 au minimum parmi les paires contrôlées (4,5:1 exigé par WCAG AA) |
 
+### Exercices des documents (2 janvier 2027)
+
+Code testé : `b68fa58`, [exécution 53217568858](https://github.com/divinio28/DivNova/actions/runs/53217568858), réussie sur Android 14 et Android 8 : 37 parcours, 8 essais des données et 6 étapes de redémarrage sur chacun.
+
+**Un échec conservé** : [53214951419](https://github.com/divinio28/DivNova/actions/runs/53214951419), `d89f6c0`, Android 14. Deux parcours touchaient « Vérifier » pendant que le clavier s'ouvrait et déplaçait la page. Les essais ferment maintenant le clavier avant, comme un élève ; l'application n'a pas changé.
+
+Variantes calculées : 235 tests Rust et 38 tests Kotlin du moteur réussis. Émulateurs : en cours.
+
 ### Contrat commun et UML (2 janvier 2027)
 
 Code testé : `983557d`, [exécution 53211375770](https://github.com/divinio28/DivNova/actions/runs/53211375770).

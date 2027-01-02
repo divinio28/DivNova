@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,12 +51,19 @@ import org.divnova.core.engine.ffi.Source
 @Composable
 fun SheetScreen(viewModel: SheetViewModel, onBack: () -> Unit, onOpenSource: (Source) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val inside = (state as? Load.Ready)?.value?.at != null
-    BackHandler(enabled = inside, onBack = viewModel::list)
-    Scaffold(topBar = { DivTopBar(stringResource(R.string.sheet_title), if (inside) viewModel::list else onBack) }) { padding ->
-        LoadContent(state, padding, viewModel::load) { sheet ->
-            val work = sheet.current
-            if (work == null) Exercises(sheet, padding, viewModel::open) else Exercise(sheet, work, padding, viewModel, onOpenSource)
+    val sheet = (state as? Load.Ready)?.value
+    val inside = sheet?.at != null
+    val leave = if (sheet?.variant != null) viewModel::original else viewModel::list
+    BackHandler(enabled = inside, onBack = leave)
+    Scaffold(topBar = { DivTopBar(stringResource(R.string.sheet_title), if (inside) leave else onBack) }) { padding ->
+        LoadContent(state, padding, viewModel::load) { ready ->
+            val work = ready.current
+            val variant = ready.variant
+            when {
+                work == null -> Exercises(ready, padding, viewModel::open)
+                variant != null -> Variant(ready, work, variant, padding, viewModel, onOpenSource)
+                else -> Exercise(ready, work, padding, viewModel, onOpenSource)
+            }
         }
     }
 }
@@ -139,6 +147,9 @@ private fun Exercise(sheet: Sheet, work: SheetWork, padding: PaddingValues, view
             }
         } else {
             item(key = "solution") { Solution(sheet, work, viewModel, onOpenSource) }
+            if (exercise.variants) {
+                item(key = "vary") { OutlinedButton(viewModel::vary, Modifier.testTag("sheet-vary")) { Text(stringResource(R.string.sheet_vary)) } }
+            }
             item(key = "next") { Button(viewModel::next, Modifier.testTag("sheet-next")) { Text(stringResource(R.string.lesson_next)) } }
         }
     }
@@ -198,6 +209,92 @@ private fun Solution(sheet: Sheet, work: SheetWork, viewModel: SheetViewModel, o
         if (work.verdict == null) {
             Button({ viewModel.decide(true) }, Modifier.fillMaxWidth().testTag("sheet-right")) { Text(stringResource(R.string.sheet_i_was_right)) }
             OutlinedButton({ viewModel.decide(false) }, Modifier.fillMaxWidth().testTag("sheet-wrong")) { Text(stringResource(R.string.sheet_i_was_wrong)) }
+        }
+    }
+}
+
+/** Made by DivNova: never shown as a quotation of the document. */
+@Composable
+private fun Variant(
+    sheet: Sheet,
+    work: SheetWork,
+    made: VariantWork,
+    padding: PaddingValues,
+    viewModel: SheetViewModel,
+    onOpenSource: (Source) -> Unit,
+) {
+    val variant = made.variant
+    val focus = LocalFocusManager.current
+    val list = rememberLazyListState()
+    LaunchedEffect(variant.activity.exercise) { list.scrollToItem(0) }
+    LaunchedEffect(made.revealed) { if (made.revealed) focus.clearFocus() }
+    LazyColumn(
+        state = list,
+        modifier = Modifier.padding(padding).imePadding().testTag("sheet-variant"),
+        contentPadding = PaddingValues(Spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
+        item(key = "origin") {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                SectionTitle(stringResource(R.string.sheet_variant_title))
+                Text(stringResource(R.string.sheet_variant_origin, work.exercise.label), style = MaterialTheme.typography.bodyMedium)
+                val source = work.exercise.statement.sources.first()
+                TextButton({ onOpenSource(source) }) {
+                    Text(if (sheet.paginated) stringResource(R.string.source_page, source.page.toInt()) else stringResource(R.string.source_document))
+                }
+            }
+        }
+        if (variant.context.isNotEmpty()) item(key = "context") { Text(variant.context) }
+        item(key = "statement") { Text(variant.statement, Modifier.testTag("variant-statement"), style = MaterialTheme.typography.titleMedium) }
+        item(key = "answer") {
+            OutlinedTextField(
+                value = made.typed,
+                onValueChange = viewModel::typeVariant,
+                modifier = Modifier.fillMaxWidth().testTag("variant-answer"),
+                label = { Text(stringResource(R.string.sheet_variant_result)) },
+                readOnly = made.revealed,
+                singleLine = true,
+            )
+        }
+        if (!made.revealed) {
+            item(key = "reveal") {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                    Button(viewModel::revealVariant, Modifier.testTag("variant-reveal"), enabled = made.typed.isNotBlank()) {
+                        Text(stringResource(R.string.exercise_check))
+                    }
+                    OutlinedButton(viewModel::revealVariant, Modifier.testTag("variant-give-up")) { Text(stringResource(R.string.sheet_show_solution)) }
+                }
+            }
+        } else {
+            item(key = "solution") { VariantSolution(made, viewModel) }
+            item(key = "again") { Button(viewModel::vary, Modifier.testTag("variant-again")) { Text(stringResource(R.string.sheet_vary)) } }
+            item(key = "original") {
+                OutlinedButton(viewModel::original, Modifier.testTag("variant-original")) { Text(stringResource(R.string.sheet_variant_back)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VariantSolution(made: VariantWork, viewModel: SheetViewModel) {
+    Column(
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("variant-solution"),
+        verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+    ) {
+        when (made.verdict) {
+            true -> Text(stringResource(R.string.exercise_correct), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            false -> Text(stringResource(R.string.sheet_marked_again), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error)
+            null -> Text(stringResource(R.string.sheet_compare), style = MaterialTheme.typography.titleMedium)
+        }
+        if (made.verdict == false) made.mistake?.let { Text(it) }
+        SectionTitle(stringResource(R.string.sheet_variant_solution))
+        Text(made.variant.solution)
+        Text(stringResource(R.string.sheet_variant_answer, made.variant.answer), style = MaterialTheme.typography.titleMedium)
+        if (made.verdict == null) {
+            Button({ viewModel.decideVariant(true) }, Modifier.fillMaxWidth().testTag("variant-right")) { Text(stringResource(R.string.sheet_i_was_right)) }
+            OutlinedButton({ viewModel.decideVariant(false) }, Modifier.fillMaxWidth().testTag("variant-wrong")) {
+                Text(stringResource(R.string.sheet_i_was_wrong))
+            }
         }
     }
 }

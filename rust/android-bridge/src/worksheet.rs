@@ -53,7 +53,35 @@ pub struct SheetExercise {
     pub check: SheetCheck,
     /// Whether a formula may have been misread: show the page.
     pub doubtful: bool,
+    /// Whether `sheet_variant` can make others like it.
+    pub variants: bool,
     /// What to remember of it.
+    pub activity: ActivityInfo,
+}
+
+/// Result that a known mistake gives.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SheetMistake {
+    /// Wrong result, to compare with `same_number`.
+    pub result: String,
+    /// Why it is wrong.
+    pub why: String,
+}
+
+/// An exercise of the document with other numbers, its solution worked out again.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SheetVariant {
+    /// Situation; empty when there is none.
+    pub context: String,
+    /// What is asked.
+    pub statement: String,
+    /// The steps of the document, with the new numbers.
+    pub solution: String,
+    /// Result, to compare with `same_number`.
+    pub answer: String,
+    /// Results of the usual mistakes, when they are known.
+    pub mistakes: Vec<SheetMistake>,
+    /// What to remember of it. It practises the exercise it comes from.
     pub activity: ActivityInfo,
 }
 
@@ -66,6 +94,31 @@ pub fn same_number(expected: String, given: String) -> bool {
 
 #[uniffi::export]
 impl Course {
+    /// The same exercise with other numbers. Nothing when its solution cannot be worked
+    /// out again and checked. `exercise` is its position in `worksheet()`.
+    pub fn sheet_variant(&self, exercise: u32, seed: u64) -> Option<SheetVariant> {
+        let found = engine::find(&self.document);
+        let original = found.get(exercise as usize)?;
+        let v = engine::variant(original, seed)?;
+        let activity = ActivityInfo {
+            exercise: v.id,
+            proof: vec![v.solution.clone()],
+            ..ActivityInfo::of(original)
+        };
+        Some(SheetVariant {
+            context: v.context,
+            statement: v.statement,
+            solution: v.solution,
+            answer: v.answer,
+            mistakes: v
+                .mistakes
+                .into_iter()
+                .map(|(result, why)| SheetMistake { result, why })
+                .collect(),
+            activity,
+        })
+    }
+
     /// Exercises of the document, in reading order, with their solutions.
     pub fn worksheet(&self) -> Vec<SheetExercise> {
         let text = |p: &engine::Passage| SheetText {
@@ -92,6 +145,7 @@ impl Course {
                     engine::Check::Compare => SheetCheck::Compare,
                 },
                 doubtful: f.doubtful,
+                variants: engine::variant(f, 0).is_some(),
                 activity: ActivityInfo::of(f),
             })
             .collect()

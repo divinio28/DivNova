@@ -400,6 +400,13 @@
     <string name="sheet_compare">Comparez avec le corrigé, puis dites si vous aviez juste.</string>
     <string name="sheet_i_was_right">J\'avais juste</string>
     <string name="sheet_i_was_wrong">À refaire</string>
+    <string name="sheet_vary">Le même exercice avec d\'autres nombres</string>
+    <string name="sheet_variant_title">Variante fabriquée par DivNova</string>
+    <string name="sheet_variant_origin">Même exercice que « %1$s » du document, avec d\'autres nombres. Chaque calcul du corrigé a été fait deux fois.</string>
+    <string name="sheet_variant_result">Votre résultat</string>
+    <string name="sheet_variant_solution">Corrigé calculé par DivNova</string>
+    <string name="sheet_variant_answer">Réponse : %1$s</string>
+    <string name="sheet_variant_back">Revenir à l\'exercice du document</string>
     <string name="sheet_marked_again">À refaire</string>
     <string name="sheet_no_solution_text">Ce document ne donne pas de corrigé sûr pour cet exercice. DivNova ne peut pas vérifier votre réponse.</string>
     <plurals name="sheet_count">

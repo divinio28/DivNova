@@ -2,14 +2,14 @@
  "comment": "What a learner must be able to get from each document. Written before looking at the answers of DivNova. 'all' holds the words the passage must contain, each one with its accepted forms. 'needs' names the ability tested. An absent answer must be announced, never invented.",
  "documents": [
   {"file": "fractions_primaire_fr", "language": "fr", "level": "primary", "subject": "mathematics",
-   "notions": ["fraction", "dénominateur", "numérateur"], "document_exercises": 2, "document_solutions": 2,
+   "notions": ["fraction", "dénominateur", "numérateur"], "variants": 1, "document_exercises": 2, "document_solutions": 2,
    "questions": [
     {"needs": "text", "q": "Qu'est-ce que le numérateur ?", "all": [["au-dessus"]]},
     {"needs": "text", "q": "Comment comparer deux fractions de même dénominateur ?", "all": [["plus grand numérateur"]]},
     {"needs": "meaning", "q": "Comment s'appelle le chiffre du bas ?", "all": [["dénominateur"]]},
     {"needs": "absent", "q": "Comment calcule-t-on l'aire d'un triangle ?"}]},
   {"file": "cepe_fr", "language": "fr", "level": "primary", "subject": null,
-   "notions": [], "document_exercises": 8, "document_solutions": 8,
+   "notions": [], "variants": 3, "document_exercises": 8, "document_solutions": 8,
    "questions": [
     {"needs": "text", "q": "À quelle heure Soa quitte-t-elle la maison ?", "all": [["lever du soleil"]]},
     {"needs": "solutions", "q": "Quel est le bénéfice du marchand ?", "all": [["60 000"]]},
@@ -17,7 +17,7 @@
     {"needs": "meaning", "q": "Qu'est-ce qui empêche l'enfant de passer à pied ?", "all": [["rivière"]]},
     {"needs": "absent", "q": "Quel âge a Soa ?"}]},
   {"file": "physique_lycee_fr", "language": "fr", "level": "secondary", "subject": "physics-chemistry",
-   "notions": ["référentiel", "trajectoire", "vitesse moyenne", "force", "poids", "masse", "inertie"], "document_exercises": 1, "document_solutions": 1,
+   "notions": ["référentiel", "trajectoire", "vitesse moyenne", "force", "poids", "masse", "inertie"], "variants": 1, "document_exercises": 1, "document_solutions": 1,
    "questions": [
     {"needs": "text", "q": "Qu'est-ce qu'un référentiel ?", "all": [["objet par rapport auquel"]]},
     {"needs": "formulas", "q": "Quelle est la formule du poids ?", "all": [["P = m"]]},
@@ -82,7 +82,7 @@
     {"needs": "meaning", "q": "Why is bread more expensive when crops fail?", "all": [["less grain"]]},
     {"needs": "absent", "q": "What is a monopoly?"}]},
   {"file": "exercises_physics_en", "language": "en", "level": "secondary", "subject": "physics-chemistry",
-   "notions": [], "document_exercises": 4, "document_solutions": 4,
+   "notions": [], "variants": 1, "document_exercises": 4, "document_solutions": 4,
    "questions": [
     {"needs": "solutions", "q": "What is the resistance of the lamp?", "all": [["24"]]},
     {"needs": "solutions", "q": "Which material is the best conductor?", "all": [["copper"]]},

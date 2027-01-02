@@ -9,6 +9,8 @@ license.workspace = true
 [dependencies]
 activity.workspace = true
 divcore.workspace = true
+math-engine.workspace = true
+text-engine.workspace = true
 
 [dev-dependencies]
 document-parser.workspace = true

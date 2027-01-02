@@ -5,10 +5,15 @@
 //! when the document leaves no doubt; otherwise the exercise is kept without one, and
 //! says so. Nothing is solved, corrected or rewritten here.
 
+mod calculation;
 mod check;
 mod marker;
+mod number;
+mod variant;
 
+pub use calculation::calculations;
 pub use check::{compare, Check, Outcome};
+pub use variant::{audit, variant, Variant};
 
 use activity::{Activity, Kind};
 use divcore::{BlockKind, Document, SourceRef, Span};

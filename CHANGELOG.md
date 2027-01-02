@@ -13,6 +13,10 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 
 - Exercices et corrigés écrits dans un document (sujets d'examen, fiches, cours) : retrouvés, associés, cités sans changement, puis faits dans l'application. [Mesures et limites](docs/WORKSHEETS.md).
 
+- Variante d'un exercice du document : mêmes étapes, autres nombres, corrigé calculé deux fois, erreurs courantes reconnues. Refusée au moindre doute. [Architecture et mesures](docs/EXERCISE_GENERATION.md).
+- Processus d'amélioration du modèle : mêmes questions pour chaque version, comparaison réponse par réponse, lecture à l'aveugle, jeu final scellé, règles de promotion. Aucun modèle entraîné. [Détail](docs/MODEL_CYCLE.md).
+- Corpus v4 : questions de PIAF en français, courtes leçons et exercices corrigés par le moteur, 20 cours de test.
+
 **Modifié**
 - Une seule règle choisit l'exercice suivant pour les cours, le calcul et les diagrammes. Sur 414 vrais PDF, 91 cours suivis avant comme après, 0 anomalie, 6 parcours légèrement différents. En calcul, une révision demande désormais un cran de plus que ce qui est acquis, comme dans les cours.
 - L'exercice « Trouver l'erreur » peut porter sur une association.

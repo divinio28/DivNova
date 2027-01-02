@@ -8,6 +8,7 @@ baseline.json no longer does, or when time or memory goes over its limit: what D
 never known how to do is a gap, listed as such, and not an accident. --accept rewrites
 baseline.json, and refuses to lose a check that used to pass.
 """
+from fractions import Fraction
 import argparse
 import json
 import re
@@ -24,10 +25,22 @@ ROOT = HERE.parent
 TOOL = ROOT / "rust/target/release/validation"
 ABILITIES = {"text": "Texte du cours", "notions": "Notions définies", "subject": "Matière", "meaning": "Sens, sans les mots du cours", "absent": "Information absente signalée",
              "formulas": "Formules", "tables": "Tableaux", "charts": "Graphiques", "diagrams": "Diagrammes", "maps": "Cartes", "pictures": "Images scientifiques",
-             "scans": "Documents scannés", "exercises": "Exercices du document", "solutions": "Corrigés du document", "large": "Document volumineux",
+             "scans": "Documents scannés", "exercises": "Exercices du document", "solutions": "Corrigés du document", "variants": "Variantes calculées", "large": "Document volumineux",
              "explained": "Notion nouvelle expliquée d'abord", "own_words": "Explication avec d'autres mots que le cours", "discipline": "Exercices propres à la discipline",
              "corrections": "Corrections justifiées", "difficulty": "Difficulté qui suit l'élève", "progress": "Progression mesurée", "variety": "Assez d'exercices différents",
              "fit": "Adapté à l'âge", "speed": "Temps", "memory": "Mémoire"}
+
+
+def fair(original, variant):
+    """Only figures change, and every equality of the solution is right. Shares nothing with the engine."""
+    words = lambda text: re.sub(r"[\d\s.,/]+", "", text or "")
+    values = [variant["context"], variant["statement"]] != [original["context"] or "", original["statement"]]
+    text = re.sub(r"(?<=\d)[\u00a0\u202f ](?=\d{3}\b)", "", variant["solution"]).replace("×", "*").replace("÷", "/").replace("−", "-")
+    text = re.sub(r"(?<=\d),(?=\d)", ".", text)
+    sides = [[Fraction(eval(re.sub(r"(\d+(?:\.\d+)?)", r'Fraction("\1")', s), {"Fraction": Fraction})) for s in chain.split("=")]
+             for chain in re.findall(r"[\d.]+(?:\s*[-+*/=]\s*[\d.]*\d)+", text) if "=" in chain]
+    made = "Calcul" in variant["statement"] and words(variant["solution"]) != words(original["solution"])
+    return values and bool(sides) and all(len(set(s)) == 1 for s in sides) and (made or words(variant["statement"]) == words(original["statement"]))
 
 
 def plain(text):
@@ -65,6 +78,9 @@ def documents(folder, results, measures):
             results.add(f"{name}/notion/{notion}", "notions", language, plain(notion) in known, refused or ", ".join(known))
         # No function gives them yet; the day one does, it will be read here.
         found = seen.get("document_exercises", [])
+        varied = [e for e in found if e["variants"]]
+        for i in range(d.get("variants", 0)):
+            results.add(f"{name}/variant/{i + 1}", "variants", language, i < len(varied) and all(fair(varied[i], v) for v in varied[i]["variants"]), refused or f"{len(varied)} exercices avec variantes")
         for i in range(d["document_exercises"]):
             results.add(f"{name}/exercise/{i + 1}", "exercises", language, len(found) > i and found[i].get("statement"), refused or f"{len(found)} trouvés")
         for i in range(d["document_solutions"]):

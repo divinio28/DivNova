@@ -1,49 +1,17 @@
 # Validation de DivNova
 
-02/01/2027, moteur `cd56930`. Documents et élèves sont fabriqués par le projet, avec des réponses connues d'avance.
+02/01/2027, moteur `776fea9`. Documents et élèves sont fabriqués par le projet, avec des réponses connues d'avance.
 
-**158 contrôles réussis sur 217.** Version précédente (`c045ada`) : 122 sur 217.
+**162 contrôles réussis sur 223.** Version précédente (`cd56930`) : 158 sur 217.
 
 Un élève simulé vérifie que les questions suivent les réponses. Il ne montre pas qu'un vrai élève comprendrait. Rien ici n'est mesuré sur un téléphone.
 
 ## Nouveaux succès
 
-- `fractions_primaire_fr/exercise/1` : 2 trouvés
-- `fractions_primaire_fr/exercise/2` : 2 trouvés
-- `fractions_primaire_fr/solution/1` : 2 trouvés
-- `fractions_primaire_fr/solution/2` : 2 trouvés
-- `cepe_fr/exercise/1` : 8 trouvés
-- `cepe_fr/exercise/2` : 8 trouvés
-- `cepe_fr/exercise/3` : 8 trouvés
-- `cepe_fr/exercise/4` : 8 trouvés
-- `cepe_fr/exercise/5` : 8 trouvés
-- `cepe_fr/exercise/6` : 8 trouvés
-- `cepe_fr/exercise/7` : 8 trouvés
-- `cepe_fr/exercise/8` : 8 trouvés
-- `cepe_fr/solution/1` : 8 trouvés
-- `cepe_fr/solution/2` : 8 trouvés
-- `cepe_fr/solution/3` : 8 trouvés
-- `cepe_fr/solution/4` : 8 trouvés
-- `cepe_fr/solution/5` : 8 trouvés
-- `cepe_fr/solution/6` : 8 trouvés
-- `cepe_fr/solution/7` : 8 trouvés
-- `cepe_fr/solution/8` : 8 trouvés
-- `physique_lycee_fr/exercise/1` : 1 trouvés
-- `physique_lycee_fr/solution/1` : 1 trouvés
-- `databases_univ_en/exercise/1` : 1 trouvés
-- `databases_univ_en/solution/1` : 1 trouvés
-- `anglais_fr/exercise/1` : 2 trouvés
-- `anglais_fr/exercise/2` : 2 trouvés
-- `anglais_fr/solution/1` : 2 trouvés
-- `anglais_fr/solution/2` : 2 trouvés
-- `exercises_physics_en/exercise/1` : 4 trouvés
-- `exercises_physics_en/exercise/2` : 4 trouvés
-- `exercises_physics_en/exercise/3` : 4 trouvés
-- `exercises_physics_en/exercise/4` : 4 trouvés
-- `exercises_physics_en/solution/1` : 4 trouvés
-- `exercises_physics_en/solution/2` : 4 trouvés
-- `exercises_physics_en/solution/3` : 4 trouvés
-- `exercises_physics_en/solution/4` : 4 trouvés
+- `fractions_primaire_fr/variant/1` : 1 exercices avec variantes
+- `cepe_fr/variant/1` : 1 exercices avec variantes
+- `physique_lycee_fr/variant/1` : 1 exercices avec variantes
+- `exercises_physics_en/variant/1` : 1 exercices avec variantes
 
 ## Par capacité et par langue
 
@@ -63,6 +31,7 @@ Un élève simulé vérifie que les questions suivent les réponses. Il ne montr
 | Documents scannés | 0/1 | – |
 | Exercices du document | 13/13 | 5/5 |
 | Corrigés du document | 13/16 | 5/8 |
+| Variantes calculées | 3/5 | 1/1 |
 | Document volumineux | 3/3 | – |
 | Notion nouvelle expliquée d'abord | 3/5 | 2/2 |
 | Explication avec d'autres mots que le cours | 2/5 | 0/2 |
@@ -87,13 +56,13 @@ Sur la machine qui a fait le contrôle, pas sur un téléphone.
 | databases_univ_en | 1 | 0.01 s | 6 Mo |
 | uml_fr | 1 | 0.01 s | 6 Mo |
 | network_pro_en | 1 | 0.01 s | 6 Mo |
-| anglais_fr | 1 | 0.00 s | 6 Mo |
+| anglais_fr | 1 | 0.01 s | 6 Mo |
 | biology_en | 1 | 0.00 s | 6 Mo |
 | geography_fr | 1 | 0.01 s | 6 Mo |
 | economics_en | 1 | 0.00 s | 6 Mo |
 | exercises_physics_en | 1 | 0.00 s | 6 Mo |
-| scan_fr | 0 | 0.00 s | 6 Mo |
-| large_fr | 400 | 1.20 s | 22 Mo |
+| scan_fr | 0 | 0.00 s | 5 Mo |
+| large_fr | 400 | 1.20 s | 23 Mo |
 
 ## Contrôles qui échouent
 
@@ -169,6 +138,11 @@ Ils restent ici tant qu'ils échouent.
 - `anglais_fr/question/3` : Comment traduire « Il a perdu ses clés » ? → Traduis en anglais : « Il a perdu ses clés » (on les cherche encore).
 - `exercises_physics_en/question/1` : What is the resistance of the lamp? → Calculate its resistance.
 - `exercises_physics_en/question/2` : Which material is the best conductor? → Which material is the best conductor?
+
+**Variantes calculées**
+
+- `cepe_fr/variant/2` : 1 exercices avec variantes
+- `cepe_fr/variant/3` : 1 exercices avec variantes
 
 **Notion nouvelle expliquée d'abord**
 

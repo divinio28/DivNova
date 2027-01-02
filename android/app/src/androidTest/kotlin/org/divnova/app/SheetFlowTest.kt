@@ -49,6 +49,26 @@ class SheetFlowTest {
         compose.waitForIdle()
     }
 
+    /** The same exercise with other numbers: done twice, then back to the one of the document. */
+    private fun variant(language: String) = with(learner) {
+        press("sheet-vary")
+        waitFor(hasTestTag("variant-statement"))
+        capture("85-variant-$language")
+        write("variant-answer", "1")
+        compose.onNodeWithTag("sheet-variant").performScrollToNode(hasTestTag("variant-reveal"))
+        tap(hasTestTag("variant-reveal"))
+        waitFor(hasTestTag("variant-solution"))
+        compose.onNodeWithTag("sheet-variant").performScrollToNode(hasTestTag("variant-wrong"))
+        capture("86-variant-solution-$language")
+        tap(hasTestTag("variant-wrong"))
+        waitFor(hasText(text(R.string.sheet_marked_again)))
+        compose.onNodeWithTag("sheet-variant").performScrollToNode(hasTestTag("variant-again"))
+        tap(hasTestTag("variant-again"))
+        waitFor(hasTestTag("variant-give-up"))
+        tap(hasContentDescription(text(R.string.back)))
+        waitFor(hasTestTag("sheet-exercise"))
+    }
+
     private fun exam(language: String, file: String, content: String, number: String, solution: String) = with(learner) {
         speak(language)
         openLibrary()
@@ -69,6 +89,7 @@ class SheetFlowTest {
         waitFor(hasText(text(R.string.exercise_correct)))
         reveal(hasTestTag("sheet-next"))
         capture("82-sheet-number-$language")
+        variant(language)
         press("sheet-next")
 
         // Words are compared by the learner, with the solution of the document.

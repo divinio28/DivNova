@@ -22,6 +22,7 @@ import org.divnova.core.engine.MathEngine
 import org.divnova.core.engine.Notion
 import org.divnova.core.engine.Verdict
 import org.divnova.core.engine.cleanTitle
+import org.divnova.core.engine.ffi.ActivityInfo
 import org.divnova.core.engine.ffi.AttemptRecord
 import org.divnova.core.engine.ffi.CoreException
 import org.divnova.core.engine.ffi.Course
@@ -350,8 +351,8 @@ class CourseRepository(
         return engine.read(course) { worksheet() }.map { it to last[it.activity.exercise] }
     }
 
-    suspend fun recordSheetAnswer(courseId: String, exercise: SheetExercise, right: Boolean) =
-        sheetLog(courseId).save(exercise.activity, right)
+    suspend fun recordSheetAnswer(courseId: String, activity: ActivityInfo, right: Boolean) =
+        sheetLog(courseId).save(activity, right)
 
     private fun sheetLog(courseId: String) = TrainingLog(training, Area.SHEET, courseId)
 

@@ -10,6 +10,7 @@
 //! exercises with a program written in another language, see `scripts/math`.
 
 mod audit;
+mod calculation;
 mod check;
 mod equation;
 mod exercise;
@@ -20,6 +21,7 @@ mod rng;
 mod skill;
 
 pub use audit::audit;
+pub use calculation::{second_reading, Calculation};
 pub use check::{check, Verdict};
 pub use exercise::{Answer, Exercise, Mistake, Part, Step};
 pub use generate::{from_id, generate, similar};

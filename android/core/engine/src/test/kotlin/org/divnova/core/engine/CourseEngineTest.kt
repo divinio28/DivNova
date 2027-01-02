@@ -362,4 +362,29 @@ class CourseEngineTest {
             assertEquals(listOf(found[0].activity.exercise), remember(found[0].activity, false, emptyList(), false, 1).missed)
         }
     }
+
+    @Test
+    fun `an exercise has variants whose solution is worked out again`() = runBlocking {
+        val text = "Exercise 1. A bag costs 12 euros. Calculate the price of 4 bags.\n\nExercise 2. Why?\n\n" +
+            "Exercise 3. Calculate:\n\na) 7 + 3 × 5\n\nSolutions\n\nSolution 1. 4 × 12 = 48 euros.\n"
+        analyzeText(text, CourseLanguage.ENGLISH).use { course ->
+            val found = course.worksheet()
+            assertEquals(listOf(true, false, true), found.map { it.variants })
+            assertEquals(null, course.sheetVariant(1u, 5uL))
+            for (seed in 1uL..30uL) {
+                val bags = assertNotNull(course.sheetVariant(0u, seed))
+                val (number, price, total) = Regex("\\d+").findAll(bags.solution).map { it.value.toInt() }.toList()
+                assertEquals(number * price, total)
+                assertTrue("$number bags" in bags.statement && "$price euros" in bags.statement && bags.statement != found[0].statement.text)
+                assertTrue(sameNumber(bags.answer, "$total"))
+                assertEquals(found[0].activity.skills, bags.activity.skills)
+                assertTrue(bags.activity.exercise.startsWith(found[0].activity.exercise))
+                val sum = assertNotNull(course.sheetVariant(2u, seed))
+                val (a, b, c) = Regex("\\d+").findAll(sum.statement.lines().last()).map { it.value.toInt() }.toList()
+                assertTrue(sameNumber(sum.answer, "${a + b * c}"))
+                // Forgetting the order of operations is recognised.
+                assertTrue(sum.mistakes.any { sameNumber(it.result, "${(a + b) * c}") })
+            }
+        }
+    }
 }

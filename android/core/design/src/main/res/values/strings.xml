@@ -392,6 +392,13 @@
     <string name="sheet_compare">Compare with the solution, then say whether you were right.</string>
     <string name="sheet_i_was_right">I was right</string>
     <string name="sheet_i_was_wrong">To do again</string>
+    <string name="sheet_vary">Same exercise with other numbers</string>
+    <string name="sheet_variant_title">Variant made by DivNova</string>
+    <string name="sheet_variant_origin">Same exercise as “%1$s” in the document, with other numbers. Every calculation of the solution was done twice.</string>
+    <string name="sheet_variant_result">Your result</string>
+    <string name="sheet_variant_solution">Solution worked out by DivNova</string>
+    <string name="sheet_variant_answer">Answer: %1$s</string>
+    <string name="sheet_variant_back">Back to the exercise of the document</string>
     <string name="sheet_marked_again">To do again</string>
     <string name="sheet_no_solution_text">This document gives no certain solution for this exercise. DivNova cannot check your answer.</string>
     <plurals name="sheet_count">
