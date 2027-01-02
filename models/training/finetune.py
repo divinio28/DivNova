@@ -31,12 +31,34 @@ def read(split):
         return [json.loads(line) for line in f]
 
 
+def kind(config):
+    """Number type of the frozen weights: a T4 is fast in float16, some models need bfloat16."""
+    return getattr(torch, os.environ.get("DIVNOVA_DTYPE", config.get("dtype", "float16")))
+
+
+def text_only(model):
+    """Courses are text: the parts that see and hear would only take memory."""
+    inner = getattr(model, "model", None)
+    for name in ("vision_tower", "audio_tower", "embed_vision", "embed_audio"):
+        if getattr(inner, name, None) is not None:
+            setattr(inner, name, None)
+    return model
+
+
 def load(config, adapter=None):
     """The open model in its frozen version, or a tiny random one to try the chain."""
     from peft import LoraConfig, PeftModel, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer, ByT5Tokenizer
     torch.manual_seed(config["seed"])
-    if config["model"] == "random":
+    if config["model"] == "random-gemma4":
+        from transformers import Gemma4Config, Gemma4ForConditionalGeneration
+        words = ByT5Tokenizer()
+        model = text_only(Gemma4ForConditionalGeneration(Gemma4Config(text_config={
+            "vocab_size": len(words), "vocab_size_per_layer_input": len(words), "hidden_size": 64, "hidden_size_per_layer_input": 16, "intermediate_size": 128,
+            "num_hidden_layers": 4, "num_attention_heads": 4, "num_key_value_heads": 1, "head_dim": 16, "global_head_dim": 16, "num_kv_shared_layers": 2,
+            "layer_types": ["sliding_attention", "full_attention"] * 2, "max_position_embeddings": 4096,
+        }, vision_config=None, audio_config=None)))
+    elif config["model"] == "random":
         from transformers import Qwen3Config, Qwen3ForCausalLM
         words = ByT5Tokenizer()
         model = Qwen3ForCausalLM(Qwen3Config(
@@ -45,18 +67,29 @@ def load(config, adapter=None):
         ))
     else:
         words = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"])
-        # T4 cards have no fast bfloat16: float16 with a scaler in `train`.
-        model = AutoModelForCausalLM.from_pretrained(config["model"], revision=config["revision"], dtype=torch.float16)
+        model = text_only(AutoModelForCausalLM.from_pretrained(config["model"], revision=config["revision"], dtype=kind(config)))
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = model.to(device)
     if adapter:
         model = PeftModel.from_pretrained(model, adapter, is_trainable=True)
     elif config.get("lora"):
         model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", **config["lora"]))
+    if config.get("checkpointing") and config.get("lora"):
+        # Less memory for a little more time.
+        model.enable_input_require_grads()
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     for p in model.parameters():
         if p.requires_grad:
             p.data = p.data.float()
     return words, model, device
+
+
+def ending(words):
+    """What closes an answer: each family of models has its own mark, which is not always the end of text."""
+    if not getattr(words, "chat_template", None):
+        return words.eos_token
+    both = [{"role": "user", "content": "Q"}, {"role": "assistant", "content": "§ANSWER§"}]
+    return words.apply_chat_template(both, tokenize=False).split("§ANSWER§")[-1].strip() or words.eos_token
 
 
 def encode(words, request, answer, longest):
@@ -68,7 +101,7 @@ def encode(words, request, answer, longest):
     first = words(start, add_special_tokens=False)["input_ids"]
     if answer is None:
         return first
-    last = words(answer, add_special_tokens=False)["input_ids"] + [words.eos_token_id]
+    last = words(answer + ending(words), add_special_tokens=False)["input_ids"]
     if len(first) + len(last) > longest:
         return None
     return first + last, [-100] * len(first) + last
@@ -78,9 +111,11 @@ def examples(config, words, split):
     """Balanced by source, so that the largest source does not decide alone."""
     groups = collections.defaultdict(list)
     for row in read(split):
-        if row["source"] in config.get("without", []):
+        if row["source"] in config.get("without", []) or row["source"] not in config.get("sources", [row["source"]]):
             continue
         for task, request, answer in tasks(row):
+            if task not in config.get("tasks", [task]):
+                continue
             if (both := encode(words, request, answer, config["longest"])) is not None:
                 groups[(row["source"], task, row["lang"])].append(both)
     pick = random.Random(config["seed"])
@@ -109,8 +144,9 @@ def train(name, config, stop_after=None, hours=11.0):
     held, _ = examples({**config, "most_per_group": 40}, words, "validation")
     weights = [p for p in model.parameters() if p.requires_grad]
     optimiser = torch.optim.AdamW(weights, lr=config["rate"], weight_decay=0.01)
-    scaler = torch.amp.GradScaler(device, enabled=device == "cuda")
-    state = {"step": 0, "seconds": 0.0, "history": [], "version": getattr(model.config, "_commit_hash", None)}
+    number, on = kind(config), device == "cuda"
+    scaler = torch.amp.GradScaler(device, enabled=on and number == torch.float16)
+    state = {"step": 0, "seconds": 0.0, "history": [], "training_seconds": 0.0, "skipped": 0, "version": getattr(model.config, "_commit_hash", None)}
     if state_file.exists():
         saved = torch.load(state_file, map_location=device, weights_only=True)
         optimiser.load_state_dict(saved["optimiser"])
@@ -130,24 +166,30 @@ def train(name, config, stop_after=None, hours=11.0):
     def validation():
         model.eval()
         losses = []
-        with torch.no_grad(), torch.autocast(device, torch.float16, enabled=device == "cuda"):
+        with torch.no_grad(), torch.autocast(device, number, enabled=on):
             for i in range(0, len(held), size):
                 losses.append(model(**batch(held[i:i + size], 0, device)).loss.item())
         model.train()
         return sum(losses) / max(len(losses), 1)
 
+    model.config.use_cache = False
+    if state["step"] == 0:
+        state["history"].append({"step": 0, "validation": validation()})
+        print(state["history"][-1], "| ends with", repr(ending(words)), "| trained parts", sum(p.requires_grad for p in model.parameters()), flush=True)
     model.train()
     end = min(total, stop_after or total)
     while state["step"] < end and time.time() - began < hours * 3600:
-        step = state["step"]
+        step, started = state["step"], time.time()
         # Dropout and order depend on the step alone, so a resumed run is the same run.
         torch.manual_seed(config["seed"] * 1_000_003 + step)
         at = [(step * size + k) % len(rows) for k in range(size)]
-        with torch.autocast(device, torch.float16, enabled=device == "cuda"):
+        with torch.autocast(device, number, enabled=on):
             loss = model(**batch([rows[i] for i in at], 0, device)).loss
         scaler.scale(loss).backward()
         scaler.unscale_(optimiser)
-        torch.nn.utils.clip_grad_norm_(weights, 1.0)
+        size_of_step = torch.nn.utils.clip_grad_norm_(weights, 1.0)
+        # float16 may overflow: the scaler skips such a step, and the count says how often.
+        state["skipped"] += int(not torch.isfinite(size_of_step))
         warm = min(1.0, (step + 1) / max(1, total // 20))
         for group in optimiser.param_groups:
             group["lr"] = config["rate"] * warm * max(0.1, 1 - step / total)
@@ -155,6 +197,9 @@ def train(name, config, stop_after=None, hours=11.0):
         scaler.update()
         optimiser.zero_grad(set_to_none=True)
         state["step"] += 1
+        state["training_seconds"] += time.time() - started
+        if on:
+            state["peak_memory_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
         if state["step"] % config["check_every"] == 0 or state["step"] == end:
             state["history"].append({"step": state["step"], "train": loss.item(), "validation": validation()})
             print(state["history"][-1], flush=True)
@@ -163,14 +208,15 @@ def train(name, config, stop_after=None, hours=11.0):
     return state
 
 
-def generate(words, model, device, requests, most):
+def generate(words, model, device, requests, most, number=torch.float16):
     """Answers to several requests at once; the padding goes on the left."""
     rows = [encode(words, r, None, 0) for r in requests]
     longest = max(map(len, rows))
     ids = torch.tensor([[0] * (longest - len(r)) + r for r in rows], device=device)
     seen = torch.tensor([[0] * (longest - len(r)) + [1] * len(r) for r in rows], device=device)
-    with torch.no_grad(), torch.autocast(device, torch.float16, enabled=device == "cuda"):
-        out = model.generate(input_ids=ids, attention_mask=seen, max_new_tokens=most, do_sample=False, eos_token_id=words.eos_token_id, pad_token_id=0)
+    stops = sorted({words.eos_token_id, words(ending(words), add_special_tokens=False)["input_ids"][0]})
+    with torch.no_grad(), torch.autocast(device, number, enabled=device == "cuda"):
+        out = model.generate(input_ids=ids, attention_mask=seen, max_new_tokens=most, do_sample=False, eos_token_id=stops, pad_token_id=0)
     return [words.decode(o[longest:], skip_special_tokens=True) for o in out]
 
 
@@ -194,7 +240,7 @@ def assess(name, config, base=False, limit=200, hours=11.0, final=False):
         size, marks, lines = config.get("batch_answers", 16), [], []
         for i in range(0, len(rows), size):
             part = rows[i:i + size]
-            for (task, row, request), answer in zip(part, generate(words, model, device, [g[2] for g in part], config["longest_answer"])):
+            for (task, row, request), answer in zip(part, generate(words, model, device, [g[2] for g in part], config["longest_answer"], kind(config))):
                 marks.append(mark(task, row, answer))
                 lines.append(line(key, task, row, request, answer, marks[-1]))
         told = [m for m in marks if m is not None]

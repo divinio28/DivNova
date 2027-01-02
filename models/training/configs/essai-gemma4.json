@@ -1,0 +1,1 @@
+{"title": "Essai à blanc avec l'architecture de Gemma 4", "model": "random-gemma4", "seed": 7, "lora": {"r": 4, "lora_alpha": 8, "lora_dropout": 0.05}, "longest": 900, "longest_answer": 24, "most_per_group": 40, "batch": 4, "steps": 24, "rate": 0.002, "check_every": 12, "checkpointing": true, "tasks": ["exercise", "solve", "context"]}
