@@ -49,6 +49,12 @@ Corpus v4 : 29 000 exemples d'entraînement environ, 1 300 de validation, 7 000 
 
 Chiffres des fiches publiques ([Qwen](https://huggingface.co/Qwen/Qwen3.5-0.8B), [Gemma](https://huggingface.co/google/gemma-4-E2B-it)), pas des mesures de DivNova. Écartés : MiniCPM5-2B (anglais et chinois), LFM2.5 (licence restreinte), modèles de 3 milliards et plus (mémoire).
 
+**Mesuré le 2 janvier 2027** ([rapport](reports/models/2027-01-02-baseline/README.md)) : sur 40 exercices et explications lus à l'aveugle, 27 erreurs graves pour Qwen3.5-0,8B, 16 pour Qwen3.5-2B, **aucune pour Gemma 4 E2B**.
+
+- **Gemma 4 E2B devient le modèle de départ et la référence de qualité.**
+- Qwen3.5-2B reste l'alternative pour les téléphones modestes, s'il progresse. Qwen3.5-0,8B est écarté pour expliquer.
+- Le premier entraînement a peu à gagner sur les explications : le corpus n'en contient pas. Il visera les exercices avec corrigé et les situations écrites pour des calculs donnés, en vérifiant que les explications ne reculent pas.
+
 ### Vers le téléphone
 
 1. **Mesurer compressé dès le départ.** La référence est prise en 4 bits (`Q4_K_M`) : c'est cette forme qui compte.
@@ -63,6 +69,7 @@ Chiffres des fiches publiques ([Qwen](https://huggingface.co/Qwen/Qwen3.5-0.8B),
 |---|---|---|
 | 2 janvier 2027 | Kaggle, référence sur GPU, version 1 | **Échec** : la machine n'avait pas accès à Internet. Quota utilisé : 0 s. Le compte doit sans doute être vérifié par téléphone |
 | 2 janvier 2027 | GitHub, référence en 4 bits, [53223338079](https://github.com/divinio28/DivNova/actions/runs/53223338079) | **Échec** : moteur d'inférence pas encore publié dans sa dernière version. Version fixe depuis |
+| 2 janvier 2027 | GitHub, référence en 4 bits, [53224161252](https://github.com/divinio28/DivNova/actions/runs/53224161252) | Réussi : [trois modèles comparés](reports/models/2027-01-02-baseline/README.md) |
 
 ## English
 
@@ -75,5 +82,7 @@ Chiffres des fiches publiques ([Qwen](https://huggingface.co/Qwen/Qwen3.5-0.8B),
 **Limits**: only 20 test courses, written for this project and not reviewed by a teacher; no training data for explanations; almost nothing outside mathematics for exercises with solutions.
 
 **Towards the phone**: the baseline is already measured in 4 bits; the adapted model is merged, converted and asked the same questions again; distillation only keeps what an engine has verified, or a person for explanations; `llama.cpp` behind the Rust bridge, as an optional download. None of the candidates fits the present limits of the model gate (150 MB, 400 MB of memory); changing them is the maintainer's decision, after measurements on a phone.
+
+**Baseline, 2 January 2027**: out of 40 exercises and explanations read blind, 27 serious mistakes for Qwen3.5-0.8B, 16 for Qwen3.5-2B and none for Gemma 4 E2B, which becomes the starting model ([report](reports/models/2027-01-02-baseline/README.md)).
 
 The [table of candidates](#candidats) and the [log, failures included](#journal) are above.

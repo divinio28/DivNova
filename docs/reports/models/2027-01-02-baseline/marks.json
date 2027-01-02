@@ -1,0 +1,400 @@
+{
+ "run": "https://github.com/divinio28/DivNova/actions/runs/53224161252",
+ "engine": "llama.cpp b12939",
+ "models": {
+  "qwen35-08b": {
+   "model": "model.gguf",
+   "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+   "bytes": 532517120,
+   "tokens_per_second_each_of_two": 21.9
+  },
+  "qwen35-2b": {
+   "model": "model.gguf",
+   "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+   "bytes": 1280835840,
+   "tokens_per_second_each_of_two": 7.6
+  },
+  "gemma4-e2b": {
+   "model": "model.gguf",
+   "sha256": "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8",
+   "bytes": 3106738272,
+   "tokens_per_second_each_of_two": 15.5
+  }
+ },
+ "marks": {
+  "course exercise en": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   }
+  },
+  "course exercise fr": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 1,
+    "to read": 9
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 3,
+    "to read": 7
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   }
+  },
+  "course explain en": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   }
+  },
+  "course explain fr": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 10
+   }
+  },
+  "divnova exercise en": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 2,
+    "to read": 18
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   }
+  },
+  "divnova exercise en unseen": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   }
+  },
+  "divnova exercise fr": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 1,
+    "to read": 19
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 2,
+    "to read": 18
+   }
+  },
+  "divnova exercise fr unseen": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 13,
+    "to read": 7
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   }
+  },
+  "divnova solve en": {
+   "qwen35-08b": {
+    "right": 14,
+    "surely wrong": 6,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 15,
+    "surely wrong": 5,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 15,
+    "surely wrong": 5,
+    "to read": 0
+   }
+  },
+  "divnova solve en unseen": {
+   "qwen35-08b": {
+    "right": 14,
+    "surely wrong": 6,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 15,
+    "surely wrong": 5,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 13,
+    "surely wrong": 7,
+    "to read": 0
+   }
+  },
+  "divnova solve fr": {
+   "qwen35-08b": {
+    "right": 15,
+    "surely wrong": 5,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 16,
+    "surely wrong": 4,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 12,
+    "surely wrong": 8,
+    "to read": 0
+   }
+  },
+  "divnova solve fr unseen": {
+   "qwen35-08b": {
+    "right": 12,
+    "surely wrong": 8,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 14,
+    "surely wrong": 6,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 8,
+    "surely wrong": 12,
+    "to read": 0
+   }
+  },
+  "exercism code en": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   }
+  },
+  "gsm8k context en": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 20,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 2,
+    "surely wrong": 18,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 8,
+    "surely wrong": 12,
+    "to read": 0
+   }
+  },
+  "gsm8k solve en": {
+   "qwen35-08b": {
+    "right": 9,
+    "surely wrong": 11,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 12,
+    "surely wrong": 8,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 16,
+    "surely wrong": 4,
+    "to read": 0
+   }
+  },
+  "humaneval code en": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   }
+  },
+  "mathdial error en": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   }
+  },
+  "mbpp code en": {
+   "qwen35-08b": {
+    "right": 1,
+    "surely wrong": 19,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 20,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 20,
+    "to read": 0
+   }
+  },
+  "mgsm solve fr": {
+   "qwen35-08b": {
+    "right": 11,
+    "surely wrong": 9,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 13,
+    "surely wrong": 7,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 9,
+    "surely wrong": 11,
+    "to read": 0
+   }
+  },
+  "piaf question fr": {
+   "qwen35-08b": {
+    "right": 0,
+    "surely wrong": 4,
+    "to read": 16
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 3,
+    "to read": 17
+   },
+   "gemma4-e2b": {
+    "right": 0,
+    "surely wrong": 0,
+    "to read": 20
+   }
+  },
+  "svamp solve en": {
+   "qwen35-08b": {
+    "right": 14,
+    "surely wrong": 6,
+    "to read": 0
+   },
+   "qwen35-2b": {
+    "right": 16,
+    "surely wrong": 4,
+    "to read": 0
+   },
+   "gemma4-e2b": {
+    "right": 17,
+    "surely wrong": 3,
+    "to read": 0
+   }
+  },
+  "theoremqa solve en": {
+   "qwen35-08b": {
+    "right": 1,
+    "surely wrong": 13,
+    "to read": 6
+   },
+   "qwen35-2b": {
+    "right": 0,
+    "surely wrong": 14,
+    "to read": 6
+   },
+   "gemma4-e2b": {
+    "right": 1,
+    "surely wrong": 13,
+    "to read": 6
+   }
+  }
+ }
+}

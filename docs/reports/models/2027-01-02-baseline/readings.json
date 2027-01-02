@@ -1,0 +1,26 @@
+{
+ "gemma4-e2b": {
+  "read": 40,
+  "mean": 5.4,
+  "serious": 0,
+  "relevant": 1.73,
+  "right": 1.88,
+  "clear": 1.8
+ },
+ "qwen35-08b": {
+  "read": 40,
+  "mean": 1.75,
+  "serious": 27,
+  "relevant": 0.75,
+  "right": 0.47,
+  "clear": 0.53
+ },
+ "qwen35-2b": {
+  "read": 40,
+  "mean": 3.8,
+  "serious": 16,
+  "relevant": 1.55,
+  "right": 1.0,
+  "clear": 1.25
+ }
+}

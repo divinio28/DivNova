@@ -18,7 +18,7 @@ Mis à jour le 2 janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan c
 | Autres diagrammes UML, graphiques, images des PDF | Planifié, **prochaine priorité** | Présenter objectifs et tests avant de commencer ([étude](docs/research/VISUAL_ARCHITECTURE.md)) |
 | Petit modèle de reformulation | Expérimental, **pas prêt** | Adapter un modèle ouvert sur GPU |
 | Vrais exercices tirés du cours | Étape A, lecture des fractions et décimaux : **en cours, non terminée** (97 % puis 81 % aux deux derniers tirages, [mesures](docs/benchmarks/MATH_READING.md)). Formules douteuses écartées des exercices, image d'origine montrée | Exposants sur parenthèses et en lettres ; l'[étape B](docs/research/EXERCISE_FORMATS.md) attend |
-| Corpus pédagogique et modèle adapté | Corpus v4 vérifié, [processus d'amélioration](docs/MODEL_CYCLE.md) en place, **aucun modèle entraîné** | Référence des modèles ouverts, puis premier entraînement |
+| Corpus pédagogique et modèle adapté | Corpus v4 vérifié, [processus d'amélioration](docs/MODEL_CYCLE.md) en place, **aucun modèle entraîné**. [Référence mesurée](docs/reports/models/2027-01-02-baseline/README.md) : Gemma 4 E2B sans erreur grave sur 40 réponses, mais 3,1 Go | Mesure sur un vrai téléphone, puis premier entraînement |
 | Professeur multidisciplinaire | Calcul et chronologie : parcours réussis sur émulateurs Android 8 et 14 | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
 | Entraînement sur GPU (Kaggle) | Premier cycle autorisé. Un lancement, **échoué** : pas d'accès à Internet | Vérification du compte par téléphone, par le mainteneur |
 | Français et anglais partout | En développement, exigence permanente | [État par domaine](docs/ROADMAP.md) ; traduire les documents techniques |
