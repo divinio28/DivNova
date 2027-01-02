@@ -69,7 +69,8 @@ def load(config, adapter=None):
         words = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"])
         model = text_only(AutoModelForCausalLM.from_pretrained(config["model"], revision=config["revision"], dtype=kind(config)))
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = model.to(device)
+    # The open model never learns: only the adapter does, and only it is kept in 32 bits below.
+    model = model.to(device).requires_grad_(False)
     if adapter:
         model = PeftModel.from_pretrained(model, adapter, is_trainable=True)
     elif config.get("lora"):
@@ -136,6 +137,21 @@ def batch(rows, pad, device):
     return {"input_ids": ids, "labels": labels, "attention_mask": seen}
 
 
+def loss_of(model, rows, device, at_once):
+    """Mean loss over the words of the answers, as one batch would give, a few rows at a time.
+
+    Gemma knows 262,144 words: a score for each of them at each place of the questions as well
+    filled a whole T4. Only the places that predict the answer are scored."""
+    words = sum(l != -100 for _, labels in rows for l in labels[1:])
+    for i in range(0, len(rows), at_once):
+        part = batch(rows[i:i + at_once], 0, device)
+        labels = part.pop("labels")[:, 1:]
+        first = int((labels != -100).any(0).nonzero()[0])
+        labels = labels[:, first:]
+        scores = model(**part, logits_to_keep=labels.shape[1] + 1).logits[:, :-1]
+        yield torch.nn.functional.cross_entropy(scores.flatten(0, 1).float(), labels.flatten(), ignore_index=-100, reduction="sum") / words
+
+
 def train(name, config, stop_after=None, hours=11.0):
     began, place = time.time(), RUNS / name
     state_file = place / "state.pt"
@@ -154,6 +170,7 @@ def train(name, config, stop_after=None, hours=11.0):
         state = saved["state"]
         print("goes on from step", state["step"])
     size, total, before = config["batch"], config["steps"], state["seconds"]
+    at_once = config.get("at_once", size)
 
     def save():
         state["seconds"] = before + time.time() - began
@@ -168,7 +185,7 @@ def train(name, config, stop_after=None, hours=11.0):
         losses = []
         with torch.no_grad(), torch.autocast(device, number, enabled=on):
             for i in range(0, len(held), size):
-                losses.append(model(**batch(held[i:i + size], 0, device)).loss.item())
+                losses.append(sum(part.item() for part in loss_of(model, held[i:i + size], device, at_once)))
         model.train()
         return sum(losses) / max(len(losses), 1)
 
@@ -183,9 +200,11 @@ def train(name, config, stop_after=None, hours=11.0):
         # Dropout and order depend on the step alone, so a resumed run is the same run.
         torch.manual_seed(config["seed"] * 1_000_003 + step)
         at = [(step * size + k) % len(rows) for k in range(size)]
+        loss = 0.0
         with torch.autocast(device, number, enabled=on):
-            loss = model(**batch([rows[i] for i in at], 0, device)).loss
-        scaler.scale(loss).backward()
+            for part in loss_of(model, [rows[i] for i in at], device, at_once):
+                scaler.scale(part).backward()
+                loss += part.item()
         scaler.unscale_(optimiser)
         size_of_step = torch.nn.utils.clip_grad_norm_(weights, 1.0)
         # float16 may overflow: the scaler skips such a step, and the count says how often.
@@ -201,7 +220,7 @@ def train(name, config, stop_after=None, hours=11.0):
         if on:
             state["peak_memory_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
         if state["step"] % config["check_every"] == 0 or state["step"] == end:
-            state["history"].append({"step": state["step"], "train": loss.item(), "validation": validation()})
+            state["history"].append({"step": state["step"], "train": loss, "validation": validation()})
             print(state["history"][-1], flush=True)
             save()
     save()

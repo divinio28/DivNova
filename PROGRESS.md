@@ -22,7 +22,7 @@ Mis à jour le 2 janvier 2027. Historique : [CHANGELOG.md](CHANGELOG.md). Plan c
 | **Téléphones modestes** : système adaptatif | **Étude et proposition** ; prototype de décision testé, non relié. Aucune mesure sur téléphone | Décision du mainteneur et mesure du Redmi Note 11 ([étude](docs/research/DEVICE_TIERS.md)) |
 | IA locale, ou pas d'IA | Règle permanente, contrôle automatique écrit ; test sur émulateur pas encore exécuté | [Règle](docs/LOCAL_AI.md) |
 | Professeur multidisciplinaire | Calcul et chronologie : parcours réussis sur émulateurs Android 8 et 14 | [Feuille de route](docs/research/AUDIT_SUBJECTS.md) |
-| Entraînement sur GPU (Kaggle) | Premier cycle autorisé. Premier lancement **échoué**, sans Internet ; compte vérifié depuis. Essai de 30 étapes lancé le 2 janvier, pas encore de résultat | Lire la vitesse et le coût réels |
+| Entraînement sur GPU (Kaggle) | Premier cycle autorisé. Premier lancement **échoué**, sans Internet ; compte vérifié depuis. Essai de 30 étapes **échoué** faute de mémoire GPU (491 s utilisées), cause corrigée | Relancer l'essai pour connaître la vitesse et le coût réels |
 | Français et anglais partout | En développement, exigence permanente | [État par domaine](docs/ROADMAP.md) ; traduire les documents techniques |
 
 ## Modèle de reformulation

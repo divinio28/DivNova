@@ -160,13 +160,17 @@ try:
         first = session["speed"]["float16"]
         # bfloat16 is slower on this card: tried only if float16 overflows or learns nothing.
         losses = [h["validation"] for h in first.get("history", [])]
-        if first["exit"] or first["skipped"] > 3 or not all(0 < v < 20 for v in losses) or losses[-1] >= losses[0]:
+        full = "OutOfMemoryError" in (work / "speed_float16.log").read_text(encoding="utf-8")
+        if not full and (first["exit"] or first["skipped"] > 3 or not all(0 < v < 20 for v in losses) or losses[-1] >= losses[0]):
             session["speed"]["bfloat16"] = speed("bfloat16")
         print(json.dumps(session, indent=1), flush=True)
         session["base_exit"] = base.wait()
         print((work / "base.log").read_text(encoding="utf-8")[-6000:], flush=True)
         if (place / "answers_base.jsonl").exists():
             report()
+        # A failed trial must not look like a finished one.
+        if session["base_exit"] or all(tried["exit"] for tried in session["speed"].values()):
+            raise SystemExit("essai échoué / the trial failed")
     elif MODE == "check":
         run(sys.executable, "finetune.py", "assess", EXPERIMENT, "--base", "--limit", os.environ.get("LIMIT", "50"), "--hours", "2", cwd=training)
         report()

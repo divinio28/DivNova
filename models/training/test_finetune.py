@@ -174,6 +174,43 @@ class Chain(unittest.TestCase):
 
 
 class Kaggle(unittest.TestCase):
+    def test_scoring_the_answers_alone_changes_neither_loss_nor_learning(self):
+        """The first trial on a GPU ran out of memory: 2 January 2027."""
+        import torch
+        import finetune
+        config = {**json.loads((HERE / "configs/essai-gemma4.json").read_text()), "lora": {"r": 4, "lora_alpha": 8, "lora_dropout": 0.0}}
+        _, model, device = finetune.load(config)
+        pick = torch.Generator().manual_seed(1)
+        rows = []
+        for question, answer in [(90, 12), (30, 25), (60, 7), (5, 18)]:
+            ids = torch.randint(3, 250, (question + answer,), generator=pick).tolist()
+            rows.append((ids, [-100] * question + ids[question:]))
+        weights = [p for p in model.parameters() if p.requires_grad]
+        whole = model(**finetune.batch(rows, 0, device)).loss
+        expected = torch.autograd.grad(whole, weights, allow_unused=True)
+        scored = []
+        watch = model.get_base_model().lm_head.register_forward_hook(lambda _m, _i, out: scored.append(out.shape[0] * out.shape[1]))
+        for at_once in (1, 2, 4):
+            scored.clear()
+            parts = list(finetune.loss_of(model, rows, device, at_once))
+            self.assertAlmostEqual(sum(p.item() for p in parts), whole.item(), places=4)
+            for got, want in zip(torch.autograd.grad(sum(parts), weights, allow_unused=True), expected):
+                if want is not None:
+                    self.assertTrue(torch.allclose(got, want, atol=1e-5))
+            if at_once == 1:
+                self.assertLessEqual(max(scored), 26)
+        watch.remove()
+
+    def test_only_the_adapter_learns_and_the_open_model_keeps_its_size(self):
+        import finetune
+        config = json.loads((HERE / "configs/essai-gemma4.json").read_text())
+        _, alone, _ = finetune.load({**config, "lora": None})
+        self.assertFalse([n for n, p in alone.named_parameters() if p.requires_grad])
+        _, adapted, _ = finetune.load(config)
+        learning = [n for n, p in adapted.named_parameters() if p.requires_grad]
+        self.assertTrue(learning)
+        self.assertFalse([n for n in learning if "lora_" not in n])
+
     def test_training_is_locked_and_the_notebook_only_checks(self):
         for lock in ({}, {"ALLOW_TRAINING": "no"}):
             out = subprocess.run([sys.executable, HERE / "kaggle/run.py"], env={**os.environ, "MODE": "train", **lock}, capture_output=True, text=True)

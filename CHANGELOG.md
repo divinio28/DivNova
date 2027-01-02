@@ -26,6 +26,7 @@ Du plus récent au plus ancien. Aucune version n'est publiée : tout est dans la
 - L'exercice « Trouver l'erreur » peut porter sur une association.
 
 **Corrigé**
+- Entraînement de Gemma 4 sur GPU gratuit : mémoire dépassée avant la première étape. Seuls les mots de la réponse sont désormais notés, avec la même erreur et les mêmes gradients. Pas encore confirmé sur GPU.
 - Recherche d'un passage : deux phrases faites des mêmes mots dans un autre ordre étaient confondues (« même dénominateur » et « même numérateur »). Trouvé par la validation.
 
 **Barème corrigé**, avant la première référence : trois noms de matières ne correspondaient pas à ceux de l'application ; l'explication d'une nouveauté est vérifiée sur l'élève perdu, le seul à qui tout doit être expliqué ; une demi-marche d'écart est tolérée entre deux bons élèves, dont les réponses sont tirées au hasard. Ces corrections expliquent 11 des 12 contrôles gagnés depuis la toute première mesure (110), la recherche 1.

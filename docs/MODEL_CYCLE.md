@@ -70,6 +70,7 @@ Chiffres des fiches publiques ([Qwen](https://huggingface.co/Qwen/Qwen3.5-0.8B),
 | 2 janvier 2027 | Kaggle, référence sur GPU, version 1 | **Échec** : la machine n'avait pas accès à Internet. Quota utilisé : 0 s. Le compte doit sans doute être vérifié par téléphone |
 | 2 janvier 2027 | GitHub, référence en 4 bits, [53223338079](https://github.com/divinio28/DivNova/actions/runs/53223338079) | **Échec** : moteur d'inférence pas encore publié dans sa dernière version. Version fixe depuis |
 | 2 janvier 2027 | GitHub, référence en 4 bits, [53224161252](https://github.com/divinio28/DivNova/actions/runs/53224161252) | Réussi : [trois modèles comparés](reports/models/2027-01-02-baseline/README.md) |
+| 2 janvier 2027 | Kaggle, essai `math-001`, Gemma 4 E2B, 30 étapes prévues | **Échec : mémoire GPU insuffisante, aucune étape faite.** Quota utilisé : 491 s. Deux défauts du code : le modèle témoin était converti en 32 bits, et l'erreur était calculée aussi sur la question. Corrigés et testés sans GPU ; à confirmer par un nouvel essai |
 
 ## English
 
