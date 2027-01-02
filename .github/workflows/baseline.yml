@@ -37,8 +37,9 @@ jobs:
       - name: Inference engine and model
         run: |
           mkdir -p /tmp/engine && cd /tmp/engine
-          gh release download -R ggml-org/llama.cpp -p '*bin-ubuntu-x64*' --clobber
-          ls; for f in *.tar.gz; do [ -e "$f" ] && tar xzf "$f"; done; for f in *.zip; do [ -e "$f" ] && unzip -q "$f"; done
+          # Always the same engine, so that two models or two dates can be compared.
+          gh release download b12939 -R ggml-org/llama.cpp -p 'llama-b12939-bin-ubuntu-x64.tar.gz'
+          sha256sum *.tar.gz && tar xzf *.tar.gz
           echo "SERVER=$(find . -name llama-server -type f | head -1 | xargs realpath)" >> "$GITHUB_ENV"
           curl -fsSL -o /tmp/model.gguf "https://huggingface.co/${{ matrix.repo }}/resolve/main/${{ matrix.file }}"
           sha256sum /tmp/model.gguf
