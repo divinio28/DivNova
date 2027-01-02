@@ -1,0 +1,1 @@
+{"title": "Qwen/Qwen3.5-0.8B sans entraînement", "hypothesis": "Point de départ : ce que le modèle ouvert sait déjà faire.", "model": "Qwen/Qwen3.5-0.8B", "revision": "main", "seed": 20270101, "longest": 768, "longest_answer": 450, "batch_answers": 16}

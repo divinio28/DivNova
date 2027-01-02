@@ -1,0 +1,793 @@
+{
+ "sources": {
+  "gsm8k": {
+   "read": 8792,
+   "right": 8335,
+   "refused": {
+    "answer cannot be followed by calculation": 457
+   }
+  },
+  "svamp": {
+   "read": 1000,
+   "right": 999,
+   "refused": {
+    "calculation": 1
+   }
+  },
+  "mathdial": {
+   "read": 2861,
+   "right": 2820,
+   "refused": {
+    "student answer not clearly wrong, or error not described": 41
+   }
+  },
+  "mgsm": {
+   "read": 250,
+   "right": 250,
+   "refused": {}
+  },
+  "mbpp": {
+   "read": 974,
+   "right": 972,
+   "refused": {
+    "tests fail": 2
+   }
+  },
+  "humaneval": {
+   "read": 164,
+   "right": 164,
+   "refused": {}
+  },
+  "exercism": {
+   "read": 151,
+   "right": 148,
+   "refused": {
+    "tests fail": 3
+   }
+  },
+  "theoremqa": {
+   "read": 800,
+   "right": 156,
+   "refused": {
+    "rights unclear, or needs a picture": 644
+   }
+  },
+  "uml": {
+   "read": 649,
+   "right": 647,
+   "refused": {
+    "not validated": 2
+   }
+  },
+  "piaf": {
+   "read": 3835,
+   "right": 3348,
+   "refused": {
+    "question too short to stand alone": 258,
+    "question without a word of the passage": 212,
+    "question gives its answer": 15,
+    "answer not where it is said to be": 2
+   }
+  },
+  "course": {
+   "read": 20,
+   "right": 20,
+   "refused": {}
+  },
+  "divnova": {
+   "read": 23672,
+   "right": 23672,
+   "refused": {}
+  }
+ },
+ "checks": {
+  "gsm8k": {
+   "answer not reached by a calculation": 457,
+   "answer reached by a calculation": 8335,
+   "calculation exact": 27996,
+   "calculation unread": 2
+  },
+  "svamp": {
+   "equation right": 999,
+   "equation wrong": 1
+  },
+  "mathdial": {
+   "student answer really wrong": 2861
+  },
+  "mgsm": {
+   "same answer in both languages": 250
+  },
+  "mbpp": {
+   "tests fail": 2,
+   "tests pass": 972
+  },
+  "humaneval": {
+   "tests pass": 164
+  },
+  "exercism": {
+   "tests fail": 3,
+   "tests pass": 148
+  },
+  "theoremqa": {
+   "taken from a book or a website": 617,
+   "written by the authors": 183
+  },
+  "uml": {
+   "not validated": 2,
+   "validated by a second person": 647
+  },
+  "piaf": {
+   "answer not where it is said to be": 2,
+   "question about the passage, answer found in it": 3348,
+   "question gives its answer": 15,
+   "question too short to stand alone": 258,
+   "question without a word of the passage": 212
+  },
+  "course": {
+   "written for this test": 20
+  },
+  "divnova": {
+   "worked out": 23672
+  }
+ },
+ "dropped": {
+  "divnova: same text as divnova": 2533,
+  "exercism: too close to a test of exercism": 2,
+  "gsm8k: too close to a test of gsm8k": 3,
+  "gsm8k: too close to a test of mathdial": 321,
+  "mathdial: same text as mathdial": 1710,
+  "mbpp: same text as mbpp": 4,
+  "mbpp: too close to a test of mbpp": 77,
+  "piaf: same text as piaf": 15,
+  "uml: same text as uml": 2
+ },
+ "files": {
+  "train": {
+   "examples": 28505,
+   "bytes": 20676849,
+   "sha256": "ca014584e36cda607e73b50c62f63d039c3ef193411ea6e94f2e5693cbf5d76f"
+  },
+  "validation": {
+   "examples": 1280,
+   "bytes": 947268,
+   "sha256": "73344e4aeddaed36a3d52413fa1f255fb7675eb07cb7fa57017e0299aed1ce72"
+  },
+  "test": {
+   "examples": 7079,
+   "bytes": 4776350,
+   "sha256": "5ab0a797e68428f67f3fece47cf24d50053139706e4b88767d3d29bbc1fcb496"
+  }
+ },
+ "coverage": [
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "biology",
+   "level": "lower secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "biology",
+   "level": "upper secondary",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "chemistry",
+   "level": "lower secondary",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "chemistry",
+   "level": "upper secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "computing",
+   "level": "university",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "computing",
+   "level": "university",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "economics",
+   "level": "upper secondary",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "economics",
+   "level": "upper secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "geography",
+   "level": "lower secondary",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "geography",
+   "level": "lower secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "history",
+   "level": "lower secondary",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "history",
+   "level": "upper secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "language",
+   "level": "lower secondary",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "language",
+   "level": "lower secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "mathematics",
+   "level": "lower secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "mathematics",
+   "level": "upper secondary",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "philosophy",
+   "level": "upper secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "physics",
+   "level": "lower secondary",
+   "lang": "fr",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "physics",
+   "level": "upper secondary",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "course",
+   "subject": "uml",
+   "level": "university",
+   "lang": "en",
+   "kind": "course",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "lower secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 827
+  },
+  {
+   "split": "test",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "lower secondary",
+   "lang": "fr",
+   "kind": "problem",
+   "examples": 818
+  },
+  {
+   "split": "test",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "upper secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 279
+  },
+  {
+   "split": "test",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "upper secondary",
+   "lang": "fr",
+   "kind": "problem",
+   "examples": 279
+  },
+  {
+   "split": "test",
+   "source": "exercism",
+   "subject": "programming",
+   "level": "self-study",
+   "lang": "en",
+   "kind": "code",
+   "examples": 42
+  },
+  {
+   "split": "test",
+   "source": "gsm8k",
+   "subject": "mathematics",
+   "level": "primary/lower secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 1226
+  },
+  {
+   "split": "test",
+   "source": "humaneval",
+   "subject": "programming",
+   "level": "first year university",
+   "lang": "en",
+   "kind": "code",
+   "examples": 164
+  },
+  {
+   "split": "test",
+   "source": "mathdial",
+   "subject": "mathematics",
+   "level": "primary/lower secondary",
+   "lang": "en",
+   "kind": "student error",
+   "examples": 387
+  },
+  {
+   "split": "test",
+   "source": "mbpp",
+   "subject": "programming",
+   "level": "first year university",
+   "lang": "en",
+   "kind": "code",
+   "examples": 498
+  },
+  {
+   "split": "test",
+   "source": "mgsm",
+   "subject": "mathematics",
+   "level": "primary/lower secondary",
+   "lang": "fr",
+   "kind": "problem",
+   "examples": 250
+  },
+  {
+   "split": "test",
+   "source": "piaf",
+   "subject": "arts",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 123
+  },
+  {
+   "split": "test",
+   "source": "piaf",
+   "subject": "geography",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 42
+  },
+  {
+   "split": "test",
+   "source": "piaf",
+   "subject": "history",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 101
+  },
+  {
+   "split": "test",
+   "source": "piaf",
+   "subject": "religions",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 3
+  },
+  {
+   "split": "test",
+   "source": "piaf",
+   "subject": "sciences",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 112
+  },
+  {
+   "split": "test",
+   "source": "piaf",
+   "subject": "society",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 29
+  },
+  {
+   "split": "test",
+   "source": "piaf",
+   "subject": "sport",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 79
+  },
+  {
+   "split": "test",
+   "source": "svamp",
+   "subject": "mathematics",
+   "level": "primary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 999
+  },
+  {
+   "split": "test",
+   "source": "theoremqa",
+   "subject": "computer science",
+   "level": "university",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 51
+  },
+  {
+   "split": "test",
+   "source": "theoremqa",
+   "subject": "finance",
+   "level": "university",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 9
+  },
+  {
+   "split": "test",
+   "source": "theoremqa",
+   "subject": "mathematics",
+   "level": "university",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 95
+  },
+  {
+   "split": "test",
+   "source": "theoremqa",
+   "subject": "physics",
+   "level": "university",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 1
+  },
+  {
+   "split": "test",
+   "source": "uml",
+   "subject": "uml",
+   "level": "university",
+   "lang": "en",
+   "kind": "specification",
+   "examples": 645
+  },
+  {
+   "split": "train",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "lower secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 6607
+  },
+  {
+   "split": "train",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "lower secondary",
+   "lang": "fr",
+   "kind": "problem",
+   "examples": 6603
+  },
+  {
+   "split": "train",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "upper secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 2468
+  },
+  {
+   "split": "train",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "upper secondary",
+   "lang": "fr",
+   "kind": "problem",
+   "examples": 2466
+  },
+  {
+   "split": "train",
+   "source": "exercism",
+   "subject": "programming",
+   "level": "self-study",
+   "lang": "en",
+   "kind": "code",
+   "examples": 102
+  },
+  {
+   "split": "train",
+   "source": "gsm8k",
+   "subject": "mathematics",
+   "level": "primary/lower secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 6510
+  },
+  {
+   "split": "train",
+   "source": "mathdial",
+   "subject": "mathematics",
+   "level": "primary/lower secondary",
+   "lang": "en",
+   "kind": "student error",
+   "examples": 700
+  },
+  {
+   "split": "train",
+   "source": "mbpp",
+   "subject": "programming",
+   "level": "first year university",
+   "lang": "en",
+   "kind": "code",
+   "examples": 381
+  },
+  {
+   "split": "train",
+   "source": "piaf",
+   "subject": "arts",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 297
+  },
+  {
+   "split": "train",
+   "source": "piaf",
+   "subject": "geography",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 639
+  },
+  {
+   "split": "train",
+   "source": "piaf",
+   "subject": "history",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 545
+  },
+  {
+   "split": "train",
+   "source": "piaf",
+   "subject": "religions",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 190
+  },
+  {
+   "split": "train",
+   "source": "piaf",
+   "subject": "sciences",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 281
+  },
+  {
+   "split": "train",
+   "source": "piaf",
+   "subject": "society",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 338
+  },
+  {
+   "split": "train",
+   "source": "piaf",
+   "subject": "sport",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 378
+  },
+  {
+   "split": "validation",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "lower secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 289
+  },
+  {
+   "split": "validation",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "lower secondary",
+   "lang": "fr",
+   "kind": "problem",
+   "examples": 285
+  },
+  {
+   "split": "validation",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "upper secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 109
+  },
+  {
+   "split": "validation",
+   "source": "divnova",
+   "subject": "mathematics",
+   "level": "upper secondary",
+   "lang": "fr",
+   "kind": "problem",
+   "examples": 109
+  },
+  {
+   "split": "validation",
+   "source": "exercism",
+   "subject": "programming",
+   "level": "self-study",
+   "lang": "en",
+   "kind": "code",
+   "examples": 2
+  },
+  {
+   "split": "validation",
+   "source": "gsm8k",
+   "subject": "mathematics",
+   "level": "primary/lower secondary",
+   "lang": "en",
+   "kind": "problem",
+   "examples": 275
+  },
+  {
+   "split": "validation",
+   "source": "mathdial",
+   "subject": "mathematics",
+   "level": "primary/lower secondary",
+   "lang": "en",
+   "kind": "student error",
+   "examples": 23
+  },
+  {
+   "split": "validation",
+   "source": "mbpp",
+   "subject": "programming",
+   "level": "first year university",
+   "lang": "en",
+   "kind": "code",
+   "examples": 12
+  },
+  {
+   "split": "validation",
+   "source": "piaf",
+   "subject": "geography",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 69
+  },
+  {
+   "split": "validation",
+   "source": "piaf",
+   "subject": "history",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 87
+  },
+  {
+   "split": "validation",
+   "source": "piaf",
+   "subject": "sciences",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 5
+  },
+  {
+   "split": "validation",
+   "source": "piaf",
+   "subject": "society",
+   "level": "unstated",
+   "lang": "fr",
+   "kind": "question",
+   "examples": 15
+  }
+ ]
+}

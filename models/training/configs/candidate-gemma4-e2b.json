@@ -1,0 +1,1 @@
+{"title": "google/gemma-4-E2B-it sans entraînement", "hypothesis": "Point de départ : ce que le modèle ouvert sait déjà faire.", "model": "google/gemma-4-E2B-it", "revision": "main", "seed": 20270101, "longest": 768, "longest_answer": 450, "batch_answers": 16}

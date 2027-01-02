@@ -1,0 +1,114 @@
+{
+ "order.operations": [
+  "Dans un calcul sans parenthèses, on fait d'abord les multiplications et les divisions, puis les additions et les soustractions, de gauche à droite.",
+  "Without brackets, multiplications and divisions are done first, then additions and subtractions, from left to right."
+ ],
+ "order.brackets": [
+  "Ce qui est entre parenthèses se calcule en premier. Ensuite viennent les multiplications et les divisions, puis les additions et les soustractions.",
+  "What is inside brackets is worked out first. Then come multiplications and divisions, then additions and subtractions."
+ ],
+ "order.powers": [
+  "Le carré d'un nombre est ce nombre multiplié par lui-même ; le cube le multiplie encore une fois. Une puissance se calcule avant une multiplication ou une addition.",
+  "The square of a number is the number times itself; the cube multiplies by it once more. A power is worked out before a multiplication or an addition."
+ ],
+ "order.signed": [
+  "Soustraire un nombre revient à ajouter son opposé. Le produit ou le quotient de deux nombres de même signe est positif ; de signes contraires, il est négatif.",
+  "Subtracting a number is adding its opposite. The product or quotient of two numbers with the same sign is positive; with different signs it is negative."
+ ],
+ "fraction.simplify": [
+  "On ne change pas une fraction en divisant son numérateur et son dénominateur par un même nombre. Elle est simplifiée quand seul 1 les divise tous les deux.",
+  "Dividing the numerator and the denominator by the same number does not change a fraction. It is in lowest terms when only 1 divides both."
+ ],
+ "fraction.add": [
+  "On additionne deux fractions quand elles ont le même dénominateur : on ajoute les numérateurs et on garde le dénominateur. Sinon, on cherche d'abord un dénominateur commun.",
+  "Two fractions are added when they have the same denominator: add the numerators and keep the denominator. Otherwise, find a common denominator first."
+ ],
+ "fraction.multiply": [
+  "Pour multiplier deux fractions, on multiplie les numérateurs entre eux et les dénominateurs entre eux, puis on simplifie.",
+  "To multiply two fractions, multiply the numerators together and the denominators together, then simplify."
+ ],
+ "fraction.divide": [
+  "Diviser par une fraction revient à multiplier par son inverse, obtenu en échangeant le numérateur et le dénominateur.",
+  "Dividing by a fraction is multiplying by its reciprocal, found by swapping the numerator and the denominator."
+ ],
+ "percent.proportion": [
+  "Deux grandeurs sont proportionnelles quand on passe de l'une à l'autre en multipliant toujours par le même nombre. On peut chercher d'abord la valeur pour une unité.",
+  "Two quantities are proportional when going from one to the other always multiplies by the same number. The value for one unit can be found first."
+ ],
+ "percent.of": [
+  "Prendre p % d'une quantité, c'est la multiplier par p et la diviser par 100.",
+  "Taking p % of a quantity means multiplying it by p and dividing by 100."
+ ],
+ "percent.rate": [
+  "Pour exprimer une partie en pourcentage du tout, on divise la partie par le tout et on multiplie par 100.",
+  "To write a part as a percentage of the whole, divide the part by the whole and multiply by 100."
+ ],
+ "percent.change": [
+  "Augmenter une valeur de p % revient à la multiplier par 1 + p/100. La diminuer de p % revient à la multiplier par 1 − p/100.",
+  "Raising a value by p % is multiplying it by 1 + p/100. Lowering it by p % is multiplying it by 1 − p/100."
+ ],
+ "percent.reverse": [
+  "Après une hausse de p %, la nouvelle valeur est l'ancienne multipliée par 1 + p/100. Pour retrouver l'ancienne valeur, on divise donc par ce même nombre.",
+  "After a rise of p %, the new value is the old one multiplied by 1 + p/100. To find the old value again, divide by that same number."
+ ],
+ "unit.convert": [
+  "D'une unité de longueur, de masse ou de capacité à l'unité voisine plus petite, on multiplie par 10. Un kilogramme vaut 1 000 grammes, un mètre vaut 100 centimètres.",
+  "From a unit of length, mass or capacity to the next smaller one, multiply by 10. One kilogram is 1,000 grams, one metre is 100 centimetres."
+ ],
+ "unit.area": [
+  "D'une unité d'aire à l'unité voisine plus petite, on multiplie par 100, car les deux dimensions sont multipliées par 10. Un hectare vaut 10 000 m².",
+  "From a unit of area to the next smaller one, multiply by 100, because both dimensions are multiplied by 10. One hectare is 10,000 m²."
+ ],
+ "unit.time": [
+  "Un jour dure 24 heures, une heure 60 minutes et une minute 60 secondes. Les durées ne se convertissent pas de dix en dix.",
+  "A day lasts 24 hours, an hour 60 minutes and a minute 60 seconds. Durations are not converted by tens."
+ ],
+ "unit.sum": [
+  "On n'additionne des mesures que si elles sont dans la même unité. On convertit donc d'abord.",
+  "Measures are added only when they are in the same unit, so convert first."
+ ],
+ "unit.speed": [
+  "À vitesse constante, la distance est égale à la vitesse multipliée par la durée. La durée est la distance divisée par la vitesse.",
+  "At constant speed, distance equals speed multiplied by time. Time is distance divided by speed."
+ ],
+ "equation.one_step": [
+  "Résoudre une équation, c'est trouver la valeur de x qui rend l'égalité vraie. On peut faire la même opération des deux côtés sans changer la solution.",
+  "Solving an equation is finding the value of x that makes the equality true. The same operation can be done on both sides without changing the solution."
+ ],
+ "equation.two_steps": [
+  "Pour résoudre ax + b = c, on soustrait b des deux côtés, puis on divise les deux côtés par a.",
+  "To solve ax + b = c, subtract b from both sides, then divide both sides by a."
+ ],
+ "equation.both_sides": [
+  "Quand x est des deux côtés d'une équation, on soustrait le plus petit terme en x des deux côtés pour n'en garder que d'un seul.",
+  "When x is on both sides of an equation, subtract the smaller x term from both sides so that only one side keeps it."
+ ],
+ "equation.brackets": [
+  "Devant une parenthèse, le facteur multiplie chaque terme : a(x + b) = ax + ab. On développe, puis on isole x.",
+  "A factor in front of a bracket multiplies every term: a(x + b) = ax + ab. Expand, then isolate x."
+ ],
+ "equation.fractions": [
+  "Pour enlever les dénominateurs d'une équation, on multiplie ses deux côtés par un multiple commun de ces dénominateurs.",
+  "To remove the denominators of an equation, multiply both sides by a common multiple of them."
+ ],
+ "problem.shopping": [
+  "Le prix de plusieurs articles identiques est le prix d'un article multiplié par leur nombre. Une réduction de p % se calcule sur le total, puis se soustrait.",
+  "The price of several identical items is the price of one multiplied by their number. A discount of p % is worked out on the total, then subtracted."
+ ],
+ "problem.recipe": [
+  "Les quantités d'une recette sont proportionnelles au nombre de personnes. On cherche la quantité pour une personne, puis on multiplie.",
+  "The quantities of a recipe are proportional to the number of people. Find the quantity for one person, then multiply."
+ ],
+ "problem.sharing": [
+  "Prendre une fraction d'une quantité, c'est multiplier cette quantité par la fraction. Le reste s'obtient par soustraction.",
+  "Taking a fraction of a quantity means multiplying the quantity by the fraction. The remainder is found by subtraction."
+ ],
+ "problem.unknown": [
+  "Dans un problème, on appelle x la quantité cherchée et on écrit les autres à l'aide de x. Le total donne alors une équation à résoudre.",
+  "In a problem, call the unknown quantity x and write the others with x. The total then gives an equation to solve."
+ ],
+ "problem.trip": [
+  "La durée d'un trajet est la distance divisée par la vitesse. On ajoute les pauses pour trouver l'heure d'arrivée.",
+  "The time of a trip is the distance divided by the speed. Breaks are added to find the time of arrival."
+ ]
+}

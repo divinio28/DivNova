@@ -2,7 +2,7 @@
 """Educational corpus: fetch, check, split. Standard library only.
 
     python3 corpus.py fetch     # pinned versions, licence read on disk
-    python3 corpus.py build     # checks every example, writes dataset v3 and its report
+    python3 corpus.py build     # checks every example, writes dataset v4 and its report
     python3 corpus.py check     # the rebuilt files must match the frozen fingerprints
     python3 corpus.py register  # writes SOURCES.md from sources.json
 
@@ -29,8 +29,8 @@ from fractions import Fraction
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 RAW = pathlib.Path(os.environ.get("CORPUS_RAW", HERE / "raw"))
-OUT = HERE.parent / "datasets" / "generated" / "v3"
-MANIFEST = HERE.parent / "datasets" / "manifest_v3.json"
+OUT = HERE.parent / "datasets" / "generated" / "v4"
+MANIFEST = HERE.parent / "datasets" / "manifest_v4.json"
 # Whole skills never seen in training, to measure more than new numbers.
 UNSEEN_SKILLS = {"equation.fractions", "percent.reverse", "problem.trip"}
 
@@ -279,9 +279,41 @@ def read_uml(tally):
                           question=row["label"].strip(), answer=row["fragment_id"], ok=good, why="" if good else "not validated")
 
 
+def read_piaf(tally):
+    """Questions that people wrote in French about a passage of Wikipedia."""
+    subjects = {"Histoire": "history", "Sciences": "sciences", "Géographie": "geography", "Arts": "arts", "Société": "society",
+                "Sport": "sport", "Religion": "religions"}
+    words = lambda text: {w for w in plain(text).split() if len(w) >= 4}
+    for page in json.loads((RAW / "piaf/piaf-v1.0.json").read_text(encoding="utf-8"))["data"]:
+        # A whole page goes to a single set: two questions about one passage never part.
+        place = int(sha(page["title"].encode())[:8], 16) % 20
+        split = "test" if place < 3 else "validation" if place == 3 else "train"
+        for paragraph in page["paragraphs"]:
+            passage = paragraph["context"].strip()
+            for q in paragraph["qas"]:
+                question, answer = " ".join(q["question"].split()), q["answers"][0]
+                text = answer["text"].strip()
+                why = ("answer not where it is said to be" if paragraph["context"][answer["answer_start"]:][:len(answer["text"])] != answer["text"] or not text
+                       else "question too short to stand alone" if len(question.split()) < 6
+                       else "question gives its answer" if plain(text) in plain(question)
+                       else "question without a word of the passage" if not words(question) & words(passage) else "")
+                tally[why or "question about the passage, answer found in it"] += 1
+                yield example("piaf", q["id"], split=split, subject=subjects[page["categorie"]], lang="fr", kind="question", question=question,
+                              answer=text, extra={"passage": passage, "page": page["title"]}, ok=not why, why=why)
+
+
+def read_course(tally):
+    """Short courses written for DivNova, never shown in training."""
+    for row in jsonl(HERE.parent / "benchmarks" / "course_v1.jsonl"):
+        tally["written for this test"] += 1
+        yield example("course", row["id"], split="test", subject=row["subject"], level=row["level"], lang=row["lang"], kind="course",
+                      question=row["passage"], ok=True, why="")
+
+
 def read_divnova(tally):
     """Exercises of DivNova's own engine, already worked out twice (docs/CALCULATION.md)."""
     levels = {"1": "lower secondary", "2": "lower secondary", "3": "lower secondary", "4": "upper secondary"}
+    lessons = json.loads((HERE / "lessons.json").read_text(encoding="utf-8"))
     for split, count, seed in (("train", 24_000, 5_000_001), ("test", 2_240, 9_000_001)):
         out = subprocess.run(
             ["cargo", "run", "-q", "--release", "-p", "math-engine", "--example", "exercises", "--", str(count), str(seed)],
@@ -297,13 +329,14 @@ def read_divnova(tally):
             tally["worked out"] += 1
             yield example("divnova", e["id"], split=split, lang=lang, level=levels[difficulty], question=question,
                           solution="\n".join(s for p in parts for s in p["steps"]), answer=" ; ".join(p["answer"] for p in parts),
-                          extra={"skill": skill, "difficulty": int(difficulty), "unseen": skill in UNSEEN_SKILLS,
+                          extra={"lesson": lessons[skill][lang == "en"], "skill": skill, "difficulty": int(difficulty), "unseen": skill in UNSEEN_SKILLS,
                                  "formulas": [p["formula"] for p in parts]}, ok=True, why="")
 
 
 READERS = {
     "gsm8k": read_gsm8k, "svamp": read_svamp, "mathdial": read_mathdial, "mgsm": read_mgsm, "mbpp": read_mbpp,
-    "humaneval": read_humaneval, "exercism": read_exercism, "theoremqa": read_theoremqa, "uml": read_uml, "divnova": read_divnova,
+    "humaneval": read_humaneval, "exercism": read_exercism, "theoremqa": read_theoremqa, "uml": read_uml, "piaf": read_piaf, "course": read_course,
+    "divnova": read_divnova,
 }
 
 
@@ -333,12 +366,12 @@ def separate(rows):
         kept.append(r)
     owner = {}
     english = [(r, r["extra"]["english"]) for r in kept if r["source"] == "mgsm"]
-    for r, text in [(r, r["question"]) for r in kept if r["split"] == "test" and r["source"] != "divnova"] + english:
+    for r, text in [(r, r["question"]) for r in kept if r["split"] == "test" and r["source"] not in ("divnova", "piaf")] + english:
         for s in shingles(text):
             owner.setdefault(s, set()).add(r["source"])
     clean = []
     for r in kept:
-        if r["split"] == "train" and r["source"] != "divnova":
+        if r["split"] == "train" and r["source"] not in ("divnova", "piaf"):
             mine = shingles(r["question"])
             hit = collections.Counter(o for s in mine for o in owner.get(s, ()))
             if mine and hit and max(hit.values()) >= 0.3 * len(mine):
@@ -367,7 +400,7 @@ def build():
     for r in clean:
         if registry[r["source"]]["decision"] == "test":
             r["split"] = "test"
-        if r["split"] == "train" and int(sha(r["id"].encode())[:8], 16) % 25 == 0:
+        if r["split"] == "train" and r["source"] != "piaf" and int(sha(r["id"].encode())[:8], 16) % 25 == 0:
             r["split"] = "validation"
         r["licence"] = registry[r["source"]]["licence"]
         del r["ok"], r["why"]

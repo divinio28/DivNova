@@ -2,6 +2,7 @@
 
     MODE=check   about one hour: GPU, corpus rebuilt, open model marked on a sample.
                  Nothing is trained. The result to read is rapport.md.
+    MODE=compare about two hours: several open models answer the same questions.
     MODE=train   up to 10 hours: goes on from the last checkpoint found, then marks.
                  Refused unless ALLOW_TRAINING=yes, which only the owner of the account sets.
 
@@ -22,7 +23,7 @@ MODE = os.environ.get("MODE", "check")
 BRANCH = "phase-1/foundations"
 HOURS = float(os.environ.get("HOURS", "10"))  # a session is cut at 12 hours and may then lose its output
 
-if MODE not in ("check", "train"):
+if MODE not in ("check", "compare", "train"):
     raise SystemExit(f"MODE inconnu / unknown MODE: {MODE}")
 if MODE == "train" and os.environ.get("ALLOW_TRAINING") != "yes":
     raise SystemExit("Entraînement refusé : lisez d'abord rapport.md, puis mettez ALLOW_TRAINING = True. / Training refused: read rapport.md first, then set ALLOW_TRAINING = True.")
@@ -73,7 +74,7 @@ if earlier and not place.exists():
     print("reprise / goes on from", earlier[-1], "step", steps(place), flush=True)
 
 corpus, training = repo / "models/corpus", repo / "models/training"
-if not (repo / "models/datasets/generated/v3/train.jsonl").exists():
+if not (repo / "models/datasets/generated/v4/train.jsonl").exists():
     run(sys.executable, "corpus.py", "fetch", cwd=corpus)
     run(sys.executable, "corpus.py", "check", cwd=corpus)
 
@@ -86,7 +87,7 @@ def save():
     log.write_text(json.dumps([*done, session], indent=1))
 
 
-def report():
+def report(place=place):
     """What the open model can already do, in both languages, with answers to read."""
     marks = json.loads((place / "marks_base.json").read_text(encoding="utf-8"))
     answers = {}
@@ -115,7 +116,15 @@ def report():
 
 
 try:
-    if MODE == "check":
+    if MODE == "compare":
+        for name in os.environ["CANDIDATES"].split():
+            # A model that cannot be loaded is written down, and the next one goes on.
+            done = subprocess.run([sys.executable, "finetune.py", "assess", name, "--base", "--limit", os.environ.get("LIMIT", "40"), "--hours", "1.5"], cwd=training)
+            session.setdefault("candidates", {})[name] = {"exit": done.returncode, "hours": round(spent(), 2)}
+            if (work / name / "answers_base.jsonl").exists():
+                report(work / name)
+            shutil.rmtree(pathlib.Path.home() / ".cache/huggingface", ignore_errors=True)
+    elif MODE == "check":
         run(sys.executable, "finetune.py", "assess", EXPERIMENT, "--base", "--limit", os.environ.get("LIMIT", "50"), "--hours", "2", cwd=training)
         report()
         # Only when asked: a few steps, thrown away, to know how long a training would take.

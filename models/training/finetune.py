@@ -22,7 +22,7 @@ import torch
 from tasks import mark, tasks
 
 HERE = pathlib.Path(__file__).resolve().parent
-DATA = HERE.parent / "datasets" / "generated" / "v3"
+DATA = HERE.parent / "datasets" / "generated" / "v4"
 RUNS = pathlib.Path(os.environ.get("DIVNOVA_RUNS", HERE.parent / "checkpoints"))
 
 
@@ -62,7 +62,7 @@ def load(config, adapter=None):
 def encode(words, request, answer, longest):
     """Ids, and labels that count the answer only."""
     if getattr(words, "chat_template", None):
-        start = words.apply_chat_template([{"role": "user", "content": request}], tokenize=False, add_generation_prompt=True)
+        start = words.apply_chat_template([{"role": "user", "content": request}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
     else:
         start = f"{request}\n\n"
     first = words(start, add_special_tokens=False)["input_ids"]
@@ -78,6 +78,8 @@ def examples(config, words, split):
     """Balanced by source, so that the largest source does not decide alone."""
     groups = collections.defaultdict(list)
     for row in read(split):
+        if row["source"] in config.get("without", []):
+            continue
         for task, request, answer in tasks(row):
             if (both := encode(words, request, answer, config["longest"])) is not None:
                 groups[(row["source"], task, row["lang"])].append(both)
@@ -172,11 +174,16 @@ def generate(words, model, device, requests, most):
     return [words.decode(o[longest:], skip_special_tokens=True) for o in out]
 
 
-def assess(name, config, base=False, limit=200, hours=11.0):
+def sealed(row):
+    """Half of the public tests waits for a version that deserves it. Courses are all for diagnosis."""
+    return row["source"] != "course" and int(hashlib.sha256(f"final {row['id']}".encode()).hexdigest()[:8], 16) % 2 == 0
+
+
+def assess(name, config, base=False, limit=200, hours=11.0, final=False):
     """Marks on the test, for each source, task and language. The open model alone is the bar to pass.
 
     A group that is done is saved at once: an interrupted assessment goes on from there."""
-    began, which = time.time(), "base" if base else "adapted"
+    began, which = time.time(), ("base" if base else "adapted") + ("_final" if final else "")
     place = RUNS / name
     place.mkdir(parents=True, exist_ok=True)
     marks_file, answers_file = place / f"marks_{which}.json", place / f"answers_{which}.jsonl"
@@ -185,6 +192,8 @@ def assess(name, config, base=False, limit=200, hours=11.0):
     model.eval()
     groups = collections.defaultdict(list)
     for row in read("test"):
+        if sealed(row) != final:
+            continue
         for task, request, _ in tasks(row):
             unseen = " unseen" if row["extra"].get("unseen") else ""
             groups[f"{row['source']} {task} {row['lang']}{unseen}"].append((task, row, request))
@@ -200,7 +209,7 @@ def assess(name, config, base=False, limit=200, hours=11.0):
             part = rows[i:i + size]
             for (task, row, request), answer in zip(part, generate(words, model, device, [g[2] for g in part], config["longest_answer"])):
                 marks.append(mark(task, row, answer))
-                lines.append(json.dumps({"group": key, "id": row["id"], "request": request, "answer": answer, "right": marks[-1]}, ensure_ascii=False) + "\n")
+                lines.append(json.dumps({"group": key, "id": row["id"], "subject": row["subject"], "level": row["level"], "lang": row["lang"], "request": request, "answer": answer, "right": marks[-1]}, ensure_ascii=False) + "\n")
         told = [m for m in marks if m is not None]
         result[key] = {"asked": len(marks), "right": sum(told), "to read by hand": len(marks) - len(told), "seconds": round(time.time() - started)}
         with open(answers_file, "a", encoding="utf-8") as f:
@@ -217,10 +226,11 @@ if __name__ == "__main__":
     a.add_argument("--stop-after", type=int)
     a.add_argument("--hours", type=float, default=11.0)
     a.add_argument("--base", action="store_true")
+    a.add_argument("--final", action="store_true", help="the sealed half: once for each version")
     a.add_argument("--limit", type=int, default=200)
     o = a.parse_args()
     settings = json.loads((HERE / "configs" / f"{o.name}.json").read_text(encoding="utf-8"))
     if o.command == "train":
         train(o.name, settings, o.stop_after, o.hours)
     else:
-        assess(o.name, settings, o.base, o.limit, o.hours)
+        assess(o.name, settings, o.base, o.limit, o.hours, o.final)

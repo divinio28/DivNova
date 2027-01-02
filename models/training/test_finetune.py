@@ -52,6 +52,52 @@ class Marking(unittest.TestCase):
         self.assertFalse(tasks.mark("code", row, "def f(x):\0\ud800"))
 
 
+    def test_a_question_is_about_the_passage_and_keeps_its_answer(self):
+        row = self.row("100 000", "fr", passage="Le ministère estime à 100 000 le nombre de salariés du secteur sportif en France.")
+        row["kind"] = "question"
+        good = "Combien de salariés travaillent dans le secteur sportif ?"
+        # Only a person can say that a question is good.
+        self.assertIsNone(tasks.mark("question", row, good))
+        self.assertFalse(tasks.mark("question", row, "Y a-t-il 100 000 salariés dans le secteur sportif ?"))
+        self.assertFalse(tasks.mark("question", row, "Quelle est la capitale du Japon aujourd'hui ?"))
+        self.assertFalse(tasks.mark("question", row, "Combien ?"))
+        self.assertEqual([t[0] for t in tasks.tasks({**row, "question": good})], ["question"])
+
+
+    def test_written_calculations_are_checked(self):
+        good = {"fr": ["12 × 45 000 = 540 000 ariary", "I = U / R = 12 / 4 = 3 A", "3² + 4² = 9 + 16 = 25", "On obtient 2,5 × 4 = 10 kg."],
+                "en": ["24 ÷ 6 = 4 and then", "0.5 × 2 × 3² = 9 J", "50,000 / 200 = 250 people", "10 / 3 ≈ 3.33"]}
+        bad = {"fr": ["12 × 45 000 = 54 000", "3² + 4² = 9 + 16 = 26"], "en": ["24 ÷ 6 = 5", "0.5 × 2 × 3² = 18 J"]}
+        for lang, lines in good.items():
+            for line in lines:
+                self.assertEqual(set(tasks.calculations(line, lang)), {"right"}, line)
+        for lang, lines in bad.items():
+            for line in lines:
+                self.assertIn("wrong", tasks.calculations(line, lang), line)
+        for line in ["x = 3", "2x + 1 = 7", "Le 3 mai = jour 4 de la semaine", "E = mc²"]:
+            self.assertEqual(tasks.calculations(line, "fr"), [], line)
+
+    def test_an_exercise_follows_its_form(self):
+        row = {"lang": "fr", "answer": "", "kind": "course", "solution": "", "extra": {}, "question": "I = U / R. Si la tension double, l'intensité double."}
+        good = "**Exercice :** Une résistance de 4 ohms est sous une tension de 12 volts. Quelle est l'intensité ?\n**Corrigé :** I = 12 / 4 = 3 A.\n**Réponse :** 3 A"
+        self.assertIsNone(tasks.mark("exercise", row, good))
+        self.assertFalse(tasks.mark("exercise", row, good.replace("= 3", "= 4")))
+        self.assertFalse(tasks.mark("exercise", row, good.replace("Corrigé", "Note")))
+        self.assertFalse(tasks.mark("explain", row, "I = U / R."))
+        self.assertEqual([t[0] for t in tasks.tasks(row)], ["exercise", "explain"])
+
+    def test_model_answers_pass_their_own_marks(self):
+        for split in ("validation", "test"):
+            file = corpus.OUT / f"{split}.jsonl"
+            if not file.exists():
+                self.skipTest("corpus not built")
+            for line in file.read_text(encoding="utf-8").splitlines():
+                row = json.loads(line)
+                for task, _, answer in tasks.tasks(row):
+                    if task in ("exercise", "question") and answer:
+                        self.assertIsNot(tasks.mark(task, row, answer), False, (row["id"], answer))
+
+
 class Corpus(unittest.TestCase):
     def test_register_is_complete(self):
         register = json.loads((corpus.HERE / "sources.json").read_text(encoding="utf-8"))
@@ -60,7 +106,7 @@ class Corpus(unittest.TestCase):
             self.assertEqual(set(s) - {"fetch"}, fields, s["id"])
             self.assertIn(s["decision"], register["decisions"])
             # Nothing is downloaded from a source that was not accepted.
-            self.assertEqual("fetch" in s, s["decision"] in ("train", "test") and s["id"] != "divnova", s["id"])
+            self.assertEqual("fetch" in s, s["decision"] in ("train", "test") and s["id"] not in ("divnova", "course"), s["id"])
             if s["decision"] == "train":
                 self.assertNotRegex(s["licence"], "NC|ND|aucune|annoncée")
 

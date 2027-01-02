@@ -1,0 +1,5 @@
+{
+ "reference": null,
+ "rule": "A version is added, never removed. Only `improve.py compare` can make one the reference.",
+ "versions": []
+}

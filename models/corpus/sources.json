@@ -69,6 +69,28 @@
    }
   },
   {
+   "id": "piaf",
+   "name": "PIAF 1.0",
+   "url": "https://github.com/etalab-ia/piaf-code",
+   "subject": "Histoire, sciences, géographie, arts, société",
+   "level": "Culture générale",
+   "lang": "fr",
+   "format": "JSON",
+   "volume": "3 835 questions sur 191 pages de Wikipédia",
+   "licence": "MIT (questions) ; CC-BY-SA (passages de Wikipédia)",
+   "reuse": "Citer ; partager à l'identique les passages",
+   "training": "oui, séparable du reste",
+   "limits": "Questions de lecture, pas exercices scolaires ; certaines mal tournées",
+   "decision": "train",
+   "checked": "fichier de licence lu ; origine des passages lue dans la présentation du projet",
+   "fetch": {
+    "git": "https://github.com/etalab-ia/piaf-code",
+    "commit": "86948a73b26498948e70ad92e4b9b0231eac81f7",
+    "licence_file": "LICENSE",
+    "licence_words": "Permission is hereby granted, free of charge"
+   }
+  },
+  {
    "id": "mbpp",
    "name": "MBPP",
    "url": "https://github.com/google-research/google-research/tree/master/mbpp",
@@ -475,6 +497,22 @@
    "limits": "Page non lue : limite du service de lecture",
    "decision": "ask",
    "checked": "non vérifiée"
+  },
+  {
+   "id": "course",
+   "name": "Cours courts de DivNova",
+   "url": "https://github.com/divinio28/DivNova",
+   "subject": "12 matières",
+   "level": "Collège à université",
+   "lang": "fr, en",
+   "format": "JSONL",
+   "volume": "20 passages",
+   "licence": "Apache-2.0",
+   "reuse": "Libre",
+   "training": "test seulement",
+   "limits": "Peu nombreux ; écrits pour ce test, non relus par un enseignant",
+   "decision": "test",
+   "checked": "code du dépôt"
   }
  ]
 }
