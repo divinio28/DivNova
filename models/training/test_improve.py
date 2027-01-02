@@ -44,8 +44,10 @@ class Promotion(unittest.TestCase):
 
     def test_names_stay_hidden_until_all_is_read(self):
         with tempfile.TemporaryDirectory() as folder:
-            improve.blind(answers({("a", "fr"): [1] * 4}), answers({("a", "fr"): [0] * 4}), folder)
             place = pathlib.Path(folder)
+            for name, right in (("before", 1), ("after", 0)):
+                (place / f"{name}.jsonl").write_text("\n".join(map(json.dumps, answers({("a", "fr"): [right] * 4}).values())))
+            improve.blind([place / "before.jsonl", place / "after.jsonl"], folder)
             self.assertNotRegex((place / "pairs.md").read_text(), "before|after")
             key = json.loads((place / "key.json").read_text())
             score = {"relevant": 2, "right": 2, "clear": 1}

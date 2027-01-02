@@ -28,7 +28,7 @@ Code testé : `b68fa58`, [exécution 53217568858](https://github.com/divinio28/D
 
 **Un échec conservé** : [53214951419](https://github.com/divinio28/DivNova/actions/runs/53214951419), `d89f6c0`, Android 14. Deux parcours touchaient « Vérifier » pendant que le clavier s'ouvrait et déplaçait la page. Les essais ferment maintenant le clavier avant, comme un élève ; l'application n'a pas changé.
 
-Variantes calculées : 235 tests Rust et 38 tests Kotlin du moteur réussis. Émulateurs : en cours.
+Variantes calculées, `f1c2155`, [exécution 53225245701](https://github.com/divinio28/DivNova/actions/runs/53225245701) : réussie sur Android 14 et 8, français et anglais. 235 tests Rust et 38 tests Kotlin du moteur réussis.
 
 ### Contrat commun et UML (2 janvier 2027)
 

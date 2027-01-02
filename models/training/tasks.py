@@ -116,8 +116,10 @@ def calculations(text, lang):
 
     out = []
     for line in re.split(r"[\n;]|\.\s", text):
-        sides = [number(side) for side in re.split(r"=|≈", line)]
+        sides = re.split(r"=|≈", line)
         for a, b in zip(sides, sides[1:]):
+            # "U = 20 volts, so I = 20 / 10": a comma or a colon ends an equality.
+            a, b = number(re.split(r"[,:] ", a)[-1]), number(re.split(r"[,:] ", b)[0])
             # "3 kg = 3000 g" is right, and is not a calculation.
             if a and b and re.search(r"[+×÷/*%]|\d\s*-", f"{a};{b}".replace(";-", ";")) and (told := compare(a, b)) != "unread":
                 out.append("wrong" if told == "wrong" else "right")
@@ -154,7 +156,11 @@ def tasks(row):
     elif kind == "question":
         yield "question", ASK["question"][lang].format(row["answer"], row["extra"]["passage"]), row["question"]
     elif kind == "code":
-        yield "code", ASK["code"][lang].format(row["question"]), row["solution"]
+        # The tests call a function by its name: without it, a right program would fail.
+        name = re.search(r"assert\s+(?:\w+\()*?(\w+)\(", (row["extra"].get("tests") or [""])[0])
+        known = re.search(rf"def {name[1]}\(", row["solution"]) if name else None
+        asked = f"{row['question']}\n\nFunction name: {name[1]}" if known else row["question"]
+        yield "code", ASK["code"][lang].format(asked), row["solution"]
 
 
 def mark(task, row, answer):

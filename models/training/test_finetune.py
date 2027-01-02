@@ -65,9 +65,9 @@ class Marking(unittest.TestCase):
 
 
     def test_written_calculations_are_checked(self):
-        good = {"fr": ["12 × 45 000 = 540 000 ariary", "I = U / R = 12 / 4 = 3 A", "3² + 4² = 9 + 16 = 25", "On obtient 2,5 × 4 = 10 kg."],
+        good = {"fr": ["12 × 45 000 = 540 000 ariary", "I = U / R = 12 / 4 = 3 A", "3² + 4² = 9 + 16 = 25", "On obtient 2,5 × 4 = 10 kg.", "Pour R = 10 ohms et U = 20 volts, on calcule : I = 20 / 10 = 2 ampères."],
                 "en": ["24 ÷ 6 = 4 and then", "0.5 × 2 × 3² = 9 J", "50,000 / 200 = 250 people", "10 / 3 ≈ 3.33"]}
-        bad = {"fr": ["12 × 45 000 = 54 000", "3² + 4² = 9 + 16 = 26"], "en": ["24 ÷ 6 = 5", "0.5 × 2 × 3² = 18 J"]}
+        bad = {"fr": ["12 × 45 000 = 54 000", "3² + 4² = 9 + 16 = 26", "Pour U = 20 volts, on calcule : I = 20 / 10 = 3 ampères."], "en": ["24 ÷ 6 = 5", "0.5 × 2 × 3² = 18 J"]}
         for lang, lines in good.items():
             for line in lines:
                 self.assertEqual(set(tasks.calculations(line, lang)), {"right"}, line)

@@ -2,7 +2,7 @@
 """From one version of the model to the next: compare, find what is weak, promote or refuse.
 
     python improve.py compare BEFORE.jsonl AFTER.jsonl [--readings readings.json] [--out report.md]
-    python improve.py blind   BEFORE.jsonl AFTER.jsonl FOLDER     # pairs to read, names hidden
+    python improve.py blind   FOLDER ONE.jsonl TWO.jsonl […]       # answers to read, names hidden
     python improve.py reveal  FOLDER                              # after FOLDER/scores.json is written
 
 The files are the answers written by `finetune.py assess`. Both versions must have answered
@@ -91,17 +91,21 @@ def report(cells, reasons):
     return "\n".join(out) + "\n"
 
 
-def blind(before, after, folder, seed=20270102):
-    """Courses only. The key is written apart: read `pairs.md`, write `scores.json`, then reveal."""
-    folder = pathlib.Path(folder)
+def blind(files, folder, seed=20270102):
+    """Courses only, for two versions or more. The key is written apart: read `pairs.md`, write
+    `scores.json`, then reveal."""
+    folder, sets = pathlib.Path(folder), {pathlib.Path(f).stem.split(".")[0]: read(f) for f in files}
+    if len(sets) != len(files):
+        raise SystemExit("two files have the same name")
     folder.mkdir(parents=True, exist_ok=True)
-    pick, key, out = random.Random(seed), {}, []
-    for i, k in enumerate(sorted(k for k in before if k[0].startswith("course "))):
-        two = [("before", before[k]["answer"]), ("after", after[k]["answer"])]
-        pick.shuffle(two)
-        for letter, (who, answer) in zip("AB", two):
+    pick, key, out, first = random.Random(seed), {}, [], next(iter(sets.values()))
+    for i, k in enumerate(sorted(k for k in first if k[0].startswith("course "))):
+        names = list(sets)
+        pick.shuffle(names)
+        out += [f"## {i + 1} · {k[0]}", "", k[2], ""]
+        for letter, who in zip("ABCDEFGH", names):
             key[f"{i + 1}{letter}"] = who
-        out += [f"## {i + 1} · {k[0]}", "", k[2], "", "### A", "", two[0][1], "", "### B", "", two[1][1], ""]
+            out += [f"### {i + 1}{letter}", "", sets[who][k]["answer"], ""]
     (folder / "pairs.md").write_text("\n".join(out), encoding="utf-8")
     (folder / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
 
@@ -113,7 +117,7 @@ def reveal(folder):
     if set(key) != set(scores):
         raise SystemExit("every answer must be read before the names are shown")
     out = {}
-    for who in ("before", "after"):
+    for who in sorted(set(key.values())):
         mine = [scores[k] for k in key if key[k] == who]
         out[who] = {"read": len(mine), "mean": round(sum(s["relevant"] + s["right"] + s["clear"] for s in mine) / len(mine), 2),
                     "serious": sum(s["right"] == 0 for s in mine), **{f: round(sum(s[f] for s in mine) / len(mine), 2) for f in ("relevant", "right", "clear")}}
@@ -131,8 +135,11 @@ if __name__ == "__main__":
     if o.command == "reveal":
         print(json.dumps(reveal(o.paths[0]), indent=1))
     elif o.command == "blind":
-        blind(read(o.paths[0]), read(o.paths[1]), o.paths[2])
+        blind(o.paths[1:], o.paths[0])
     else:
         found = paired(read(o.paths[0]), read(o.paths[1]))
-        text = report(found, judge(found, json.load(open(o.readings)) if o.readings else None))
+        told = json.load(open(o.readings)) if o.readings else None
+        if told:
+            told = dict(zip(("before", "after"), (told[pathlib.Path(f).stem.split(".")[0]] for f in o.paths)))
+        text = report(found, judge(found, told))
         pathlib.Path(o.out).write_text(text, encoding="utf-8") if o.out else print(text)

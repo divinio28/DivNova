@@ -61,7 +61,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     url = "http://127.0.0.1:8091"
     log = open(out / "server.log", "w", encoding="utf-8")
-    server = subprocess.Popen([o.server, "-m", o.model, "--port", "8091", "-c", "4096", "-np", "2", "--jinja", "--reasoning-budget", "0", "--seed", "1"], stdout=log, stderr=log)
+    server = subprocess.Popen([o.server, "-m", o.model, "--port", "8091", "-c", "4096", "-np", "2", "--jinja", "--reasoning-budget", "0", "--cache-ram", "0", "--seed", "1"], stdout=log, stderr=log)
     speeds, marks = [], {}
     try:
         for _ in range(300):
