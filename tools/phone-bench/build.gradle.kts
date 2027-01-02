@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId = "org.divnova.bench"
-        minSdk = 28
+        minSdk = 29
         targetSdk = 34
         versionCode = 1
         versionName = "1"
